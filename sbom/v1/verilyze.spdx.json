@@ -1751,9 +1751,9 @@
     {
       "@type": "Package",
       "name": "serde_json",
-      "packageUrl": "pkg:cargo/serde_json@1.0.154",
-      "spdxId": "urn:spdx.dev:pkg-cargo-serde-json-1-0-154",
-      "versionInfo": "1.0.154"
+      "packageUrl": "pkg:cargo/serde_json@1.0.157",
+      "spdxId": "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
+      "versionInfo": "1.0.157"
     },
     {
       "@type": "Package",

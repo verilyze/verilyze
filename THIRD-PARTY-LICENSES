@@ -175,7 +175,7 @@ COMPONENTS
 - serde v1.0.229 (MIT OR Apache-2.0)
 - serde_core v1.0.229 (MIT OR Apache-2.0)
 - serde_derive v1.0.229 (MIT OR Apache-2.0)
-- serde_json v1.0.154 (MIT OR Apache-2.0)
+- serde_json v1.0.157 (MIT OR Apache-2.0)
 - serde_norway v0.9.42 (MIT OR Apache-2.0)
 - serde_repr v0.1.21 (MIT OR Apache-2.0)
 - serde_urlencoded v0.7.1 (MIT OR Apache-2.0)
