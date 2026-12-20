@@ -22,9 +22,9 @@
     {
       "@type": "Package",
       "name": "astroid",
-      "packageUrl": "pkg:pypi/astroid@4.3.4",
-      "spdxId": "urn:spdx.dev:pkg-pypi-astroid-4-3-4",
-      "versionInfo": "4.3.4"
+      "packageUrl": "pkg:pypi/astroid@4.4.2",
+      "spdxId": "urn:spdx.dev:pkg-pypi-astroid-4-4-2",
+      "versionInfo": "4.4.2"
     },
     {
       "@type": "Package",
@@ -43,9 +43,9 @@
     {
       "@type": "Package",
       "name": "black",
-      "packageUrl": "pkg:pypi/black@26.10.1",
-      "spdxId": "urn:spdx.dev:pkg-pypi-black-26-10-1",
-      "versionInfo": "26.10.1"
+      "packageUrl": "pkg:pypi/black@26.12.0",
+      "spdxId": "urn:spdx.dev:pkg-pypi-black-26-12-0",
+      "versionInfo": "26.12.0"
     },
     {
       "@type": "Package",
@@ -64,9 +64,9 @@
     {
       "@type": "Package",
       "name": "coverage",
-      "packageUrl": "pkg:pypi/coverage@7.17.3",
-      "spdxId": "urn:spdx.dev:pkg-pypi-coverage-7-17-3",
-      "versionInfo": "7.17.3"
+      "packageUrl": "pkg:pypi/coverage@7.18.0",
+      "spdxId": "urn:spdx.dev:pkg-pypi-coverage-7-18-0",
+      "versionInfo": "7.18.0"
     },
     {
       "@type": "Package",
@@ -106,16 +106,16 @@
     {
       "@type": "Package",
       "name": "librt",
-      "packageUrl": "pkg:pypi/librt@0.16.0",
-      "spdxId": "urn:spdx.dev:pkg-pypi-librt-0-16-0",
-      "versionInfo": "0.16.0"
+      "packageUrl": "pkg:pypi/librt@0.17.0",
+      "spdxId": "urn:spdx.dev:pkg-pypi-librt-0-17-0",
+      "versionInfo": "0.17.0"
     },
     {
       "@type": "Package",
       "name": "markdown-it-py",
-      "packageUrl": "pkg:pypi/markdown-it-py@4.3.0",
-      "spdxId": "urn:spdx.dev:pkg-pypi-markdown-it-py-4-3-0",
-      "versionInfo": "4.3.0"
+      "packageUrl": "pkg:pypi/markdown-it-py@4.4.0",
+      "spdxId": "urn:spdx.dev:pkg-pypi-markdown-it-py-4-4-0",
+      "versionInfo": "4.4.0"
     },
     {
       "@type": "Package",
@@ -134,9 +134,9 @@
     {
       "@type": "Package",
       "name": "mypy",
-      "packageUrl": "pkg:pypi/mypy@2.4.1",
-      "spdxId": "urn:spdx.dev:pkg-pypi-mypy-2-4-1",
-      "versionInfo": "2.4.1"
+      "packageUrl": "pkg:pypi/mypy@2.5.0",
+      "spdxId": "urn:spdx.dev:pkg-pypi-mypy-2-5-0",
+      "versionInfo": "2.5.0"
     },
     {
       "@type": "Package",
@@ -148,9 +148,9 @@
     {
       "@type": "Package",
       "name": "packaging",
-      "packageUrl": "pkg:pypi/packaging@26.3",
-      "spdxId": "urn:spdx.dev:pkg-pypi-packaging-26-3",
-      "versionInfo": "26.3"
+      "packageUrl": "pkg:pypi/packaging@26.4",
+      "spdxId": "urn:spdx.dev:pkg-pypi-packaging-26-4",
+      "versionInfo": "26.4"
     },
     {
       "@type": "Package",
@@ -162,9 +162,9 @@
     {
       "@type": "Package",
       "name": "platformdirs",
-      "packageUrl": "pkg:pypi/platformdirs@4.14.5",
-      "spdxId": "urn:spdx.dev:pkg-pypi-platformdirs-4-14-5",
-      "versionInfo": "4.14.5"
+      "packageUrl": "pkg:pypi/platformdirs@4.16.0",
+      "spdxId": "urn:spdx.dev:pkg-pypi-platformdirs-4-16-0",
+      "versionInfo": "4.16.0"
     },
     {
       "@type": "Package",
@@ -183,9 +183,9 @@
     {
       "@type": "Package",
       "name": "pylint",
-      "packageUrl": "pkg:pypi/pylint@4.1.4",
-      "spdxId": "urn:spdx.dev:pkg-pypi-pylint-4-1-4",
-      "versionInfo": "4.1.4"
+      "packageUrl": "pkg:pypi/pylint@4.2.0",
+      "spdxId": "urn:spdx.dev:pkg-pypi-pylint-4-2-0",
+      "versionInfo": "4.2.0"
     },
     {
       "@type": "Package",
@@ -211,9 +211,9 @@
     {
       "@type": "Package",
       "name": "pyyaml",
-      "packageUrl": "pkg:pypi/pyyaml@6.0.3",
-      "spdxId": "urn:spdx.dev:pkg-pypi-pyyaml-6-0-3",
-      "versionInfo": "6.0.3"
+      "packageUrl": "pkg:pypi/pyyaml@6.0.5",
+      "spdxId": "urn:spdx.dev:pkg-pypi-pyyaml-6-0-5",
+      "versionInfo": "6.0.5"
     },
     {
       "@type": "Package",
@@ -246,9 +246,9 @@
     {
       "@type": "Package",
       "name": "tomlkit",
-      "packageUrl": "pkg:pypi/tomlkit@0.15.2",
-      "spdxId": "urn:spdx.dev:pkg-pypi-tomlkit-0-15-2",
-      "versionInfo": "0.15.2"
+      "packageUrl": "pkg:pypi/tomlkit@0.15.3",
+      "spdxId": "urn:spdx.dev:pkg-pypi-tomlkit-0-15-3",
+      "versionInfo": "0.15.3"
     },
     {
       "@type": "Package",
