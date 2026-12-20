@@ -28,7 +28,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SL_SHA="sha256:235c6dc89452a321dd387016af67c7b0561e2ed47e4cc09ad2da680a0696a3fc"
+SL_SHA="sha256:f0afaf6397354f2f4f34a782069c5ed6a22a3797f2a6144accf93d1267364bdb"
 DEFAULT_SUPER_LINTER_IMAGE="ghcr.io/super-linter/super-linter@${SL_SHA}"
 IMAGE="${SUPER_LINTER_IMAGE:-$DEFAULT_SUPER_LINTER_IMAGE}"
 ALL_CODEBASE="${VALIDATE_ALL_CODEBASE:-false}"
