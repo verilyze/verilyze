@@ -273,52 +273,59 @@
     },
     {
       "@type": "Package",
+      "name": "android_system_properties",
+      "packageUrl": "pkg:cargo/android_system_properties@0.1.7",
+      "spdxId": "urn:spdx.dev:pkg-cargo-android-system-properties-0-1-7",
+      "versionInfo": "0.1.7"
+    },
+    {
+      "@type": "Package",
       "name": "anstream",
-      "packageUrl": "pkg:cargo/anstream@1.0.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-anstream-1-0-0",
-      "versionInfo": "1.0.0"
+      "packageUrl": "pkg:cargo/anstream@1.0.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-anstream-1-0-1",
+      "versionInfo": "1.0.1"
     },
     {
       "@type": "Package",
       "name": "anstyle",
-      "packageUrl": "pkg:cargo/anstyle@1.0.14",
-      "spdxId": "urn:spdx.dev:pkg-cargo-anstyle-1-0-14",
-      "versionInfo": "1.0.14"
+      "packageUrl": "pkg:cargo/anstyle@1.0.15",
+      "spdxId": "urn:spdx.dev:pkg-cargo-anstyle-1-0-15",
+      "versionInfo": "1.0.15"
     },
     {
       "@type": "Package",
       "name": "anstyle-parse",
-      "packageUrl": "pkg:cargo/anstyle-parse@1.0.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-anstyle-parse-1-0-0",
-      "versionInfo": "1.0.0"
+      "packageUrl": "pkg:cargo/anstyle-parse@1.0.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-anstyle-parse-1-0-1",
+      "versionInfo": "1.0.1"
     },
     {
       "@type": "Package",
       "name": "anstyle-query",
-      "packageUrl": "pkg:cargo/anstyle-query@1.1.5",
-      "spdxId": "urn:spdx.dev:pkg-cargo-anstyle-query-1-1-5",
-      "versionInfo": "1.1.5"
+      "packageUrl": "pkg:cargo/anstyle-query@1.1.6",
+      "spdxId": "urn:spdx.dev:pkg-cargo-anstyle-query-1-1-6",
+      "versionInfo": "1.1.6"
     },
     {
       "@type": "Package",
       "name": "anstyle-wincon",
-      "packageUrl": "pkg:cargo/anstyle-wincon@3.0.11",
-      "spdxId": "urn:spdx.dev:pkg-cargo-anstyle-wincon-3-0-11",
-      "versionInfo": "3.0.11"
+      "packageUrl": "pkg:cargo/anstyle-wincon@3.0.12",
+      "spdxId": "urn:spdx.dev:pkg-cargo-anstyle-wincon-3-0-12",
+      "versionInfo": "3.0.12"
     },
     {
       "@type": "Package",
       "name": "anyhow",
-      "packageUrl": "pkg:cargo/anyhow@1.0.104",
-      "spdxId": "urn:spdx.dev:pkg-cargo-anyhow-1-0-104",
-      "versionInfo": "1.0.104"
+      "packageUrl": "pkg:cargo/anyhow@1.0.105",
+      "spdxId": "urn:spdx.dev:pkg-cargo-anyhow-1-0-105",
+      "versionInfo": "1.0.105"
     },
     {
       "@type": "Package",
       "name": "arrayvec",
-      "packageUrl": "pkg:cargo/arrayvec@0.7.8",
-      "spdxId": "urn:spdx.dev:pkg-cargo-arrayvec-0-7-8",
-      "versionInfo": "0.7.8"
+      "packageUrl": "pkg:cargo/arrayvec@0.7.9",
+      "spdxId": "urn:spdx.dev:pkg-cargo-arrayvec-0-7-9",
+      "versionInfo": "0.7.9"
     },
     {
       "@type": "Package",
@@ -379,9 +386,9 @@
     {
       "@type": "Package",
       "name": "autocfg",
-      "packageUrl": "pkg:cargo/autocfg@1.5.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-autocfg-1-5-1",
-      "versionInfo": "1.5.1"
+      "packageUrl": "pkg:cargo/autocfg@1.5.2",
+      "spdxId": "urn:spdx.dev:pkg-cargo-autocfg-1-5-2",
+      "versionInfo": "1.5.2"
     },
     {
       "@type": "Package",
@@ -428,30 +435,30 @@
     {
       "@type": "Package",
       "name": "block-buffer",
-      "packageUrl": "pkg:cargo/block-buffer@0.12.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-block-buffer-0-12-1",
-      "versionInfo": "0.12.1"
+      "packageUrl": "pkg:cargo/block-buffer@0.12.3",
+      "spdxId": "urn:spdx.dev:pkg-cargo-block-buffer-0-12-3",
+      "versionInfo": "0.12.3"
     },
     {
       "@type": "Package",
       "name": "bstr",
-      "packageUrl": "pkg:cargo/bstr@1.13.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-bstr-1-13-1",
-      "versionInfo": "1.13.1"
+      "packageUrl": "pkg:cargo/bstr@1.14.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-bstr-1-14-0",
+      "versionInfo": "1.14.0"
     },
     {
       "@type": "Package",
       "name": "bumpalo",
-      "packageUrl": "pkg:cargo/bumpalo@3.20.3",
-      "spdxId": "urn:spdx.dev:pkg-cargo-bumpalo-3-20-3",
-      "versionInfo": "3.20.3"
+      "packageUrl": "pkg:cargo/bumpalo@3.20.4",
+      "spdxId": "urn:spdx.dev:pkg-cargo-bumpalo-3-20-4",
+      "versionInfo": "3.20.4"
     },
     {
       "@type": "Package",
       "name": "bytes",
-      "packageUrl": "pkg:cargo/bytes@1.12.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-bytes-1-12-1",
-      "versionInfo": "1.12.1"
+      "packageUrl": "pkg:cargo/bytes@1.12.2",
+      "spdxId": "urn:spdx.dev:pkg-cargo-bytes-1-12-2",
+      "versionInfo": "1.12.2"
     },
     {
       "@type": "Package",
@@ -463,9 +470,9 @@
     {
       "@type": "Package",
       "name": "cc",
-      "packageUrl": "pkg:cargo/cc@1.11.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-cc-1-11-1",
-      "versionInfo": "1.11.1"
+      "packageUrl": "pkg:cargo/cc@1.15.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-cc-1-15-0",
+      "versionInfo": "1.15.0"
     },
     {
       "@type": "Package",
@@ -491,44 +498,44 @@
     {
       "@type": "Package",
       "name": "clap",
-      "packageUrl": "pkg:cargo/clap@4.6.7",
-      "spdxId": "urn:spdx.dev:pkg-cargo-clap-4-6-7",
-      "versionInfo": "4.6.7"
+      "packageUrl": "pkg:cargo/clap@4.6.10",
+      "spdxId": "urn:spdx.dev:pkg-cargo-clap-4-6-10",
+      "versionInfo": "4.6.10"
     },
     {
       "@type": "Package",
       "name": "clap_builder",
-      "packageUrl": "pkg:cargo/clap_builder@4.6.7",
-      "spdxId": "urn:spdx.dev:pkg-cargo-clap-builder-4-6-7",
-      "versionInfo": "4.6.7"
+      "packageUrl": "pkg:cargo/clap_builder@4.6.10",
+      "spdxId": "urn:spdx.dev:pkg-cargo-clap-builder-4-6-10",
+      "versionInfo": "4.6.10"
     },
     {
       "@type": "Package",
       "name": "clap_complete",
-      "packageUrl": "pkg:cargo/clap_complete@4.6.11",
-      "spdxId": "urn:spdx.dev:pkg-cargo-clap-complete-4-6-11",
-      "versionInfo": "4.6.11"
+      "packageUrl": "pkg:cargo/clap_complete@4.6.12",
+      "spdxId": "urn:spdx.dev:pkg-cargo-clap-complete-4-6-12",
+      "versionInfo": "4.6.12"
     },
     {
       "@type": "Package",
       "name": "clap_derive",
-      "packageUrl": "pkg:cargo/clap_derive@4.6.7",
-      "spdxId": "urn:spdx.dev:pkg-cargo-clap-derive-4-6-7",
-      "versionInfo": "4.6.7"
+      "packageUrl": "pkg:cargo/clap_derive@4.6.9",
+      "spdxId": "urn:spdx.dev:pkg-cargo-clap-derive-4-6-9",
+      "versionInfo": "4.6.9"
     },
     {
       "@type": "Package",
       "name": "clap_lex",
-      "packageUrl": "pkg:cargo/clap_lex@1.1.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-clap-lex-1-1-1",
-      "versionInfo": "1.1.1"
+      "packageUrl": "pkg:cargo/clap_lex@1.1.2",
+      "spdxId": "urn:spdx.dev:pkg-cargo-clap-lex-1-1-2",
+      "versionInfo": "1.1.2"
     },
     {
       "@type": "Package",
       "name": "clap_mangen",
-      "packageUrl": "pkg:cargo/clap_mangen@0.3.3",
-      "spdxId": "urn:spdx.dev:pkg-cargo-clap-mangen-0-3-3",
-      "versionInfo": "0.3.3"
+      "packageUrl": "pkg:cargo/clap_mangen@0.3.4",
+      "spdxId": "urn:spdx.dev:pkg-cargo-clap-mangen-0-3-4",
+      "versionInfo": "0.3.4"
     },
     {
       "@type": "Package",
@@ -547,16 +554,9 @@
     {
       "@type": "Package",
       "name": "colorchoice",
-      "packageUrl": "pkg:cargo/colorchoice@1.0.5",
-      "spdxId": "urn:spdx.dev:pkg-cargo-colorchoice-1-0-5",
-      "versionInfo": "1.0.5"
-    },
-    {
-      "@type": "Package",
-      "name": "combine",
-      "packageUrl": "pkg:cargo/combine@4.6.9",
-      "spdxId": "urn:spdx.dev:pkg-cargo-combine-4-6-9",
-      "versionInfo": "4.6.9"
+      "packageUrl": "pkg:cargo/colorchoice@1.0.6",
+      "spdxId": "urn:spdx.dev:pkg-cargo-colorchoice-1-0-6",
+      "versionInfo": "1.0.6"
     },
     {
       "@type": "Package",
@@ -568,16 +568,9 @@
     {
       "@type": "Package",
       "name": "const-oid",
-      "packageUrl": "pkg:cargo/const-oid@0.10.2",
-      "spdxId": "urn:spdx.dev:pkg-cargo-const-oid-0-10-2",
-      "versionInfo": "0.10.2"
-    },
-    {
-      "@type": "Package",
-      "name": "core-foundation",
-      "packageUrl": "pkg:cargo/core-foundation@0.9.4",
-      "spdxId": "urn:spdx.dev:pkg-cargo-core-foundation-0-9-4",
-      "versionInfo": "0.9.4"
+      "packageUrl": "pkg:cargo/const-oid@0.10.3",
+      "spdxId": "urn:spdx.dev:pkg-cargo-const-oid-0-10-3",
+      "versionInfo": "0.10.3"
     },
     {
       "@type": "Package",
@@ -603,9 +596,9 @@
     {
       "@type": "Package",
       "name": "cpufeatures",
-      "packageUrl": "pkg:cargo/cpufeatures@0.3.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-cpufeatures-0-3-1",
-      "versionInfo": "0.3.1"
+      "packageUrl": "pkg:cargo/cpufeatures@0.3.2",
+      "spdxId": "urn:spdx.dev:pkg-cargo-cpufeatures-0-3-2",
+      "versionInfo": "0.3.2"
     },
     {
       "@type": "Package",
@@ -631,9 +624,9 @@
     {
       "@type": "Package",
       "name": "ctutils",
-      "packageUrl": "pkg:cargo/ctutils@0.4.8",
-      "spdxId": "urn:spdx.dev:pkg-cargo-ctutils-0-4-8",
-      "versionInfo": "0.4.8"
+      "packageUrl": "pkg:cargo/ctutils@0.4.9",
+      "spdxId": "urn:spdx.dev:pkg-cargo-ctutils-0-4-9",
+      "versionInfo": "0.4.9"
     },
     {
       "@type": "Package",
@@ -722,16 +715,16 @@
     {
       "@type": "Package",
       "name": "env_filter",
-      "packageUrl": "pkg:cargo/env_filter@2.0.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-env-filter-2-0-0",
-      "versionInfo": "2.0.0"
+      "packageUrl": "pkg:cargo/env_filter@2.1.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-env-filter-2-1-0",
+      "versionInfo": "2.1.0"
     },
     {
       "@type": "Package",
       "name": "env_logger",
-      "packageUrl": "pkg:cargo/env_logger@0.11.11",
-      "spdxId": "urn:spdx.dev:pkg-cargo-env-logger-0-11-11",
-      "versionInfo": "0.11.11"
+      "packageUrl": "pkg:cargo/env_logger@0.11.13",
+      "spdxId": "urn:spdx.dev:pkg-cargo-env-logger-0-11-13",
+      "versionInfo": "0.11.13"
     },
     {
       "@type": "Package",
@@ -743,9 +736,9 @@
     {
       "@type": "Package",
       "name": "errno",
-      "packageUrl": "pkg:cargo/errno@0.3.14",
-      "spdxId": "urn:spdx.dev:pkg-cargo-errno-0-3-14",
-      "versionInfo": "0.3.14"
+      "packageUrl": "pkg:cargo/errno@0.3.15",
+      "spdxId": "urn:spdx.dev:pkg-cargo-errno-0-3-15",
+      "versionInfo": "0.3.15"
     },
     {
       "@type": "Package",
@@ -757,9 +750,9 @@
     {
       "@type": "Package",
       "name": "find-msvc-tools",
-      "packageUrl": "pkg:cargo/find-msvc-tools@0.1.15",
-      "spdxId": "urn:spdx.dev:pkg-cargo-find-msvc-tools-0-1-15",
-      "versionInfo": "0.1.15"
+      "packageUrl": "pkg:cargo/find-msvc-tools@0.1.18",
+      "spdxId": "urn:spdx.dev:pkg-cargo-find-msvc-tools-0-1-18",
+      "versionInfo": "0.1.18"
     },
     {
       "@type": "Package",
@@ -869,23 +862,23 @@
     {
       "@type": "Package",
       "name": "getrandom",
-      "packageUrl": "pkg:cargo/getrandom@0.4.3",
-      "spdxId": "urn:spdx.dev:pkg-cargo-getrandom-0-4-3",
-      "versionInfo": "0.4.3"
+      "packageUrl": "pkg:cargo/getrandom@0.4.4",
+      "spdxId": "urn:spdx.dev:pkg-cargo-getrandom-0-4-4",
+      "versionInfo": "0.4.4"
     },
     {
       "@type": "Package",
       "name": "h2",
-      "packageUrl": "pkg:cargo/h2@0.4.20",
-      "spdxId": "urn:spdx.dev:pkg-cargo-h2-0-4-20",
-      "versionInfo": "0.4.20"
+      "packageUrl": "pkg:cargo/h2@0.4.21",
+      "spdxId": "urn:spdx.dev:pkg-cargo-h2-0-4-21",
+      "versionInfo": "0.4.21"
     },
     {
       "@type": "Package",
       "name": "hashbrown",
-      "packageUrl": "pkg:cargo/hashbrown@0.17.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-hashbrown-0-17-1",
-      "versionInfo": "0.17.1"
+      "packageUrl": "pkg:cargo/hashbrown@0.17.2",
+      "spdxId": "urn:spdx.dev:pkg-cargo-hashbrown-0-17-2",
+      "versionInfo": "0.17.2"
     },
     {
       "@type": "Package",
@@ -911,9 +904,9 @@
     {
       "@type": "Package",
       "name": "http",
-      "packageUrl": "pkg:cargo/http@1.5.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-http-1-5-0",
-      "versionInfo": "1.5.0"
+      "packageUrl": "pkg:cargo/http@1.6.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-http-1-6-0",
+      "versionInfo": "1.6.0"
     },
     {
       "@type": "Package",
@@ -939,37 +932,37 @@
     {
       "@type": "Package",
       "name": "httpdate",
-      "packageUrl": "pkg:cargo/httpdate@1.0.3",
-      "spdxId": "urn:spdx.dev:pkg-cargo-httpdate-1-0-3",
-      "versionInfo": "1.0.3"
+      "packageUrl": "pkg:cargo/httpdate@1.0.4",
+      "spdxId": "urn:spdx.dev:pkg-cargo-httpdate-1-0-4",
+      "versionInfo": "1.0.4"
     },
     {
       "@type": "Package",
       "name": "hybrid-array",
-      "packageUrl": "pkg:cargo/hybrid-array@0.4.15",
-      "spdxId": "urn:spdx.dev:pkg-cargo-hybrid-array-0-4-15",
-      "versionInfo": "0.4.15"
+      "packageUrl": "pkg:cargo/hybrid-array@0.4.16",
+      "spdxId": "urn:spdx.dev:pkg-cargo-hybrid-array-0-4-16",
+      "versionInfo": "0.4.16"
     },
     {
       "@type": "Package",
       "name": "hyper",
-      "packageUrl": "pkg:cargo/hyper@1.12.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-hyper-1-12-0",
-      "versionInfo": "1.12.0"
+      "packageUrl": "pkg:cargo/hyper@1.13.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-hyper-1-13-1",
+      "versionInfo": "1.13.1"
     },
     {
       "@type": "Package",
       "name": "hyper-rustls",
-      "packageUrl": "pkg:cargo/hyper-rustls@0.27.10",
-      "spdxId": "urn:spdx.dev:pkg-cargo-hyper-rustls-0-27-10",
-      "versionInfo": "0.27.10"
+      "packageUrl": "pkg:cargo/hyper-rustls@0.27.11",
+      "spdxId": "urn:spdx.dev:pkg-cargo-hyper-rustls-0-27-11",
+      "versionInfo": "0.27.11"
     },
     {
       "@type": "Package",
       "name": "hyper-util",
-      "packageUrl": "pkg:cargo/hyper-util@0.1.21",
-      "spdxId": "urn:spdx.dev:pkg-cargo-hyper-util-0-1-21",
-      "versionInfo": "0.1.21"
+      "packageUrl": "pkg:cargo/hyper-util@0.1.22",
+      "spdxId": "urn:spdx.dev:pkg-cargo-hyper-util-0-1-22",
+      "versionInfo": "0.1.22"
     },
     {
       "@type": "Package",
@@ -1037,9 +1030,9 @@
     {
       "@type": "Package",
       "name": "indexmap",
-      "packageUrl": "pkg:cargo/indexmap@2.14.2",
-      "spdxId": "urn:spdx.dev:pkg-cargo-indexmap-2-14-2",
-      "versionInfo": "2.14.2"
+      "packageUrl": "pkg:cargo/indexmap@2.15.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-indexmap-2-15-0",
+      "versionInfo": "2.15.0"
     },
     {
       "@type": "Package",
@@ -1051,9 +1044,9 @@
     {
       "@type": "Package",
       "name": "ipnet",
-      "packageUrl": "pkg:cargo/ipnet@2.12.2",
-      "spdxId": "urn:spdx.dev:pkg-cargo-ipnet-2-12-2",
-      "versionInfo": "2.12.2"
+      "packageUrl": "pkg:cargo/ipnet@2.12.3",
+      "spdxId": "urn:spdx.dev:pkg-cargo-ipnet-2-12-3",
+      "versionInfo": "2.12.3"
     },
     {
       "@type": "Package",
@@ -1079,44 +1072,44 @@
     {
       "@type": "Package",
       "name": "itoa",
-      "packageUrl": "pkg:cargo/itoa@1.0.18",
-      "spdxId": "urn:spdx.dev:pkg-cargo-itoa-1-0-18",
-      "versionInfo": "1.0.18"
+      "packageUrl": "pkg:cargo/itoa@1.0.19",
+      "spdxId": "urn:spdx.dev:pkg-cargo-itoa-1-0-19",
+      "versionInfo": "1.0.19"
     },
     {
       "@type": "Package",
       "name": "jiff",
-      "packageUrl": "pkg:cargo/jiff@0.2.41",
-      "spdxId": "urn:spdx.dev:pkg-cargo-jiff-0-2-41",
-      "versionInfo": "0.2.41"
+      "packageUrl": "pkg:cargo/jiff@1.1.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-jiff-1-1-1",
+      "versionInfo": "1.1.1"
     },
     {
       "@type": "Package",
       "name": "jiff-core",
-      "packageUrl": "pkg:cargo/jiff-core@0.1.4",
-      "spdxId": "urn:spdx.dev:pkg-cargo-jiff-core-0-1-4",
-      "versionInfo": "0.1.4"
+      "packageUrl": "pkg:cargo/jiff-core@1.1.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-jiff-core-1-1-1",
+      "versionInfo": "1.1.1"
     },
     {
       "@type": "Package",
       "name": "jiff-static",
-      "packageUrl": "pkg:cargo/jiff-static@0.2.41",
-      "spdxId": "urn:spdx.dev:pkg-cargo-jiff-static-0-2-41",
-      "versionInfo": "0.2.41"
+      "packageUrl": "pkg:cargo/jiff-static@1.1.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-jiff-static-1-1-1",
+      "versionInfo": "1.1.1"
     },
     {
       "@type": "Package",
       "name": "jni",
-      "packageUrl": "pkg:cargo/jni@0.22.4",
-      "spdxId": "urn:spdx.dev:pkg-cargo-jni-0-22-4",
-      "versionInfo": "0.22.4"
+      "packageUrl": "pkg:cargo/jni@0.22.5",
+      "spdxId": "urn:spdx.dev:pkg-cargo-jni-0-22-5",
+      "versionInfo": "0.22.5"
     },
     {
       "@type": "Package",
       "name": "jni-macros",
-      "packageUrl": "pkg:cargo/jni-macros@0.22.4",
-      "spdxId": "urn:spdx.dev:pkg-cargo-jni-macros-0-22-4",
-      "versionInfo": "0.22.4"
+      "packageUrl": "pkg:cargo/jni-macros@0.22.5",
+      "spdxId": "urn:spdx.dev:pkg-cargo-jni-macros-0-22-5",
+      "versionInfo": "0.22.5"
     },
     {
       "@type": "Package",
@@ -1142,9 +1135,9 @@
     {
       "@type": "Package",
       "name": "keccak",
-      "packageUrl": "pkg:cargo/keccak@0.2.2",
-      "spdxId": "urn:spdx.dev:pkg-cargo-keccak-0-2-2",
-      "versionInfo": "0.2.2"
+      "packageUrl": "pkg:cargo/keccak@0.2.4",
+      "spdxId": "urn:spdx.dev:pkg-cargo-keccak-0-2-4",
+      "versionInfo": "0.2.4"
     },
     {
       "@type": "Package",
@@ -1156,9 +1149,9 @@
     {
       "@type": "Package",
       "name": "libc",
-      "packageUrl": "pkg:cargo/libc@0.2.191",
-      "spdxId": "urn:spdx.dev:pkg-cargo-libc-0-2-191",
-      "versionInfo": "0.2.191"
+      "packageUrl": "pkg:cargo/libc@0.2.192",
+      "spdxId": "urn:spdx.dev:pkg-cargo-libc-0-2-192",
+      "versionInfo": "0.2.192"
     },
     {
       "@type": "Package",
@@ -1219,9 +1212,9 @@
     {
       "@type": "Package",
       "name": "memchr",
-      "packageUrl": "pkg:cargo/memchr@2.8.3",
-      "spdxId": "urn:spdx.dev:pkg-cargo-memchr-2-8-3",
-      "versionInfo": "2.8.3"
+      "packageUrl": "pkg:cargo/memchr@2.8.4",
+      "spdxId": "urn:spdx.dev:pkg-cargo-memchr-2-8-4",
+      "versionInfo": "2.8.4"
     },
     {
       "@type": "Package",
@@ -1233,9 +1226,9 @@
     {
       "@type": "Package",
       "name": "mio",
-      "packageUrl": "pkg:cargo/mio@1.2.4",
-      "spdxId": "urn:spdx.dev:pkg-cargo-mio-1-2-4",
-      "versionInfo": "1.2.4"
+      "packageUrl": "pkg:cargo/mio@1.2.6",
+      "spdxId": "urn:spdx.dev:pkg-cargo-mio-1-2-6",
+      "versionInfo": "1.2.6"
     },
     {
       "@type": "Package",
@@ -1247,9 +1240,9 @@
     {
       "@type": "Package",
       "name": "module-lattice",
-      "packageUrl": "pkg:cargo/module-lattice@0.2.4",
-      "spdxId": "urn:spdx.dev:pkg-cargo-module-lattice-0-2-4",
-      "versionInfo": "0.2.4"
+      "packageUrl": "pkg:cargo/module-lattice@0.2.7",
+      "spdxId": "urn:spdx.dev:pkg-cargo-module-lattice-0-2-7",
+      "versionInfo": "0.2.7"
     },
     {
       "@type": "Package",
@@ -1331,9 +1324,9 @@
     {
       "@type": "Package",
       "name": "ordermap",
-      "packageUrl": "pkg:cargo/ordermap@1.2.2",
-      "spdxId": "urn:spdx.dev:pkg-cargo-ordermap-1-2-2",
-      "versionInfo": "1.2.2"
+      "packageUrl": "pkg:cargo/ordermap@1.3.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-ordermap-1-3-0",
+      "versionInfo": "1.3.0"
     },
     {
       "@type": "Package",
@@ -1387,9 +1380,9 @@
     {
       "@type": "Package",
       "name": "pin-project-lite",
-      "packageUrl": "pkg:cargo/pin-project-lite@0.2.17",
-      "spdxId": "urn:spdx.dev:pkg-cargo-pin-project-lite-0-2-17",
-      "versionInfo": "0.2.17"
+      "packageUrl": "pkg:cargo/pin-project-lite@0.2.19",
+      "spdxId": "urn:spdx.dev:pkg-cargo-pin-project-lite-0-2-19",
+      "versionInfo": "0.2.19"
     },
     {
       "@type": "Package",
@@ -1471,16 +1464,16 @@
     {
       "@type": "Package",
       "name": "r-efi",
-      "packageUrl": "pkg:cargo/r-efi@6.0.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-r-efi-6-0-0",
-      "versionInfo": "6.0.0"
+      "packageUrl": "pkg:cargo/r-efi@7.2.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-r-efi-7-2-0",
+      "versionInfo": "7.2.0"
     },
     {
       "@type": "Package",
       "name": "rand",
-      "packageUrl": "pkg:cargo/rand@0.10.3",
-      "spdxId": "urn:spdx.dev:pkg-cargo-rand-0-10-3",
-      "versionInfo": "0.10.3"
+      "packageUrl": "pkg:cargo/rand@0.10.5",
+      "spdxId": "urn:spdx.dev:pkg-cargo-rand-0-10-5",
+      "versionInfo": "0.10.5"
     },
     {
       "@type": "Package",
@@ -1492,16 +1485,16 @@
     {
       "@type": "Package",
       "name": "rcgen",
-      "packageUrl": "pkg:cargo/rcgen@0.14.10",
-      "spdxId": "urn:spdx.dev:pkg-cargo-rcgen-0-14-10",
-      "versionInfo": "0.14.10"
+      "packageUrl": "pkg:cargo/rcgen@0.14.12",
+      "spdxId": "urn:spdx.dev:pkg-cargo-rcgen-0-14-12",
+      "versionInfo": "0.14.12"
     },
     {
       "@type": "Package",
       "name": "redb",
-      "packageUrl": "pkg:cargo/redb@4.5.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-redb-4-5-0",
-      "versionInfo": "4.5.0"
+      "packageUrl": "pkg:cargo/redb@4.6.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-redb-4-6-0",
+      "versionInfo": "4.6.0"
     },
     {
       "@type": "Package",
@@ -1513,23 +1506,23 @@
     {
       "@type": "Package",
       "name": "regex",
-      "packageUrl": "pkg:cargo/regex@1.13.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-regex-1-13-1",
-      "versionInfo": "1.13.1"
+      "packageUrl": "pkg:cargo/regex@1.13.2",
+      "spdxId": "urn:spdx.dev:pkg-cargo-regex-1-13-2",
+      "versionInfo": "1.13.2"
     },
     {
       "@type": "Package",
       "name": "regex-automata",
-      "packageUrl": "pkg:cargo/regex-automata@0.4.18",
-      "spdxId": "urn:spdx.dev:pkg-cargo-regex-automata-0-4-18",
-      "versionInfo": "0.4.18"
+      "packageUrl": "pkg:cargo/regex-automata@0.4.19",
+      "spdxId": "urn:spdx.dev:pkg-cargo-regex-automata-0-4-19",
+      "versionInfo": "0.4.19"
     },
     {
       "@type": "Package",
       "name": "regex-syntax",
-      "packageUrl": "pkg:cargo/regex-syntax@0.8.11",
-      "spdxId": "urn:spdx.dev:pkg-cargo-regex-syntax-0-8-11",
-      "versionInfo": "0.8.11"
+      "packageUrl": "pkg:cargo/regex-syntax@0.8.12",
+      "spdxId": "urn:spdx.dev:pkg-cargo-regex-syntax-0-8-12",
+      "versionInfo": "0.8.12"
     },
     {
       "@type": "Package",
@@ -1604,9 +1597,9 @@
     {
       "@type": "Package",
       "name": "rustc-hash",
-      "packageUrl": "pkg:cargo/rustc-hash@2.1.3",
-      "spdxId": "urn:spdx.dev:pkg-cargo-rustc-hash-2-1-3",
-      "versionInfo": "2.1.3"
+      "packageUrl": "pkg:cargo/rustc-hash@2.1.5",
+      "spdxId": "urn:spdx.dev:pkg-cargo-rustc-hash-2-1-5",
+      "versionInfo": "2.1.5"
     },
     {
       "@type": "Package",
@@ -1632,9 +1625,9 @@
     {
       "@type": "Package",
       "name": "rustls",
-      "packageUrl": "pkg:cargo/rustls@0.23.46",
-      "spdxId": "urn:spdx.dev:pkg-cargo-rustls-0-23-46",
-      "versionInfo": "0.23.46"
+      "packageUrl": "pkg:cargo/rustls@0.23.49",
+      "spdxId": "urn:spdx.dev:pkg-cargo-rustls-0-23-49",
+      "versionInfo": "0.23.49"
     },
     {
       "@type": "Package",
@@ -1646,9 +1639,9 @@
     {
       "@type": "Package",
       "name": "rustls-pki-types",
-      "packageUrl": "pkg:cargo/rustls-pki-types@1.15.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-rustls-pki-types-1-15-1",
-      "versionInfo": "1.15.1"
+      "packageUrl": "pkg:cargo/rustls-pki-types@1.16.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-rustls-pki-types-1-16-0",
+      "versionInfo": "1.16.0"
     },
     {
       "@type": "Package",
@@ -1667,9 +1660,9 @@
     {
       "@type": "Package",
       "name": "rustls-webpki",
-      "packageUrl": "pkg:cargo/rustls-webpki@0.103.16",
-      "spdxId": "urn:spdx.dev:pkg-cargo-rustls-webpki-0-103-16",
-      "versionInfo": "0.103.16"
+      "packageUrl": "pkg:cargo/rustls-webpki@0.103.17",
+      "spdxId": "urn:spdx.dev:pkg-cargo-rustls-webpki-0-103-17",
+      "versionInfo": "0.103.17"
     },
     {
       "@type": "Package",
@@ -1687,17 +1680,10 @@
     },
     {
       "@type": "Package",
-      "name": "same-file",
-      "packageUrl": "pkg:cargo/same-file@1.0.6",
-      "spdxId": "urn:spdx.dev:pkg-cargo-same-file-1-0-6",
-      "versionInfo": "1.0.6"
-    },
-    {
-      "@type": "Package",
       "name": "schannel",
-      "packageUrl": "pkg:cargo/schannel@0.1.30",
-      "spdxId": "urn:spdx.dev:pkg-cargo-schannel-0-1-30",
-      "versionInfo": "0.1.30"
+      "packageUrl": "pkg:cargo/schannel@0.1.31",
+      "spdxId": "urn:spdx.dev:pkg-cargo-schannel-0-1-31",
+      "versionInfo": "0.1.31"
     },
     {
       "@type": "Package",
@@ -1730,23 +1716,23 @@
     {
       "@type": "Package",
       "name": "serde",
-      "packageUrl": "pkg:cargo/serde@1.0.229",
-      "spdxId": "urn:spdx.dev:pkg-cargo-serde-1-0-229",
-      "versionInfo": "1.0.229"
+      "packageUrl": "pkg:cargo/serde@1.0.230",
+      "spdxId": "urn:spdx.dev:pkg-cargo-serde-1-0-230",
+      "versionInfo": "1.0.230"
     },
     {
       "@type": "Package",
       "name": "serde_core",
-      "packageUrl": "pkg:cargo/serde_core@1.0.229",
-      "spdxId": "urn:spdx.dev:pkg-cargo-serde-core-1-0-229",
-      "versionInfo": "1.0.229"
+      "packageUrl": "pkg:cargo/serde_core@1.0.230",
+      "spdxId": "urn:spdx.dev:pkg-cargo-serde-core-1-0-230",
+      "versionInfo": "1.0.230"
     },
     {
       "@type": "Package",
       "name": "serde_derive",
-      "packageUrl": "pkg:cargo/serde_derive@1.0.229",
-      "spdxId": "urn:spdx.dev:pkg-cargo-serde-derive-1-0-229",
-      "versionInfo": "1.0.229"
+      "packageUrl": "pkg:cargo/serde_derive@1.0.230",
+      "spdxId": "urn:spdx.dev:pkg-cargo-serde-derive-1-0-230",
+      "versionInfo": "1.0.230"
     },
     {
       "@type": "Package",
@@ -1786,9 +1772,9 @@
     {
       "@type": "Package",
       "name": "sha2",
-      "packageUrl": "pkg:cargo/sha2@0.11.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-sha2-0-11-1",
-      "versionInfo": "0.11.1"
+      "packageUrl": "pkg:cargo/sha2@0.11.3",
+      "spdxId": "urn:spdx.dev:pkg-cargo-sha2-0-11-3",
+      "versionInfo": "0.11.3"
     },
     {
       "@type": "Package",
@@ -1807,9 +1793,9 @@
     {
       "@type": "Package",
       "name": "signal-hook-registry",
-      "packageUrl": "pkg:cargo/signal-hook-registry@1.4.8",
-      "spdxId": "urn:spdx.dev:pkg-cargo-signal-hook-registry-1-4-8",
-      "versionInfo": "1.4.8"
+      "packageUrl": "pkg:cargo/signal-hook-registry@1.4.9",
+      "spdxId": "urn:spdx.dev:pkg-cargo-signal-hook-registry-1-4-9",
+      "versionInfo": "1.4.9"
     },
     {
       "@type": "Package",
@@ -1821,9 +1807,9 @@
     {
       "@type": "Package",
       "name": "simd_cesu8",
-      "packageUrl": "pkg:cargo/simd_cesu8@1.2.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-simd-cesu8-1-2-0",
-      "versionInfo": "1.2.0"
+      "packageUrl": "pkg:cargo/simd_cesu8@1.2.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-simd-cesu8-1-2-1",
+      "versionInfo": "1.2.1"
     },
     {
       "@type": "Package",
@@ -1835,9 +1821,9 @@
     {
       "@type": "Package",
       "name": "siphasher",
-      "packageUrl": "pkg:cargo/siphasher@1.0.4",
-      "spdxId": "urn:spdx.dev:pkg-cargo-siphasher-1-0-4",
-      "versionInfo": "1.0.4"
+      "packageUrl": "pkg:cargo/siphasher@1.0.5",
+      "spdxId": "urn:spdx.dev:pkg-cargo-siphasher-1-0-5",
+      "versionInfo": "1.0.5"
     },
     {
       "@type": "Package",
@@ -1849,16 +1835,16 @@
     {
       "@type": "Package",
       "name": "smallvec",
-      "packageUrl": "pkg:cargo/smallvec@1.16.5",
-      "spdxId": "urn:spdx.dev:pkg-cargo-smallvec-1-16-5",
-      "versionInfo": "1.16.5"
+      "packageUrl": "pkg:cargo/smallvec@1.16.7",
+      "spdxId": "urn:spdx.dev:pkg-cargo-smallvec-1-16-7",
+      "versionInfo": "1.16.7"
     },
     {
       "@type": "Package",
       "name": "socket2",
-      "packageUrl": "pkg:cargo/socket2@0.6.5",
-      "spdxId": "urn:spdx.dev:pkg-cargo-socket2-0-6-5",
-      "versionInfo": "0.6.5"
+      "packageUrl": "pkg:cargo/socket2@0.6.7",
+      "spdxId": "urn:spdx.dev:pkg-cargo-socket2-0-6-7",
+      "versionInfo": "0.6.7"
     },
     {
       "@type": "Package",
@@ -1919,9 +1905,9 @@
     {
       "@type": "Package",
       "name": "sync_wrapper",
-      "packageUrl": "pkg:cargo/sync_wrapper@1.0.2",
-      "spdxId": "urn:spdx.dev:pkg-cargo-sync-wrapper-1-0-2",
-      "versionInfo": "1.0.2"
+      "packageUrl": "pkg:cargo/sync_wrapper@1.0.3",
+      "spdxId": "urn:spdx.dev:pkg-cargo-sync-wrapper-1-0-3",
+      "versionInfo": "1.0.3"
     },
     {
       "@type": "Package",
@@ -1940,9 +1926,9 @@
     {
       "@type": "Package",
       "name": "system-configuration",
-      "packageUrl": "pkg:cargo/system-configuration@0.7.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-system-configuration-0-7-0",
-      "versionInfo": "0.7.0"
+      "packageUrl": "pkg:cargo/system-configuration@0.8.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-system-configuration-0-8-0",
+      "versionInfo": "0.8.0"
     },
     {
       "@type": "Package",
@@ -2024,9 +2010,9 @@
     {
       "@type": "Package",
       "name": "tokio",
-      "packageUrl": "pkg:cargo/tokio@1.54.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-tokio-1-54-1",
-      "versionInfo": "1.54.1"
+      "packageUrl": "pkg:cargo/tokio@1.55.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-tokio-1-55-0",
+      "versionInfo": "1.55.0"
     },
     {
       "@type": "Package",
@@ -2052,9 +2038,9 @@
     {
       "@type": "Package",
       "name": "toml",
-      "packageUrl": "pkg:cargo/toml@1.2.1+spec-1.1.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-toml-1-2-1+spec-1-1-0",
-      "versionInfo": "1.2.1+spec-1.1.0"
+      "packageUrl": "pkg:cargo/toml@1.2.3+spec-1.1.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-toml-1-2-3+spec-1-1-0",
+      "versionInfo": "1.2.3+spec-1.1.0"
     },
     {
       "@type": "Package",
@@ -2066,9 +2052,9 @@
     {
       "@type": "Package",
       "name": "toml_parser",
-      "packageUrl": "pkg:cargo/toml_parser@1.1.5+spec-1.1.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-toml-parser-1-1-5+spec-1-1-0",
-      "versionInfo": "1.1.5+spec-1.1.0"
+      "packageUrl": "pkg:cargo/toml_parser@1.1.7+spec-1.1.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-toml-parser-1-1-7+spec-1-1-0",
+      "versionInfo": "1.1.7+spec-1.1.0"
     },
     {
       "@type": "Package",
@@ -2108,16 +2094,16 @@
     {
       "@type": "Package",
       "name": "tracing",
-      "packageUrl": "pkg:cargo/tracing@0.1.44",
-      "spdxId": "urn:spdx.dev:pkg-cargo-tracing-0-1-44",
-      "versionInfo": "0.1.44"
+      "packageUrl": "pkg:cargo/tracing@0.1.45",
+      "spdxId": "urn:spdx.dev:pkg-cargo-tracing-0-1-45",
+      "versionInfo": "0.1.45"
     },
     {
       "@type": "Package",
       "name": "tracing-core",
-      "packageUrl": "pkg:cargo/tracing-core@0.1.36",
-      "spdxId": "urn:spdx.dev:pkg-cargo-tracing-core-0-1-36",
-      "versionInfo": "0.1.36"
+      "packageUrl": "pkg:cargo/tracing-core@0.1.37",
+      "spdxId": "urn:spdx.dev:pkg-cargo-tracing-core-0-1-37",
+      "versionInfo": "0.1.37"
     },
     {
       "@type": "Package",
@@ -2394,13 +2380,6 @@
     },
     {
       "@type": "Package",
-      "name": "walkdir",
-      "packageUrl": "pkg:cargo/walkdir@2.5.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-walkdir-2-5-0",
-      "versionInfo": "2.5.0"
-    },
-    {
-      "@type": "Package",
       "name": "want",
       "packageUrl": "pkg:cargo/want@0.3.2",
       "spdxId": "urn:spdx.dev:pkg-cargo-want-0-3-2",
@@ -2458,16 +2437,9 @@
     {
       "@type": "Package",
       "name": "webpki-root-certs",
-      "packageUrl": "pkg:cargo/webpki-root-certs@1.0.11",
-      "spdxId": "urn:spdx.dev:pkg-cargo-webpki-root-certs-1-0-11",
-      "versionInfo": "1.0.11"
-    },
-    {
-      "@type": "Package",
-      "name": "winapi-util",
-      "packageUrl": "pkg:cargo/winapi-util@0.1.11",
-      "spdxId": "urn:spdx.dev:pkg-cargo-winapi-util-0-1-11",
-      "versionInfo": "0.1.11"
+      "packageUrl": "pkg:cargo/webpki-root-certs@1.0.12",
+      "spdxId": "urn:spdx.dev:pkg-cargo-webpki-root-certs-1-0-12",
+      "versionInfo": "1.0.12"
     },
     {
       "@type": "Package",
@@ -2478,24 +2450,38 @@
     },
     {
       "@type": "Package",
+      "name": "windows-link",
+      "packageUrl": "pkg:cargo/windows-link@0.100.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-windows-link-0-100-0",
+      "versionInfo": "0.100.0"
+    },
+    {
+      "@type": "Package",
+      "name": "windows-link",
+      "packageUrl": "pkg:cargo/windows-link@0.101.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-windows-link-0-101-0",
+      "versionInfo": "0.101.0"
+    },
+    {
+      "@type": "Package",
       "name": "windows-registry",
-      "packageUrl": "pkg:cargo/windows-registry@0.6.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-windows-registry-0-6-1",
-      "versionInfo": "0.6.1"
+      "packageUrl": "pkg:cargo/windows-registry@0.101.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-windows-registry-0-101-0",
+      "versionInfo": "0.101.0"
     },
     {
       "@type": "Package",
       "name": "windows-result",
-      "packageUrl": "pkg:cargo/windows-result@0.4.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-windows-result-0-4-1",
-      "versionInfo": "0.4.1"
+      "packageUrl": "pkg:cargo/windows-result@0.101.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-windows-result-0-101-0",
+      "versionInfo": "0.101.0"
     },
     {
       "@type": "Package",
       "name": "windows-strings",
-      "packageUrl": "pkg:cargo/windows-strings@0.5.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-windows-strings-0-5-1",
-      "versionInfo": "0.5.1"
+      "packageUrl": "pkg:cargo/windows-strings@0.101.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-windows-strings-0-101-0",
+      "versionInfo": "0.101.0"
     },
     {
       "@type": "Package",
@@ -2510,6 +2496,13 @@
       "packageUrl": "pkg:cargo/windows-sys@0.61.2",
       "spdxId": "urn:spdx.dev:pkg-cargo-windows-sys-0-61-2",
       "versionInfo": "0.61.2"
+    },
+    {
+      "@type": "Package",
+      "name": "windows-sys",
+      "packageUrl": "pkg:cargo/windows-sys@0.101.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-windows-sys-0-101-0",
+      "versionInfo": "0.101.0"
     },
     {
       "@type": "Package",
@@ -2647,9 +2640,9 @@
     {
       "@type": "Package",
       "name": "zeroize",
-      "packageUrl": "pkg:cargo/zeroize@1.9.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-zeroize-1-9-1",
-      "versionInfo": "1.9.1"
+      "packageUrl": "pkg:cargo/zeroize@1.9.2",
+      "spdxId": "urn:spdx.dev:pkg-cargo-zeroize-1-9-2",
+      "versionInfo": "1.9.2"
     },
     {
       "@type": "Package",
