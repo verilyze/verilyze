@@ -5,6 +5,10 @@
 
 # Sync deny.toml [bans.skip] version pins after Cargo dependency updates (Renovate
 # postUpgradeTasks). Keeps cargo-deny skip entries aligned with Cargo.lock.
+#
+# Advisories are excluded: they depend on the live RustSec database, not on
+# this branch, so an advisory fixed by a different PR would fail artifact
+# generation here. CI deny-check still enforces advisories.
 
 set -euo pipefail
 
@@ -39,9 +43,4 @@ if ! command -v cargo-deny >/dev/null 2>&1 \
   cargo install cargo-deny --locked --version "${CARGO_DENY_VERSION}"
 fi
 
-if ! command -v make >/dev/null 2>&1; then
-  echo "ERROR: make not on PATH (required for deny-check)" >&2
-  exit 1
-fi
-
-make -C "${ROOT}" -f "${ROOT}/Makefile" deny-check
+cargo deny check bans licenses sources

@@ -1575,7 +1575,10 @@ PR create, issue intake) use `GH_TOKEN` when set.
   The same Cargo hook then runs **`bash scripts/renovate-post-upgrade-deny-skips.sh`**
   to sync existing **`deny.toml`** **`[bans.skip]`** version pins with
   **`Cargo.lock`** (via **`scripts/sync_deny_skips.py`**, same logic as
-  **`make sync-deny-skips`**) and **`make deny-check`**. Existing skip pins are
+  **`make sync-deny-skips`**), then runs **`cargo deny check bans licenses
+  sources`**. Advisories are left to CI **`make deny-check`** so an open
+  advisory fixed by another PR does not fail this branch's artifact update
+  (otherwise single-crate security PRs block each other). Existing skip pins are
   patch-bumped when the same **`major.minor`** remains in the lockfile, and
   obsolete skips are removed when the crate or **`major.minor`** leaves the
   lockfile; new duplicate versions still require a manual skip entry with a
