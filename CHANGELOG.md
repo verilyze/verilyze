@@ -10,6 +10,8 @@ Human-readable release notes for each version.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-20
+
 ### Added
 
 - Optional FIPS-204 cache signatures (SEC-005, HC-7): the
@@ -42,6 +44,17 @@ Human-readable release notes for each version.
 - New default build feature `integrity-sha256`. Builds with
   `--no-default-features` need it (or `integrity-fips204`) for
   `vlz db verify` to pass.
+- RedB cache backend moves to `redb` 5. Existing cache files open
+  unchanged (the cache tables do not use the re-encoded `Option` types).
+- Rust toolchain 1.100.1; routine dependency and CI image updates.
+
+### Fixed
+
+- `rustls` 0.23.49 and `rustls-webpki` 0.103.17 address RUSTSEC-2026-0346,
+  RUSTSEC-2026-0347, RUSTSEC-2026-0348, RUSTSEC-2026-0349, and
+  RUSTSEC-2026-0382 in the HTTPS client used for CVE lookups.
+- `url` 2.5.9 addresses RUSTSEC-2026-0592; `serde_json` 1.0.157 addresses
+  RUSTSEC-2026-0649, RUSTSEC-2026-0650, and RUSTSEC-2026-0659.
 
 ## [0.14.1] - 2026-10-11
 
