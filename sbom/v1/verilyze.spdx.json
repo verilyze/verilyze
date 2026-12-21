@@ -183,9 +183,9 @@
     {
       "@type": "Package",
       "name": "pylint",
-      "packageUrl": "pkg:pypi/pylint@4.2.0",
-      "spdxId": "urn:spdx.dev:pkg-pypi-pylint-4-2-0",
-      "versionInfo": "4.2.0"
+      "packageUrl": "pkg:pypi/pylint@4.2.1",
+      "spdxId": "urn:spdx.dev:pkg-pypi-pylint-4-2-1",
+      "versionInfo": "4.2.1"
     },
     {
       "@type": "Package",

@@ -170,11 +170,11 @@
       "version": "2.21.0"
     },
     {
-      "bom-ref": "pkg:pypi/pylint@4.2.0",
+      "bom-ref": "pkg:pypi/pylint@4.2.1",
       "name": "pylint",
-      "purl": "pkg:pypi/pylint@4.2.0",
+      "purl": "pkg:pypi/pylint@4.2.1",
       "type": "library",
-      "version": "4.2.0"
+      "version": "4.2.1"
     },
     {
       "bom-ref": "pkg:pypi/pytest@9.2.0",
