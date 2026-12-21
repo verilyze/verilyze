@@ -14,7 +14,7 @@
     "schedule": ["before 6am on monday"]
   },
   "constraints": {
-    "rust": "1.99.1"
+    "rust": "1.100.1"
   },
   "enabledManagers": [
     "cargo",
