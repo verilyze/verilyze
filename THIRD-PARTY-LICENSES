@@ -33,7 +33,7 @@ COMPONENTS
 - windows_x86_64_gnu v0.52.6 (MIT OR Apache-2.0)
 - windows_x86_64_gnullvm v0.52.6 (MIT OR Apache-2.0)
 - windows_x86_64_msvc v0.52.6 (MIT OR Apache-2.0)
-- redb v4.6.0 (MIT OR Apache-2.0)
+- redb v5.0.1 (MIT OR Apache-2.0)
 - rustls-platform-verifier v0.7.1 (MIT OR Apache-2.0)
 - ipnet v2.12.3 (MIT OR Apache-2.0)
 - anstream v1.0.1 (MIT OR Apache-2.0)
