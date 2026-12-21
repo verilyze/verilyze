@@ -237,12 +237,8 @@ fn code_references_package(code: &str, name: &str) -> bool {
             return true;
         }
     }
-    if !is_generic_artifact_id(artifact)
+    !is_generic_artifact_id(artifact)
         && qualified_segment_in_code(code, artifact)
-    {
-        return true;
-    }
-    false
 }
 
 fn package_decision_ambiguous(name: &str) -> bool {

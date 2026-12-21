@@ -41,14 +41,11 @@ pub fn is_usable_advisory_symbol(sym: &str) -> bool {
         return false;
     }
     let bytes = trimmed.as_bytes();
-    if bytes.len() >= 3
+    let is_windows_absolute = bytes.len() >= 3
         && bytes[0].is_ascii_alphabetic()
         && bytes[1] == b':'
-        && (bytes[2] == b'\\' || bytes[2] == b'/')
-    {
-        return false;
-    }
-    true
+        && (bytes[2] == b'\\' || bytes[2] == b'/');
+    !is_windows_absolute
 }
 
 /// Drop empty, whitespace-only, oversized, URL, or absolute-path symbols;
