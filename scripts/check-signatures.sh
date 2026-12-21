@@ -4,26 +4,29 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Verify that all commits in a range have a valid cryptographic signature
-# (GPG or SSH). Backend-agnostic: uses git's %G? status codes, which are
-# the same regardless of signing method.
+# Verify that commits in a range are cryptographically signed (GPG or SSH).
 #
 # Two modes:
-#   Strict (default): requires G (good) or U (good, unknown trust).
-#   Presence-only:    requires any signature (rejects only N = unsigned).
+#   Strict (default, local make check-signatures and the pre-push hook):
+#     verifies first-parent commits with your local keys; git's %G? must
+#     be G (good) or U (good, unknown trust). First-parent keeps commits
+#     brought in by merges out, so you do not need every author's key.
+#   Presence-only (CI): every commit in the range, including commits on
+#     merged branches, must carry a signature header. No keys are needed,
+#     so SSH and GPG signatures count the same on keyless runners (where
+#     %G? reports SSH-signed commits as N).
+# GitHub verifies every signature on merge to main (default-renovate
+# ruleset, required_signatures); see CONTRIBUTING.md.
 #
 # Usage:
 #   ./scripts/check-signatures.sh [--presence-only] [base_ref] [head_ref]
 #
+# The range is base..head: commits reachable from head but not from base.
 # If base_ref and head_ref are omitted, uses GITHUB_BASE_REF and
 # GITHUB_HEAD_REF (or origin/main, else main, and HEAD for local use).
 # On GitHub merge queue (GITHUB_EVENT_NAME=merge_group), two positional args
 # must each be a full 40-character lowercase hex SHA-1 after trim and lower-case.
 # Elsewhere, any ref accepted by git rev-parse is allowed.
-#
-# Uses --first-parent traversal so that commits brought in through
-# merge second-parents (e.g. GitHub-signed merge commits on main) are
-# not re-checked. See CONTRIBUTING.md for rationale.
 
 set -e
 
@@ -32,6 +35,8 @@ cd "$REPO_ROOT"
 
 # shellcheck source=lib/ci-input-validate.sh
 . "${REPO_ROOT}/scripts/lib/ci-input-validate.sh"
+# shellcheck source=lib/commit-range.sh
+. "${REPO_ROOT}/scripts/lib/commit-range.sh"
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "Error: Not a git repository." >&2
@@ -45,48 +50,27 @@ if [[ "${1:-}" == "--presence-only" ]]; then
     shift
 fi
 
-BASE_REF="${1:-}"
-HEAD_REF="${2:-}"
-
-if [[ -n "$BASE_REF" ]] && [[ -n "$HEAD_REF" ]]; then
-    if ! vlz_require_sha40_pair_if_merge_group "$BASE_REF" "$HEAD_REF"; then
-        exit 1
-    fi
-    if [[ -n "${VLZ_MERGE_SHA_BASE:-}" ]]; then
-        BASE_REF=${VLZ_MERGE_SHA_BASE}
-        HEAD_REF=${VLZ_MERGE_SHA_HEAD}
-    fi
-    BASE_SHA="$(git rev-parse "$BASE_REF")"
-    HEAD_SHA="$(git rev-parse "$HEAD_REF")"
-    MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
-elif [[ -n "${GITHUB_BASE_REF:-}" ]] && [[ -n "${GITHUB_HEAD_REF:-}" ]]; then
-    # Never fetch with --depth here: it makes a full clone shallow, which
-    # hides base history from merge-base and the commit range.
-    MERGE_BASE="$(git merge-base "origin/$GITHUB_BASE_REF" HEAD 2>/dev/null)" \
-        || MERGE_BASE=""
-    if [[ -z "$MERGE_BASE" ]]; then
-        echo "Error: Could not find merge base for" \
-            "$GITHUB_BASE_REF and HEAD." >&2
-        echo "Fetch origin/$GITHUB_BASE_REF with full history first." >&2
-        exit 1
-    fi
-    HEAD_SHA="$(git rev-parse HEAD)"
-elif [[ -z "$BASE_REF" ]] && [[ -z "$HEAD_REF" ]]; then
-    if git rev-parse origin/main >/dev/null 2>&1; then
-        MERGE_BASE="$(git merge-base origin/main HEAD)"
-        HEAD_SHA="$(git rev-parse HEAD)"
-    elif git rev-parse main >/dev/null 2>&1; then
-        MERGE_BASE="$(git merge-base main HEAD)"
-        HEAD_SHA="$(git rev-parse HEAD)"
-    else
-        echo "Error: No base ref. Pass base and head," \
-            "or run from GitHub Actions." >&2
-        exit 1
-    fi
-else
-    echo "Error: Pass both base and head, or neither." >&2
+if ! vlz_resolve_commit_range "$@"; then
     exit 1
 fi
+if [[ "$PRESENCE_ONLY" -eq 1 ]]; then
+    COMMITS="$(vlz_commit_range_list)"
+else
+    COMMITS="$(vlz_commit_range_list --first-parent)"
+fi
+
+# True when the commit's header block (before the first blank line) has a
+# gpgsig (SHA-1) or gpgsig-sha256 line holding an armored signature. The
+# leading newline anchors the match to the start of a header line, so
+# author names, continuation lines (embedded mergetag), and the message
+# body cannot match.
+has_signature_header() {
+    local raw header nl=$'\n'
+    raw="$(git cat-file commit "$1")"
+    header="${nl}${raw%%"${nl}${nl}"*}"
+    [[ "$header" == *"${nl}gpgsig -----BEGIN "* ]] \
+        || [[ "$header" == *"${nl}gpgsig-sha256 -----BEGIN "* ]]
+}
 
 sig_diagnostic() {
     local sha="$1"
@@ -132,28 +116,31 @@ while read -r sha; do
     if [[ -z "$sha" ]]; then
         continue
     fi
-    status="$(git log -1 --format='%G?' "$sha")"
-
     if [[ "$PRESENCE_ONLY" -eq 1 ]]; then
-        if [[ "$status" == "N" ]]; then
-            sig_diagnostic "$sha" "$status"
+        if ! has_signature_header "$sha"; then
+            sig_diagnostic "$sha" N
             FAILED=1
         fi
     else
+        status="$(git log -1 --format='%G?' "$sha")"
         if [[ "$status" != "G" ]] && [[ "$status" != "U" ]]; then
             sig_diagnostic "$sha" "$status"
             FAILED=1
         fi
     fi
-done < <(git log --first-parent --format=%H \
-    "$MERGE_BASE..$HEAD_SHA" 2>/dev/null || true)
+done <<< "$COMMITS"
 
 if [[ "$FAILED" -eq 1 ]]; then
     echo "" >&2
     echo "All commits must be cryptographically signed" \
         "(GPG or SSH)." >&2
     echo "See CONTRIBUTING.md 'Commit signing setup'." >&2
-    if [[ "$PRESENCE_ONLY" -eq 0 ]]; then
+    if [[ "$PRESENCE_ONLY" -eq 1 ]]; then
+        echo "Reproduce locally: ./scripts/check-signatures.sh --presence-only" \
+            "origin/${GITHUB_BASE_REF:-$VLZ_DEFAULT_BASE_BRANCH} HEAD" >&2
+        echo "To re-sign older commits, see docs/FAQ.md" \
+            "(\"fails with 'no signature'\")." >&2
+    else
         echo "Run: make check-signatures" >&2
     fi
     exit 1

@@ -214,9 +214,23 @@ on the key matches a verified email on your GitHub account.
 ### `make check-signatures` fails with "no signature"
 
 **Cause:** The commit is unsigned. `commit.gpgsign` may not be enabled.
+CI's presence check (`check-signatures` job) also reports commits on
+branches merged into your pull request, which the local first-parent
+check skips; reproduce it with
+`./scripts/check-signatures.sh --presence-only origin/main HEAD`.
 
 **Remediation:** Enable signing: `git config commit.gpgsign true`. Amend
-the unsigned commit: `git commit --amend --no-edit -S`. See
+the unsigned commit if it is the newest one:
+`git commit --amend --no-edit -S`. To re-sign every commit on your
+branch, including older ones:
+
+```sh
+git rebase --exec 'git commit --amend --no-edit -S' origin/main
+git push --force-with-lease
+```
+
+The rebase flattens merges on your branch, which also brings in commits
+from merged branches so they get re-signed. See
 [CONTRIBUTING.md -- Commit signing setup](../CONTRIBUTING.md#commit-signing-setup).
 
 ### `make check-signatures` fails with "BAD signature"
