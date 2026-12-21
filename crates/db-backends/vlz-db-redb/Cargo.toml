@@ -18,7 +18,7 @@ description = "RedB-backed CVE cache backend for the verilyze SCA tool"
 
 [dependencies]
 async-trait.workspace = true
-redb = "4"
+redb = "5"
 vlz-cve-client.workspace = true
 vlz-db.workspace = true
 serde = { workspace = true, features = ["derive"] }
