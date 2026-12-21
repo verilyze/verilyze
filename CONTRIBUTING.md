@@ -290,6 +290,17 @@ All commits must be signed. Git supports two signing backends; both are
 equally accepted by the project's checks (`make check-signatures`, the
 pre-push hook, and CI). Choose whichever suits your workflow.
 
+The checks differ in scope. CI's `check-signatures` job
+(`scripts/check-signatures.sh --presence-only`) requires a signature on
+every commit a pull request or merge queue entry adds, including commits
+on branches merged into it; it needs no keys, so it checks presence only.
+Local `make check-signatures` and the pre-push hook verify first-parent
+commits with your own keys. On merge, the `default-renovate` ruleset on
+`main` (`required_signatures`, no bypass) requires GitHub-verified
+signatures on every commit, so upload your signing key to GitHub (see
+[docs/FAQ.md](docs/FAQ.md)). To reproduce a CI failure locally, run
+`./scripts/check-signatures.sh --presence-only origin/main HEAD`.
+
 **Option A: GPG signing**
 
 1. Generate a key (ed25519 recommended, or RSA 4096):

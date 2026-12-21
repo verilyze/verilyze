@@ -26,55 +26,18 @@ cd "$REPO_ROOT"
 
 # shellcheck source=lib/ci-input-validate.sh
 . "${REPO_ROOT}/scripts/lib/ci-input-validate.sh"
+# shellcheck source=lib/commit-range.sh
+. "${REPO_ROOT}/scripts/lib/commit-range.sh"
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "Error: Not a git repository." >&2
     exit 1
 fi
 
-BASE_REF="${1:-}"
-HEAD_REF="${2:-}"
-
-if [ -n "$BASE_REF" ] && [ -n "$HEAD_REF" ]; then
-    if ! vlz_require_sha40_pair_if_merge_group "$BASE_REF" "$HEAD_REF"; then
-        exit 1
-    fi
-    if [ -n "${VLZ_MERGE_SHA_BASE:-}" ]; then
-        BASE_REF=${VLZ_MERGE_SHA_BASE}
-        HEAD_REF=${VLZ_MERGE_SHA_HEAD}
-    fi
-    BASE_SHA="$BASE_REF"
-    HEAD_SHA="$HEAD_REF"
-    # Resolve to full SHAs in case refs were passed
-    BASE_SHA="$(git rev-parse "$BASE_SHA")"
-    HEAD_SHA="$(git rev-parse "$HEAD_SHA")"
-    MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
-elif [ -n "${GITHUB_BASE_REF:-}" ] && [ -n "${GITHUB_HEAD_REF:-}" ]; then
-    # Never fetch with --depth here: it makes a full clone shallow, which
-    # hides base history from merge-base and the commit range.
-    MERGE_BASE="$(git merge-base "origin/$GITHUB_BASE_REF" HEAD 2>/dev/null)" || MERGE_BASE=""
-    if [ -z "$MERGE_BASE" ]; then
-        echo "Error: Could not find merge base for $GITHUB_BASE_REF and HEAD." >&2
-        echo "Fetch origin/$GITHUB_BASE_REF with full history first." >&2
-        exit 1
-    fi
-    HEAD_SHA="$(git rev-parse HEAD)"
-elif [ -z "$BASE_REF" ] && [ -z "$HEAD_REF" ]; then
-    # Local use: check commits from base to HEAD (origin/main or main)
-    if git rev-parse origin/main >/dev/null 2>&1; then
-        MERGE_BASE="$(git merge-base origin/main HEAD)"
-        HEAD_SHA="$(git rev-parse HEAD)"
-    elif git rev-parse main >/dev/null 2>&1; then
-        MERGE_BASE="$(git merge-base main HEAD)"
-        HEAD_SHA="$(git rev-parse HEAD)"
-    else
-        echo "Error: No base ref. Pass base and head, or run from GitHub Actions." >&2
-        exit 1
-    fi
-else
-    echo "Error: Pass both base and head, or neither." >&2
+if ! vlz_resolve_commit_range "$@"; then
     exit 1
 fi
+COMMITS="$(vlz_commit_range_list --no-merges)"
 
 FAILED=0
 while read -r sha; do
@@ -86,7 +49,7 @@ while read -r sha; do
         git log -1 --oneline "$sha" >&2
         FAILED=1
     fi
-done < <(git log --no-merges --format=%H "$MERGE_BASE..$HEAD_SHA" 2>/dev/null || true)
+done <<< "$COMMITS"
 
 if [ "$FAILED" -eq 1 ]; then
     echo "" >&2
