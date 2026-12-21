@@ -50,10 +50,12 @@ if [ -n "$BASE_REF" ] && [ -n "$HEAD_REF" ]; then
     HEAD_SHA="$(git rev-parse "$HEAD_SHA")"
     MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
 elif [ -n "${GITHUB_BASE_REF:-}" ] && [ -n "${GITHUB_HEAD_REF:-}" ]; then
-    git fetch origin "$GITHUB_BASE_REF" --depth=1 2>/dev/null || true
+    # Never fetch with --depth here: it makes a full clone shallow, which
+    # hides base history from merge-base and the commit range.
     MERGE_BASE="$(git merge-base "origin/$GITHUB_BASE_REF" HEAD 2>/dev/null)" || MERGE_BASE=""
     if [ -z "$MERGE_BASE" ]; then
         echo "Error: Could not find merge base for $GITHUB_BASE_REF and HEAD." >&2
+        echo "Fetch origin/$GITHUB_BASE_REF with full history first." >&2
         exit 1
     fi
     HEAD_SHA="$(git rev-parse HEAD)"
