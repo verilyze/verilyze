@@ -1063,27 +1063,35 @@ mod tests {
     }
 
     impl redb::StorageBackend for ReadFailingBackend {
-        fn len(&self) -> io::Result<u64> {
+        fn len(&self) -> Result<u64, redb::BackendError> {
             self.inner.len()
         }
 
-        fn read(&self, offset: u64, out: &mut [u8]) -> io::Result<()> {
+        fn read(
+            &self,
+            offset: u64,
+            out: &mut [u8],
+        ) -> Result<(), redb::BackendError> {
             let n = self.read_count.fetch_add(1, Ordering::SeqCst);
             if n >= self.fail_after_reads {
-                return Err(io::Error::other(INJECTED_READ_FAILURE));
+                return Err(io::Error::other(INJECTED_READ_FAILURE).into());
             }
             self.inner.read(offset, out)
         }
 
-        fn set_len(&self, len: u64) -> io::Result<()> {
+        fn set_len(&self, len: u64) -> Result<(), redb::BackendError> {
             self.inner.set_len(len)
         }
 
-        fn sync_data(&self) -> io::Result<()> {
+        fn sync_data(&self) -> Result<(), redb::BackendError> {
             self.inner.sync_data()
         }
 
-        fn write(&self, offset: u64, data: &[u8]) -> io::Result<()> {
+        fn write(
+            &self,
+            offset: u64,
+            data: &[u8],
+        ) -> Result<(), redb::BackendError> {
             self.inner.write(offset, data)
         }
     }
@@ -1108,30 +1116,38 @@ mod tests {
     }
 
     impl redb::StorageBackend for WriteFailingBackend {
-        fn len(&self) -> io::Result<u64> {
+        fn len(&self) -> Result<u64, redb::BackendError> {
             self.inner.len()
         }
 
-        fn read(&self, offset: u64, out: &mut [u8]) -> io::Result<()> {
+        fn read(
+            &self,
+            offset: u64,
+            out: &mut [u8],
+        ) -> Result<(), redb::BackendError> {
             self.inner.read(offset, out)
         }
 
-        fn set_len(&self, len: u64) -> io::Result<()> {
+        fn set_len(&self, len: u64) -> Result<(), redb::BackendError> {
             self.inner.set_len(len)
         }
 
-        fn sync_data(&self) -> io::Result<()> {
+        fn sync_data(&self) -> Result<(), redb::BackendError> {
             let n = self.write_count.load(Ordering::SeqCst);
             if n >= self.fail_after_writes {
-                return Err(io::Error::other(INJECTED_SYNC_FAILURE));
+                return Err(io::Error::other(INJECTED_SYNC_FAILURE).into());
             }
             self.inner.sync_data()
         }
 
-        fn write(&self, offset: u64, data: &[u8]) -> io::Result<()> {
+        fn write(
+            &self,
+            offset: u64,
+            data: &[u8],
+        ) -> Result<(), redb::BackendError> {
             let n = self.write_count.fetch_add(1, Ordering::SeqCst);
             if n >= self.fail_after_writes {
-                return Err(io::Error::other(INJECTED_WRITE_FAILURE));
+                return Err(io::Error::other(INJECTED_WRITE_FAILURE).into());
             }
             self.inner.write(offset, data)
         }
