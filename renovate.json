@@ -170,6 +170,24 @@
       "groupName": "cargo-deny-workflow-pins"
     },
     {
+      "description": "install-action tool pins are owned by the custom.regex managers above; stop the github-actions manager (Renovate 45.14+) from opening duplicate updates for the same lines",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["uses-with"],
+      "matchPackageNames": [
+        "cargo-llvm-cov",
+        "cargo-afl",
+        "cargo-about",
+        "cargo-deny"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "cargo-about 0.9.3 copies ring source files into THIRD-PARTY-LICENSES as license texts; hold at 0.9.0 until a fixed release is verified with make check-third-party-licenses",
+      "matchDatasources": ["crate"],
+      "matchPackageNames": ["cargo-about"],
+      "allowedVersions": "<0.9.1"
+    },
+    {
       "description": "rust-toolchain.toml: dev/CI toolchain tracks latest stable (minor/patch in one PR); never edits rust-version (MSRV), which is gated by make check-distro-rust",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["github-tags"],
