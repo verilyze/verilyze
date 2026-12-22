@@ -121,6 +121,50 @@ def test_obs_upload_script_dry_run_vendor_archive_contains_offline_inputs(
     assert "Cargo.lock" in names
 
 
+def test_obs_upload_script_vendor_config_keeps_repo_cargo_config(
+    obs_dry_run_work_dir: Path,
+) -> None:
+    """Vendored-source replacement extends, not replaces, the repo config."""
+    work_dir = obs_dry_run_work_dir
+    proc = _run_script(
+        [
+            str(_UPLOAD_SCRIPT),
+            "--version",
+            workspace_semver(),
+            "--work-dir",
+            str(work_dir),
+            "--dry-run",
+        ]
+    )
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+
+    extracted = subprocess.run(
+        [
+            "tar",
+            "--zstd",
+            "-xOf",
+            str(work_dir / _VENDOR_ARCHIVE),
+            ".cargo/config.toml",
+        ],
+        cwd=_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert extracted.returncode == 0, extracted.stderr
+    vendored_config = extracted.stdout
+    repo_config = subprocess.run(
+        ["git", "show", "HEAD:.cargo/config.toml"],
+        cwd=_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if repo_config.returncode == 0:
+        assert repo_config.stdout in vendored_config
+    assert 'replace-with = "vendored-sources"' in vendored_config
+
+
 def test_obs_upload_script_requires_version() -> None:
     proc = _run_script([str(_UPLOAD_SCRIPT), "--dry-run"])
     assert proc.returncode == 1

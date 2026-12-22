@@ -118,7 +118,9 @@ build_vendor_archive() {
     mkdir -p "${vendor_tmp}"
     TMPDIR="${vendor_tmp}" cargo vendor --locked vendor
     mkdir -p .cargo
-    cat >.cargo/config.toml <<'EOF'
+    # Append so repo [env] pins (e.g. AWS_LC_SYS_USE_SYSTEM) reach OBS builds.
+    cat >>.cargo/config.toml <<'EOF'
+
 [source.crates-io]
 replace-with = "vendored-sources"
 
