@@ -160,6 +160,26 @@ Local linker defaults are overridable per command, for example:
 For contributor-oriented setup details and coverage fallback guidance, see
 [CONTRIBUTING.md](CONTRIBUTING.md#quick-setup).
 
+### TLS crypto library (AWS-LC)
+
+CVE provider TLS uses rustls with the **aws-lc-rs** provider, which compiles
+the bundled **AWS-LC** C sources with the same C compiler as above (no CMake
+or Go needed). Builds from this tree always use the bundled sources, because
+`.cargo/config.toml` sets `AWS_LC_SYS_USE_SYSTEM=0`; that keeps release,
+Docker, and reproducible builds from linking a system copy by accident.
+
+- **Distro packagers** who ship a system AWS-LC library can opt in with
+  `AWS_LC_SYS_USE_SYSTEM=1` in the build environment (an already-set
+  environment variable takes precedence over `.cargo/config.toml`).
+- **`cargo install vlz`** from crates.io does not read this repository's
+  `.cargo/config.toml`, so `aws-lc-sys` may detect a system AWS-LC through
+  `OPENSSL_DIR` or `pkg-config`. Set `AWS_LC_SYS_USE_SYSTEM=0` to force the
+  bundled sources.
+- **Windows (x86_64):** install [NASM](https://www.nasm.us/) on `PATH` to
+  assemble AWS-LC from source. Without NASM, `aws-lc-sys` links prebuilt
+  assembly objects; release builds set `AWS_LC_SYS_PREBUILT_NASM=0` to forbid
+  that.
+
 ## `make install` (prefix layout)
 
 Installs the release binary, `verilyze.conf.example`, man pages, and shell

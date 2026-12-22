@@ -1176,8 +1176,12 @@ Current audit outcome for verilyze:
 - Skips in `deny.toml` are still required today. Removing any current skipped
   crate causes `cargo deny check bans` duplicate failures.
 - Remaining skips are platform-conditional runtime transitive dependencies
-  (macOS/Windows) or upstream major-version constraints in the rustls/ring
+  (macOS/Windows) or upstream major-version constraints in the rustls
   ecosystem. They are not primarily fuzz-only dependencies.
+- The rustls crypto provider is **aws-lc-rs**. `ring` (the deprecated rustls
+  provider) is listed under `[bans] deny`. `Cargo.lock` may still list `ring`
+  because Cargo records weak `dep?/feature` optional dependencies, but it is
+  never built: `cargo tree -i ring -e normal,build,dev` must print nothing.
 
 ## Copyright and licensing (REUSE)
 
