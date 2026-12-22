@@ -26,6 +26,47 @@ private = { ignore = true }
 
 # Known problematic crates with multi-license or non-standard packaging
 workarounds = [
-    "ring",
     "rustls",
 ]
+
+# aws-lc-sys ships one combined LICENSE: attribution notices, then the full
+# license texts. Map each section so the notices (Amazon, Google, OpenSSL
+# Project, Eric Young, ...) are reproduced once instead of falling back to
+# canonical templates. Checksums must be refreshed when aws-lc-sys is bumped.
+[aws-lc-sys.clarify]
+license = "ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)"
+
+[[aws-lc-sys.clarify.files]]
+path = "LICENSE"
+license = "ISC"
+start = "AWS Libcrypto (AWS-LC)"
+end = "Full License Texts\n================================================================================\n"
+checksum = "76234d3c1be045351051fe4ae3480f70eaae056fdc725fce0d23fd473908b5fa"
+
+[[aws-lc-sys.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+start = "Apache License 2.0\n------------------"
+end = "limitations under the License.\n"
+checksum = "f2a7ab6531e25ba27f9d53a3448ee1b91b2d31e5a6991c61e48052d149a93ddd"
+
+[[aws-lc-sys.clarify.files]]
+path = "LICENSE"
+license = "ISC"
+start = "ISC License\n-----------"
+end = "PERFORMANCE OF THIS SOFTWARE.\n"
+checksum = "dc2efe88bad4fd5c1213e58c1db986782b31dbf618b0f56a5d9888caa224b71a"
+
+[[aws-lc-sys.clarify.files]]
+path = "LICENSE"
+license = "MIT"
+start = "MIT License\n-----------"
+end = "SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n"
+checksum = "8674c76edd429899af9fdac766062acfac16d7e90620363a22ed0af8c470883b"
+
+[[aws-lc-sys.clarify.files]]
+path = "LICENSE"
+license = "BSD-3-Clause"
+start = "BSD 3-Clause License\n--------------------"
+end = "EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n"
+checksum = "2bd7ec4b3390a49a3b2b2d5638c17a92bc30da86410bcbc93d5c1a49daaea1b0"

@@ -117,6 +117,8 @@ jobs:
     env:
       # Fail on rustc warnings on every OS (platform-gated dead_code, etc.).
       RUSTFLAGS: -Dwarnings
+      # Assemble aws-lc-sys from source; never link prebuilt NASM objects.
+      AWS_LC_SYS_PREBUILT_NASM: "0"
     permissions:
       contents: read
       actions: write
@@ -130,6 +132,10 @@ jobs:
           set -euo pipefail
           rustc -vV
           cargo -V
+
+      - name: Install NASM (aws-lc-sys)
+        if: runner.os == 'Windows'
+        uses: ilammy/setup-nasm@72793074d3c8cdda771dba85f6deafe00623038b # v1.5.2
 
       - name: Cache Cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3

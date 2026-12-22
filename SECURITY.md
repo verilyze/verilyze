@@ -44,10 +44,14 @@ polite follow-up on the same private channel.
 Outbound HTTPS to CVE data sources (OSV, NVD, GitHub Advisory, Sonatype OSS Index)
 uses **reqwest** with **rustls** (via hyper-rustls). Trust anchors follow the
 **webpki** / Mozilla root program style (bundled root store, e.g. webpki-root-certs
-class crates). The **ring** crate supplies rustls **cryptographic primitives** only;
-**rustls** implements the TLS **protocol**. This is not the same as shipping
-**BoringSSL** or **OpenSSL** as the application TLS stack; **OpenSSL is not linked**
-into the default binary, which supports static musl builds (FR-025).
+class crates). The **aws-lc-rs** crate (bundled **AWS-LC**, non-FIPS build)
+supplies rustls **cryptographic primitives** only; **rustls** implements the TLS
+**protocol**. This is not the same as shipping **BoringSSL** or **OpenSSL** as the
+application TLS stack; **OpenSSL is not linked** into the default binary, which
+supports static musl builds (FR-025). The build always compiles the bundled AWS-LC
+sources (`AWS_LC_SYS_USE_SYSTEM=0` in `.cargo/config.toml`) so release, Docker, and
+reproducible builds never pick up a system copy by accident; see
+[INSTALL.md](INSTALL.md) for the distro opt-in.
 
 - **Protocol:** CVE provider HTTP clients set **minimum and maximum TLS to 1.3**
   (`reqwest` `tls_version_min` / `tls_version_max`). Only TLS 1.3 is offered in the
@@ -58,9 +62,21 @@ into the default binary, which supports static musl builds (FR-025).
 - **Cipher suites (TLS 1.3):** The process default **rustls** `CryptoProvider` limits
   client-offered suites to **`TLS_AES_256_GCM_SHA384`** and
   **`TLS_AES_128_GCM_SHA256`** (NIST SP 800-52 Rev. 2 §3.3.1.2). **`TLS_CHACHA20_POLY1305_SHA256`**
-  is **not** offered. **CCM** suites from that NIST subsection are not enabled in this
-  **ring** configuration (not implemented in the default rustls *ring* provider set
-  used here). This is **not** a FIPS 140 validation claim; see below.
+  is **not** offered. **CCM** suites from that NIST subsection are not enabled (the
+  rustls *aws-lc-rs* provider does not implement them). The NIST SP 800-52 Rev. 2
+  alignment covers **cipher suites only**.
+- **Key exchange (post-quantum):** The client offers the hybrid **`X25519MLKEM768`**
+  group first (ML-KEM-768 combined with X25519), so a recorded session cannot be
+  decrypted later by a quantum attacker who never broke X25519 alone
+  ("harvest now, decrypt later"). The remaining rustls defaults (`SECP384R1`,
+  `X25519`, `SECP256R1`) stay as fallbacks for servers without ML-KEM support.
+  X25519 and X25519MLKEM768 are not SP 800-52 Rev. 2 groups; deployments that
+  require NIST-only curves would need the `SECP256R1MLKEM768` hybrid, which is not
+  the default. Server authentication (certificate signatures) is not post-quantum.
+- **No FIPS 140 claim:** The non-FIPS AWS-LC build is used. The FIPS variant
+  (`aws-lc-fips-sys`) is excluded because its OpenSSL license is not compatible
+  with GPL-3.0-or-later (relicensing is tracked in
+  [aws/aws-lc#3717](https://github.com/aws/aws-lc/issues/3717)).
 - **Verification:** Server certificates and hostnames are **always validated**. There
   is **no** CLI switch to disable TLS verification (SEC-002, NFR-004, OP-010).
 - **Revocation (SEC-024):** **Windows** and **macOS** use **rustls-platform-verifier**, which
@@ -89,7 +105,8 @@ into the default binary, which supports static musl builds (FR-025).
   with **GPL-3.0-or-later**; CI runs `make -j check`, which includes
   `cargo deny check` via `deny-check` (NFR-009, SEC-012). See
   [docs/LICENSING.md](docs/LICENSING.md).
-  **TLS crypto** for CVE providers is **rustls** with the ***ring* crypto provider** only.
+  **TLS crypto** for CVE providers is **rustls** with the ***aws-lc-rs* crypto provider**
+  only; the deprecated *ring* provider is banned in `deny.toml`.
 
 ## Cache integrity (SEC-004, SEC-005)
 

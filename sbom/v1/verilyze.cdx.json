@@ -366,6 +366,20 @@
       "version": "1.5.2"
     },
     {
+      "bom-ref": "pkg:cargo/aws-lc-rs@1.20.0",
+      "name": "aws-lc-rs",
+      "purl": "pkg:cargo/aws-lc-rs@1.20.0",
+      "type": "library",
+      "version": "1.20.0"
+    },
+    {
+      "bom-ref": "pkg:cargo/aws-lc-sys@0.48.0",
+      "name": "aws-lc-sys",
+      "purl": "pkg:cargo/aws-lc-sys@0.48.0",
+      "type": "library",
+      "version": "0.48.0"
+    },
+    {
       "bom-ref": "pkg:cargo/base64@0.22.1",
       "name": "base64",
       "purl": "pkg:cargo/base64@0.22.1",
@@ -511,6 +525,13 @@
       "purl": "pkg:cargo/clap_mangen@0.3.4",
       "type": "library",
       "version": "0.3.4"
+    },
+    {
+      "bom-ref": "pkg:cargo/cmake@0.1.58",
+      "name": "cmake",
+      "purl": "pkg:cargo/cmake@0.1.58",
+      "type": "library",
+      "version": "0.1.58"
     },
     {
       "bom-ref": "pkg:cargo/cmov@0.5.4",
@@ -665,6 +686,13 @@
       "purl": "pkg:cargo/drop_bomb@0.1.5",
       "type": "library",
       "version": "0.1.5"
+    },
+    {
+      "bom-ref": "pkg:cargo/dunce@1.0.5",
+      "name": "dunce",
+      "purl": "pkg:cargo/dunce@1.0.5",
+      "type": "library",
+      "version": "1.0.5"
     },
     {
       "bom-ref": "pkg:cargo/either@1.19.0",
@@ -1087,6 +1115,13 @@
       "version": "0.4.1"
     },
     {
+      "bom-ref": "pkg:cargo/jobserver@0.1.36",
+      "name": "jobserver",
+      "purl": "pkg:cargo/jobserver@0.1.36",
+      "type": "library",
+      "version": "0.1.36"
+    },
+    {
       "bom-ref": "pkg:cargo/js-sys@0.3.107",
       "name": "js-sys",
       "purl": "pkg:cargo/js-sys@0.3.107",
@@ -1337,6 +1372,13 @@
       "purl": "pkg:cargo/pkcs8@0.11.0",
       "type": "library",
       "version": "0.11.0"
+    },
+    {
+      "bom-ref": "pkg:cargo/pkg-config@0.3.34",
+      "name": "pkg-config",
+      "purl": "pkg:cargo/pkg-config@0.3.34",
+      "type": "library",
+      "version": "0.3.34"
     },
     {
       "bom-ref": "pkg:cargo/portable-atomic@1.15.0",
@@ -2065,6 +2107,13 @@
       "purl": "pkg:cargo/unsafe-libyaml-norway@0.2.15",
       "type": "library",
       "version": "0.2.15"
+    },
+    {
+      "bom-ref": "pkg:cargo/untrusted@0.7.1",
+      "name": "untrusted",
+      "purl": "pkg:cargo/untrusted@0.7.1",
+      "type": "library",
+      "version": "0.7.1"
     },
     {
       "bom-ref": "pkg:cargo/untrusted@0.9.0",

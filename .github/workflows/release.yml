@@ -115,9 +115,15 @@ jobs:
           rustc -vV
           cargo -V
 
+      - name: Install NASM (aws-lc-sys)
+        if: runner.os == 'Windows'
+        uses: ilammy/setup-nasm@72793074d3c8cdda771dba85f6deafe00623038b # v1.5.2
+
       - name: Build release binary
         env:
           RUSTFLAGS: -Dwarnings
+          # Released binaries must not link prebuilt NASM objects.
+          AWS_LC_SYS_PREBUILT_NASM: "0"
         run: |
           set -euo pipefail
           # shellcheck source=scripts/lib/reproducible-build-env.sh

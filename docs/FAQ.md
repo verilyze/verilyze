@@ -966,6 +966,27 @@ understand the security implications.
 
 ---
 
+### TLS handshake fails or resets behind an inspection proxy or firewall
+
+**Message:** Network or TLS-related errors (often a connection reset or
+timeout during the handshake) only on a corporate network, while the same
+command works elsewhere.
+
+**Cause:** vlz offers the hybrid post-quantum key exchange `X25519MLKEM768`
+first (see [SECURITY.md](../SECURITY.md) "TLS and HTTPS"). Its key share makes
+the TLS 1.3 ClientHello larger than about 1.2 KB, so it spans more than one TCP
+segment. Some older TLS-inspecting proxies, firewalls, and middleboxes mishandle
+a ClientHello that large and drop or reset the connection. Proxies that
+support only TLS 1.2 fail for a related reason: vlz offers TLS 1.3 only.
+
+**Remediation:** Ask your network team to update the inspection device
+firmware or exempt the CVE provider hosts (for example `api.osv.dev`) from
+TLS inspection. Browsers and other current TLS clients send the same
+post-quantum ClientHello, so the device needs the fix regardless. vlz has no
+option to turn off post-quantum key exchange or to lower the TLS version.
+
+---
+
 ### Network error (transient)
 
 **Message:** `Network error` or `Transient error` (with optional `Caused by:`
