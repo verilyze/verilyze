@@ -10,6 +10,8 @@
 #   - uses: verilyze/verilyze/.github/actions/vlz-scan@<sha>
 #     with:
 #       version: "0.12.0"
+#       # Optional: gate only on CVEs the pull request introduces (FR-050).
+#       baseline-ref: ${{ github.event.pull_request.base.sha }}
 
 name: vlz scan
 description: >
@@ -41,6 +43,13 @@ inputs:
     description: Code scanning category for the SARIF upload
     required: false
     default: "verilyze-sca"
+  baseline-ref:
+    description: >
+      Base commit SHA (usually github.event.pull_request.base.sha). When set,
+      the base is scanned in a temporary worktree and only CVEs absent from
+      it count toward exit 86 (FR-050). Check out with fetch-depth 0.
+    required: false
+    default: ""
 
 outputs:
   scan_exit:
@@ -124,12 +133,26 @@ runs:
         # Pass via GITHUB_OUTPUT (not GITHUB_ENV) for step-scoped wiring.
         echo "vlz_bin=${vlz_bin}" >> "${GITHUB_OUTPUT}"
 
+    - name: Scan base revision for baseline (FR-050)
+      id: base-scan
+      if: inputs.baseline-ref != ''
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BASE_SHA: ${{ inputs.baseline-ref }}
+        VLZ_BIN: ${{ steps.install-vlz.outputs.vlz_bin }}
+        VLZ_REACHABILITY_MODE: ${{ inputs.reachability-mode }}
+        SCAN_PATH: ${{ inputs.path }}
+        PROJECT_ID: ${{ inputs.project-id || github.repository }}
+      run: bash "${ACTION_PATH}/base-scan.sh"
+
     - name: Scan with vlz
       id: vlz-scan
       shell: bash
       continue-on-error: true
       env:
         VLZ_BIN: ${{ steps.install-vlz.outputs.vlz_bin }}
+        VLZ_BASELINE: ${{ steps.base-scan.outputs.baseline_path }}
         VLZ_REACHABILITY_MODE: ${{ inputs.reachability-mode }}
         SCAN_PATH: ${{ inputs.path }}
         PROJECT_ID_INPUT: ${{ inputs.project-id }}
@@ -157,6 +180,7 @@ runs:
         inputs.upload-sarif == 'true' &&
         always() &&
         steps.vlz-scan.outcome != 'cancelled' &&
+        steps.vlz-scan.outcome != 'skipped' &&
         (github.event_name != 'pull_request' ||
          github.event.pull_request.head.repo.full_name == github.repository)
       uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

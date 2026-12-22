@@ -904,6 +904,273 @@ fn run_scan_exit_on_kev_triggers_despite_high_min_score() {
     });
 }
 
+fn read_json(path: &std::path::Path) -> serde_json::Value {
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn register_cve_returning_provider() {
+    vlz::registry::clear_providers();
+    vlz::registry::register(vlz::registry::Plugin::CveProvider(Box::new(
+        CveReturningProvider::new(),
+    )));
+    #[cfg(feature = "redb")]
+    reregister_db_backend();
+}
+
+/// Per-scan cache path: mock providers' raw blobs do not decode on a cache
+/// hit, so repeat scans of one package need a fresh cache.
+fn fresh_cache_db(out: &std::path::Path) -> String {
+    out.with_extension("cache.redb").display().to_string()
+}
+
+/// FR-050: scan `root` with `cve_returning`, writing JSON to `out`.
+fn scan_cve_returning_json(
+    root: &std::path::Path,
+    out: &std::path::Path,
+    extra: &[&str],
+) -> i32 {
+    let mut args = vec![
+        "scan".to_string(),
+        root.to_str().unwrap().to_string(),
+        "--format".to_string(),
+        "json".to_string(),
+        "--summary-file".to_string(),
+        format!("json:{}", out.display()),
+        "--provider".to_string(),
+        "cve_returning".to_string(),
+        "--cache-db".to_string(),
+        fresh_cache_db(out),
+    ];
+    args.extend(extra.iter().map(|a| a.to_string()));
+    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+    run_async(&refs)
+}
+
+/// FR-050: every finding already in the baseline exits 0 and JSON still
+/// lists it with `baseline: "known"`.
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_baseline_all_known_exits_0_keeps_json_full() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        let base = dir.path().join("base.json");
+        let head = dir.path().join("head.json");
+        register_cve_returning_provider();
+
+        assert_eq!(scan_cve_returning_json(dir.path(), &base, &[]), 86);
+        let base_json = read_json(&base);
+        assert!(
+            base_json["findings"][0]["cves"][0]
+                .get("baseline")
+                .is_none(),
+            "no baseline marker without --baseline"
+        );
+
+        let code = scan_cve_returning_json(
+            dir.path(),
+            &head,
+            &["--baseline", base.to_str().unwrap()],
+        );
+        assert_eq!(code, 0, "known findings must not trigger exit 86");
+        let parsed = read_json(&head);
+        let cves = parsed["findings"][0]["cves"].as_array().expect("cves");
+        assert_eq!(cves.len(), 1, "finding stays listed");
+        assert_eq!(cves[0]["baseline"], vlz_report::BASELINE_STATE_KNOWN);
+    });
+}
+
+/// FR-050: an empty baseline marks every finding new and exits 86.
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_empty_baseline_exits_86_marks_new() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        let base = dir.path().join("empty-base.json");
+        std::fs::write(
+            &base,
+            serde_json::json!({
+                "$schema": vlz_report::REPORT_JSON_SCHEMA_ID,
+                "manifest_coverage": [],
+                "findings": [],
+            })
+            .to_string(),
+        )
+        .expect("write baseline");
+        let head = dir.path().join("head.json");
+        register_cve_returning_provider();
+
+        let code = scan_cve_returning_json(
+            dir.path(),
+            &head,
+            &["--baseline", base.to_str().unwrap()],
+        );
+        assert_eq!(code, 86);
+        let parsed = read_json(&head);
+        assert_eq!(
+            parsed["findings"][0]["cves"][0]["baseline"],
+            vlz_report::BASELINE_STATE_NEW
+        );
+    });
+}
+
+/// FR-050: a missing or invalid baseline fails closed with exit 2.
+#[test]
+fn run_scan_missing_or_invalid_baseline_exits_2() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let root = dir.path().to_str().unwrap();
+        let missing = dir.path().join("absent.json");
+        assert_eq!(
+            run_async(&[
+                "scan",
+                root,
+                "--offline",
+                "--baseline",
+                missing.to_str().unwrap(),
+            ]),
+            2,
+            "missing baseline must exit 2"
+        );
+        let invalid = dir.path().join("invalid.json");
+        std::fs::write(&invalid, "{\"findings\": []}").expect("write");
+        assert_eq!(
+            run_async(&[
+                "scan",
+                root,
+                "--offline",
+                "--baseline",
+                invalid.to_str().unwrap(),
+            ]),
+            2,
+            "baseline without the report $schema must exit 2"
+        );
+    });
+}
+
+/// FR-050: a blocking manifest failure (exit 4) still wins over a baseline
+/// that knows every finding (FR-010 precedence unchanged).
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_baseline_blocking_failure_still_exits_4() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_partial_manifest_fixture(dir.path());
+        register_conditional_failing_resolver();
+        register_cve_returning_provider();
+        let base = dir.path().join("base.json");
+        let head = dir.path().join("head.json");
+
+        assert_eq!(scan_cve_returning_json(dir.path(), &base, &[]), 4);
+        assert!(base.is_file(), "exit 4 still writes the JSON report");
+        let code = scan_cve_returning_json(
+            dir.path(),
+            &head,
+            &["--baseline", base.to_str().unwrap()],
+        );
+        assert_eq!(code, 4, "blocking failure must beat the baseline gate");
+    });
+}
+
+/// FR-050: KEV ignores the baseline; a known KEV-listed CVE still exits 86.
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_baseline_known_kev_still_exits_86() {
+    use vlz::mocks::LowScoreCveProvider;
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        let kev = dir.path().join("kev.json");
+        std::fs::write(
+            &kev,
+            r#"{"vulnerabilities":[{"cveID":"CVE-2024-4101"}]}"#,
+        )
+        .expect("write kev.json");
+        let epss = dir.path().join("epss.csv");
+        std::fs::write(&epss, "cve,epss,percentile\n").expect("write epss");
+        vlz::registry::clear_providers();
+        vlz::registry::register(vlz::registry::Plugin::CveProvider(Box::new(
+            LowScoreCveProvider::new(),
+        )));
+        #[cfg(feature = "redb")]
+        reregister_db_backend();
+
+        let scan = |out: &std::path::Path, extra: &[&str]| {
+            let out_spec = format!("json:{}", out.display());
+            let cache_db = fresh_cache_db(out);
+            let mut args = vec![
+                "scan",
+                dir.path().to_str().unwrap(),
+                "--cache-db",
+                &cache_db,
+                "--format",
+                "json",
+                "--summary-file",
+                &out_spec,
+                "--provider",
+                "low_score",
+                "--exit-on-kev",
+                "--kev-file",
+                kev.to_str().unwrap(),
+                "--epss-file",
+                epss.to_str().unwrap(),
+            ];
+            args.extend_from_slice(extra);
+            run_async(&args)
+        };
+        let base = dir.path().join("base.json");
+        let head = dir.path().join("head.json");
+        assert_eq!(scan(&base, &[]), 86);
+        let code = scan(&head, &["--baseline", base.to_str().unwrap()]);
+        assert_eq!(code, 86, "known KEV CVE must still trigger the KEV exit");
+        let parsed = read_json(&head);
+        assert_eq!(
+            parsed["findings"][0]["cves"][0]["baseline"],
+            vlz_report::BASELINE_STATE_KNOWN
+        );
+    });
+}
+
+/// FR-050: matching ignores manifest path; a known package under a new
+/// manifest path (monorepo service) stays known and exits 0.
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_baseline_new_manifest_path_stays_known() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let base_dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(base_dir.path(), "pkg", "1.0");
+        let head_dir = tempfile::tempdir().expect("tempdir");
+        let svc = head_dir.path().join("svc");
+        std::fs::create_dir_all(&svc).expect("mkdir svc");
+        write_requirements_with_pylock(&svc, "pkg", "2.0");
+        register_cve_returning_provider();
+        let base = base_dir.path().join("base.json");
+        let head = head_dir.path().join("head.json");
+
+        assert_eq!(scan_cve_returning_json(base_dir.path(), &base, &[]), 86);
+        let code = scan_cve_returning_json(
+            head_dir.path(),
+            &head,
+            &["--baseline", base.to_str().unwrap()],
+        );
+        assert_eq!(code, 0, "path and version are not part of the identity");
+        let parsed = read_json(&head);
+        let finding = &parsed["findings"][0];
+        assert_eq!(finding["package"]["version"], "2.0");
+        assert_eq!(
+            finding["cves"][0]["baseline"],
+            vlz_report::BASELINE_STATE_KNOWN
+        );
+    });
+}
+
 #[cfg(feature = "python")]
 #[test]
 fn run_scan_ranking_attaches_without_opt_in_exit() {

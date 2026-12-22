@@ -56,6 +56,7 @@ _arguments "${_arguments_options[@]}" : \
 '--min-score=[Minimum CVSS score to count toward exit code]:SCORE:_default' \
 '--min-count=[Minimum count of CVEs meeting min-score to trigger CVE exit code (0 = any)]:N:_default' \
 '--exit-code=[Exit code when vulnerabilities meet threshold (default 86)]:CODE:_default' \
+'--baseline=[Prior \`--format json\` report; only CVEs absent from it count toward the CVSS/EPSS CVE exit (FR-050). Matching ignores version and path]:PATH:_files' \
 '--fp-exit-code=[Exit code when only false-positives are present (default 0)]:CODE:_default' \
 '--project-id=[Project ID for false-positive scoping (FR-015); only FPs for this project or global apply]:ID:_default' \
 '--backoff-base=[Base delay in ms for retry backoff (default 100)]:MS:_default' \

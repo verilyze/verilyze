@@ -81,6 +81,18 @@ env = "VLZ_EXIT_ON_REACHABLE"
 cli = "--exit-on-reachable"
 default = "false"
 
+[baseline]
+description = """
+Prior vlz scan --format json report; only CVEs absent from it count toward
+the CVSS/EPSS CVE exit, matched on ecosystem, package name and alias-aware
+advisory id (version and manifest path ignored). KEV exits still apply.
+Relative paths resolve against the current directory (FR-050; default unset)
+"""
+type = "string"
+env = "VLZ_BASELINE"
+cli = "--baseline"
+default = ""
+
 [vex_product_id]
 description = "Product identifier for OpenVEX statements (defaults to project_id)"
 type = "string"

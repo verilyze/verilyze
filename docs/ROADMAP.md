@@ -47,7 +47,7 @@ Status values: `done`, `in progress`, `planned`, `later`.
 | W4-4 | Signed VEX verification scheme (FR-049) | done | sibling / `--vex-cosign-bundle`; default unsigned still allowed |
 | W4-5 | GHSA docs only: how to add `github` to `--providers` when a token is set; keep OSV default | done | FAQ |
 | W4-6 | Forge recipes that apply `vlz fix --format diff` (no GitHub App) | done | examples/ GitHub + GitLab |
-| W5-1 | Baseline gate: `vlz scan --baseline PATH` (prior JSON report); exit 86 counts only findings absent from the baseline, all findings stay listed, FR-010 precedence unchanged; composite action base-ref mode | planned | |
+| W5-1 | Baseline gate: `vlz scan --baseline PATH` (prior JSON report); exit 86 counts only findings absent from the baseline, all findings stay listed, FR-010 precedence unchanged; composite action base-ref mode | done | FR-050; KEV exit ignores the baseline; action `baseline-ref` |
 | W5-2 | PR-native reporters: `--format markdown` (step summary / MR comment) and GitLab `dependency_scanning` report; composite action writes `$GITHUB_STEP_SUMMARY` | planned | |
 | W5-3 | Distribution: Homebrew tap, Scoop / winget manifests, `cargo-binstall` metadata, linux-aarch64 and static musl release artifacts (FR-025), `.pre-commit-hooks.yaml` | planned | |
 | W5-4 | Proof: [why-verilyze.md](why-verilyze.md) kept current plus a reproducible benchmark harness (nightly or manual, not default CI) measuring findings, coverage honesty, and scan time on pinned public repos | planned | |

@@ -62,6 +62,7 @@ complete -c vlz -n "__fish_vlz_using_subcommand scan" -l cache-ttl-secs -d 'Defa
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l min-score -d 'Minimum CVSS score to count toward exit code' -r
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l min-count -d 'Minimum count of CVEs meeting min-score to trigger CVE exit code (0 = any)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l exit-code -d 'Exit code when vulnerabilities meet threshold (default 86)' -r
+complete -c vlz -n "__fish_vlz_using_subcommand scan" -l baseline -d 'Prior `--format json` report; only CVEs absent from it count toward the CVSS/EPSS CVE exit (FR-050). Matching ignores version and path' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l fp-exit-code -d 'Exit code when only false-positives are present (default 0)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l project-id -d 'Project ID for false-positive scoping (FR-015); only FPs for this project or global apply' -r
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l backoff-base -d 'Base delay in ms for retry backoff (default 100)' -r

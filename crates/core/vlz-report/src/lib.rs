@@ -4,9 +4,14 @@
 
 #![deny(unsafe_code)]
 
+mod baseline;
 mod vex;
 mod vex_ingest;
 
+pub use baseline::{
+    BASELINE_PLAIN_MARKER_PREFIX, BASELINE_STATE_KNOWN, BASELINE_STATE_NEW,
+    BaselineError, BaselineIndex, BaselineMarks, BaselineState,
+};
 pub use vex::{
     CISA_JUSTIFICATIONS, DEFAULT_FP_JUSTIFICATION, DEFAULT_FP_VEX_STATUS,
     DEFAULT_VEX_AUTHOR_NAME, OPENVEX_CONTEXT, VEX_FP_STATUSES, VexConfig,
@@ -592,11 +597,24 @@ pub struct ReportData {
     /// Raw provider blobs per package (alias-aware FP / VEX lookup after merge).
     pub raw_vulns_by_package:
         std::collections::HashMap<Package, Vec<serde_json::Value>>,
+    /// New / known state per CVE when `--baseline` is active (FR-050).
+    pub baseline: Option<BaselineMarks>,
 }
 
 impl ReportData {
     /// Build a copy with replaced `findings` (ReportData is not Clone).
     /// Used when SARIF needs a reachability-filtered view (FR-032).
+    /// `new` / `known` label for one CVE when a baseline is active (FR-050).
+    pub fn baseline_label(
+        &self,
+        package: &Package,
+        cve: &CveRecord,
+    ) -> Option<&'static str> {
+        self.baseline
+            .as_ref()
+            .map(|marks| marks.state_for(package, cve).as_str())
+    }
+
     pub fn with_findings(&self, findings: Vec<Finding>) -> Self {
         Self {
             findings,
@@ -611,6 +629,7 @@ impl ReportData {
             offline_cache_miss: self.offline_cache_miss,
             provider_fetch_failed: self.provider_fetch_failed,
             raw_vulns_by_package: self.raw_vulns_by_package.clone(),
+            baseline: self.baseline.clone(),
         }
     }
 
@@ -723,9 +742,16 @@ impl Reporter for DefaultReporter {
             for (idx, (cve, severity)) in finding.cves.iter().enumerate() {
                 let severity_display = severity.as_str();
                 let ranges_display = format_affected_ranges_compact(cve);
+                let baseline_marker = data
+                    .baseline_label(&finding.package, cve)
+                    .map(|label| {
+                        format!("{BASELINE_PLAIN_MARKER_PREFIX}{label}")
+                    })
+                    .unwrap_or_default();
                 let id_display = format!(
-                    "{}{}",
+                    "{}{}{}",
                     cve.id,
+                    baseline_marker,
                     format_exploitability_markers(cve)
                 );
                 let mut chars = cve.description.chars();
@@ -817,6 +843,9 @@ struct JsonCveWithSeverity<'a> {
     severity: String,
     /// `vulnerability` or `malicious` (OSV `MAL-*`; FR-011).
     finding_class: vlz_db::FindingClass,
+    /// `new` or `known` relative to `--baseline` (FR-050).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    baseline: Option<&'static str>,
 }
 
 /// Reporter that outputs findings as JSON to stdout (FR-007 --format json).
@@ -861,6 +890,7 @@ impl Reporter for JsonReporter {
                             finding_class: vlz_db::finding_class_for_id(
                                 &cve.id,
                             ),
+                            baseline: data.baseline_label(&f.package, cve),
                         })
                         .collect(),
                 })
@@ -1078,6 +1108,12 @@ impl Reporter for SarifReporter {
                     if let Some(reachable) = cve.reachable {
                         result["properties"]["reachable"] =
                             serde_json::json!(reachable);
+                    }
+                    if let Some(label) =
+                        data.baseline_label(&finding.package, cve)
+                    {
+                        result["properties"]["baseline"] =
+                            serde_json::json!(label);
                     }
                     if !cve.affected_ranges.is_empty() {
                         result["properties"]["affected_ranges"] =
@@ -2195,6 +2231,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         }
     }
 
@@ -2244,6 +2281,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         }
     }
 
@@ -2278,6 +2316,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         }
     }
 
@@ -2334,6 +2373,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         }
     }
 
@@ -2399,6 +2439,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         assert!(data.has_degraded_coverage());
         assert!(!data.is_analysis_incomplete());
@@ -2440,6 +2481,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         assert!(data.has_degraded_coverage());
         assert!(data.is_analysis_incomplete());
@@ -2471,6 +2513,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         let mut buf = Vec::new();
         DefaultReporter::new()
@@ -2682,6 +2725,120 @@ mod tests {
         assert_eq!(cves[0].get("finding_class").unwrap(), "malicious");
     }
 
+    /// Baseline marks built from a report listing every CVE in `data` when
+    /// `known` is true, or from an empty baseline otherwise (FR-050).
+    fn baseline_marks_for(data: &ReportData, known: bool) -> BaselineMarks {
+        let findings: Vec<(Package, Vec<CveRecord>)> = data
+            .findings
+            .iter()
+            .map(|f| {
+                (
+                    f.package.clone(),
+                    f.cves.iter().map(|(c, _)| c.clone()).collect(),
+                )
+            })
+            .collect();
+        let baseline_findings: Vec<serde_json::Value> = if known {
+            findings
+                .iter()
+                .map(|(p, cves)| {
+                    serde_json::json!({
+                        "package": p,
+                        "cves": cves.iter().map(|c| serde_json::json!({"id": c.id})).collect::<Vec<_>>(),
+                    })
+                })
+                .collect()
+        } else {
+            vec![]
+        };
+        let bytes = serde_json::to_vec(&serde_json::json!({
+            "$schema": REPORT_JSON_SCHEMA_ID,
+            "findings": baseline_findings,
+        }))
+        .unwrap();
+        let index = BaselineIndex::from_report_json(&bytes).unwrap();
+        BaselineMarks::from_findings(
+            &index,
+            &findings,
+            &std::collections::HashMap::new(),
+        )
+    }
+
+    async fn render_json(data: &ReportData) -> serde_json::Value {
+        let mut buf = Vec::new();
+        JsonReporter::new()
+            .render_to_writer(data, &mut buf)
+            .await
+            .unwrap();
+        serde_json::from_slice(&buf).unwrap()
+    }
+
+    async fn render_sarif(data: &ReportData) -> serde_json::Value {
+        let mut buf = Vec::new();
+        SarifReporter::new()
+            .render_to_writer(data, &mut buf)
+            .await
+            .unwrap();
+        serde_json::from_slice(&buf).unwrap()
+    }
+
+    async fn render_plain(data: &ReportData) -> String {
+        let mut buf = Vec::new();
+        DefaultReporter::new()
+            .render_to_writer(data, &mut buf)
+            .await
+            .unwrap();
+        String::from_utf8(buf).unwrap()
+    }
+
+    #[tokio::test]
+    async fn json_reporter_omits_baseline_without_marks_fr050() {
+        let data = sample_report_data_one_finding();
+        let parsed = render_json(&data).await;
+        assert!(parsed["findings"][0]["cves"][0].get("baseline").is_none());
+    }
+
+    #[tokio::test]
+    async fn json_reporter_marks_known_and_new_fr050() {
+        let mut data = sample_report_data_one_finding();
+        data.baseline = Some(baseline_marks_for(&data, true));
+        let parsed = render_json(&data).await;
+        assert_eq!(
+            parsed["findings"][0]["cves"][0]["baseline"],
+            BASELINE_STATE_KNOWN
+        );
+        data.baseline = Some(baseline_marks_for(&data, false));
+        let parsed = render_json(&data).await;
+        assert_eq!(
+            parsed["findings"][0]["cves"][0]["baseline"],
+            BASELINE_STATE_NEW
+        );
+    }
+
+    #[tokio::test]
+    async fn sarif_reporter_baseline_property_fr050() {
+        let mut data = sample_report_data_one_finding();
+        let parsed = render_sarif(&data).await;
+        let props = &parsed["runs"][0]["results"][0]["properties"];
+        assert!(props.get("baseline").is_none());
+        data.baseline = Some(baseline_marks_for(&data, true));
+        let parsed = render_sarif(&data).await;
+        let props = &parsed["runs"][0]["results"][0]["properties"];
+        assert_eq!(props["baseline"], BASELINE_STATE_KNOWN);
+    }
+
+    #[tokio::test]
+    async fn plain_reporter_baseline_marker_fr050() {
+        let mut data = sample_report_data_one_finding();
+        let out = render_plain(&data).await;
+        assert!(!out.contains(BASELINE_PLAIN_MARKER_PREFIX));
+        data.baseline = Some(baseline_marks_for(&data, false));
+        let out = render_plain(&data).await;
+        assert!(out.contains(&format!(
+            "CVE-2023-1234{BASELINE_PLAIN_MARKER_PREFIX}{BASELINE_STATE_NEW}"
+        )));
+    }
+
     #[tokio::test]
     async fn json_reporter_includes_project_id_when_provided_fr015a() {
         let mut data = sample_report_data_one_finding();
@@ -2771,6 +2928,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         let mut buf = Vec::new();
         HtmlReporter::new()
@@ -2849,6 +3007,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         let mut buf = Vec::new();
         SarifReporter::new()
@@ -2934,6 +3093,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         let mut buf = Vec::new();
         SarifReporter::new()
@@ -3016,6 +3176,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         let mut buf = Vec::new();
         SarifReporter::new()
@@ -3129,6 +3290,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         let mut buf = Vec::new();
         CycloneDxReporter::new()
@@ -3221,6 +3383,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         let mut buf = Vec::new();
         CycloneDxReporter::new()
@@ -3264,6 +3427,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         let mut buf = Vec::new();
         CycloneDxReporter::new()
@@ -3309,6 +3473,7 @@ mod tests {
                 offline_cache_miss: false,
                 provider_fetch_failed: false,
                 raw_vulns_by_package: std::collections::HashMap::new(),
+                baseline: None,
             };
             let mut buf = Vec::new();
             CycloneDxReporter::new()
@@ -3370,6 +3535,7 @@ mod tests {
                 offline_cache_miss: false,
                 provider_fetch_failed: false,
                 raw_vulns_by_package: std::collections::HashMap::new(),
+                baseline: None,
             };
             let mut buf = Vec::new();
             SpdxReporter::new()
@@ -3433,6 +3599,7 @@ mod tests {
             offline_cache_miss: false,
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
+            baseline: None,
         };
         let mut buf = Vec::new();
         SpdxReporter::new()

@@ -145,6 +145,23 @@ pub fn cve_threshold_exit_message_if_selected(
     }
 }
 
+/// New / known CVE counts when `--baseline` is active and the CVE exit wins
+/// (FR-050); `None` otherwise.
+pub fn baseline_exit_note_if_selected(
+    signals: &ExitSignals,
+    exit_code: i32,
+    baseline_counts: Option<(usize, usize)>,
+) -> Option<String> {
+    let (new_cves, known_cves) = baseline_counts?;
+    (signals.cve_threshold_met && exit_code == signals.cve_exit_code).then(
+        || {
+            format!(
+                "Baseline: {new_cves} new CVE(s), {known_cves} known CVE(s) vs baseline."
+            )
+        },
+    )
+}
+
 /// Emit stderr when the chosen exit code is the CVE-threshold policy exit.
 pub fn emit_cve_threshold_exit_if_selected(
     signals: &ExitSignals,
@@ -299,6 +316,30 @@ mod tests {
         assert!(
             cve_threshold_exit_message_if_selected(&offline, exit, 2, 0.0, 0)
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn baseline_exit_note_reports_new_and_known_fr050() {
+        let s = signals(0, false, false, true, 86, false, 0);
+        let note = baseline_exit_note_if_selected(&s, 86, Some((1, 3)))
+            .expect("note when CVE exit wins with a baseline");
+        assert!(note.contains("1 new"), "{note}");
+        assert!(note.contains("3 known"), "{note}");
+    }
+
+    #[test]
+    fn baseline_exit_note_silent_without_baseline_or_cve_exit_fr050() {
+        let s = signals(0, false, false, true, 86, false, 0);
+        assert!(baseline_exit_note_if_selected(&s, 86, None).is_none());
+        let offline = signals(0, false, true, true, 86, false, 0);
+        assert!(
+            baseline_exit_note_if_selected(
+                &offline,
+                EXIT_OFFLINE_CACHE_MISS,
+                Some((1, 0))
+            )
+            .is_none()
         );
     }
 

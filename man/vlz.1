@@ -227,6 +227,28 @@ Only CVEs with
 .Cm reachable: true
 count toward exit 86 and SARIF results (FR-032).
 Plain and JSON keep the full finding list. Default off.
+.It Fl -baseline Ar path
+Prior
+.Cm vlz scan --format json
+report (FR-050).
+Only CVEs absent from it count toward the CVSS and EPSS thresholds for
+exit 86; every finding stays listed and carries
+.Cm baseline: new
+or
+.Cm baseline: known
+in JSON, SARIF, and plain output.
+A CVE is known when the ecosystem and package name match a baseline finding
+and the advisory id or one of its aliases matches; version and manifest path
+are ignored, so a known package added under a new manifest stays known.
+KEV exits
+.Pq Fl -exit-on-kev
+ignore the baseline.
+A missing or invalid baseline exits 2.
+Relative paths resolve against the current directory.
+Also
+.Ev VLZ_BASELINE
+and config key
+.Cm baseline .
 .It Fl -no-vex
 Omit VEX analysis from CycloneDX and OpenVEX output (FR-044).
 .It Fl -vex-product-id Ar id
@@ -541,6 +563,10 @@ Accepted false values:
 .Cm no ,
 .Cm off .
 Plain and JSON keep the full finding list.
+.It Ev VLZ_BASELINE
+Prior JSON report for the baseline gate (FR-050; see
+.Fl -baseline ) .
+Empty values are ignored.
 .It Ev VLZ_VEX_PRODUCT_ID
 Product identifier for OpenVEX statements (overrides
 .Va [vex].product_id ).

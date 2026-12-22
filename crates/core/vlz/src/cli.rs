@@ -218,6 +218,16 @@ pub enum Commands {
         )]
         exit_code: Option<u8>,
 
+        /// Prior `--format json` report; only CVEs absent from it count toward
+        /// the CVSS/EPSS CVE exit (FR-050). Matching ignores version and path.
+        #[arg(
+            long,
+            value_name = "PATH",
+            value_hint = ValueHint::FilePath,
+            help_heading = HELP_THRESHOLDS,
+        )]
+        baseline: Option<String>,
+
         /// Exit code when only false-positives are present (default 0)
         #[arg(long, value_name = "CODE", help_heading = HELP_FALSE_POSITIVES)]
         fp_exit_code: Option<u8>,
@@ -1522,6 +1532,20 @@ mod tests {
             panic!("expected scan")
         };
         assert!(*exit_on_reachable);
+    }
+
+    #[test]
+    fn parse_scan_with_baseline_fr050() {
+        let cli = parse(&["scan", "--baseline", "base.json"]);
+        let Commands::Scan { baseline, .. } = &cli.cmd else {
+            panic!("expected scan")
+        };
+        assert_eq!(baseline.as_deref(), Some("base.json"));
+        let cli = parse(&["scan"]);
+        let Commands::Scan { baseline, .. } = &cli.cmd else {
+            panic!("expected scan")
+        };
+        assert!(baseline.is_none());
     }
 
     #[test]

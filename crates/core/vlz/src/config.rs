@@ -185,6 +185,9 @@ pub struct EffectiveConfig {
     /// When true, only `reachable: true` CVEs count toward exit 86 and SARIF
     /// results (FR-032). Plain/JSON keep the full finding list. Default false.
     pub exit_on_reachable: bool,
+    /// Prior JSON report for the baseline gate (FR-050). Relative paths
+    /// resolve against the current working directory.
+    pub baseline: Option<PathBuf>,
     /// VEX generation settings (FR-044, FR-046).
     pub vex: vlz_report::VexConfig,
     /// When true, omit VEX analysis from reports (`--no-vex`).
@@ -237,6 +240,7 @@ impl Default for EffectiveConfig {
             severity: vlz_report::SeverityConfig::default(),
             reachability_mode: DEFAULT_REACHABILITY_MODE,
             exit_on_reachable: false,
+            baseline: None,
             vex: vlz_report::VexConfig::default(),
             no_vex: false,
             exploitability: vlz_exploitability::ExploitabilityConfig::default(
@@ -288,6 +292,8 @@ struct FileConfig {
     reachability_mode: Option<String>,
     #[serde(rename = "exit_on_reachable")]
     exit_on_reachable: Option<bool>,
+    #[serde(rename = "baseline")]
+    baseline: Option<String>,
     #[serde(rename = "keep_ephemeral_venv")]
     keep_ephemeral_venv: Option<bool>,
     #[serde(rename = "allow_dependency_code_execution")]
@@ -368,6 +374,7 @@ const KNOWN_FILE_CONFIG_KEYS: &[&str] = &[
     "providers",
     "reachability_mode",
     "exit_on_reachable",
+    "baseline",
     "keep_ephemeral_venv",
     "allow_dependency_code_execution",
     "allow_direct_only_fallback",
@@ -474,6 +481,9 @@ fn apply_file_config_inner(
     }
     if let Some(v) = parsed.exit_on_reachable {
         cfg.exit_on_reachable = v;
+    }
+    if let Some(p) = parsed.baseline {
+        cfg.baseline = nonempty_path(&p);
     }
     if let Some(v) = parsed.keep_ephemeral_venv {
         cfg.keep_ephemeral_venv = v;
@@ -1343,6 +1353,9 @@ pub fn load_with_reachability_overrides(
     if let Some(v) = env_exit_on_reachable() {
         cfg.exit_on_reachable = v;
     }
+    if let Some(p) = env_baseline() {
+        cfg.baseline = Some(p);
+    }
     if let Some(v) = env_keep_ephemeral_venv() {
         cfg.keep_ephemeral_venv = v;
     }
@@ -1739,6 +1752,19 @@ pub fn env_exit_on_reachable() -> Option<bool> {
     } else {
         None
     }
+}
+
+/// `Some(path)` unless `raw` is empty or whitespace (FR-050 `baseline`).
+fn nonempty_path(raw: &str) -> Option<PathBuf> {
+    let trimmed = raw.trim();
+    (!trimmed.is_empty()).then(|| PathBuf::from(trimmed))
+}
+
+/// Read `VLZ_BASELINE` (FR-050). Empty values are ignored.
+pub fn env_baseline() -> Option<PathBuf> {
+    std::env::var("VLZ_BASELINE")
+        .ok()
+        .and_then(|v| nonempty_path(&v))
 }
 
 /// Read `VLZ_KEEP_EPHEMERAL_VENV` (FR-023 debug).
@@ -4114,6 +4140,75 @@ ttl_secs = 3600
         });
         temp_env::with_var("VLZ_EXIT_ON_REACHABLE", Some("maybe"), || {
             assert_eq!(env_exit_on_reachable(), None);
+        });
+    }
+
+    #[test]
+    fn baseline_default_is_none_fr050() {
+        temp_env::with_var_unset("VLZ_BASELINE", || {
+            let cfg = load_with_reachability(None, None, None, None);
+            assert!(cfg.baseline.is_none());
+        });
+    }
+
+    #[test]
+    fn baseline_from_config_file_fr050() {
+        let dir = test_tempdir();
+        let config_path = dir.path().join("verilyze.conf");
+        std::fs::write(&config_path, "baseline = \"base.json\"\n")
+            .expect("write config");
+        temp_env::with_var_unset("VLZ_BASELINE", || {
+            let cfg = load_with_reachability(
+                Some(config_path.to_str().expect("path utf-8")),
+                None,
+                None,
+                None,
+            );
+            assert_eq!(cfg.baseline, Some(PathBuf::from("base.json")));
+        });
+    }
+
+    #[test]
+    fn baseline_empty_config_value_is_unset_fr050() {
+        let dir = test_tempdir();
+        let config_path = dir.path().join("verilyze.conf");
+        std::fs::write(&config_path, "baseline = \"\"\n")
+            .expect("write config");
+        temp_env::with_var_unset("VLZ_BASELINE", || {
+            let cfg = load_with_reachability(
+                Some(config_path.to_str().expect("path utf-8")),
+                None,
+                None,
+                None,
+            );
+            assert!(cfg.baseline.is_none());
+        });
+    }
+
+    #[test]
+    fn baseline_env_overrides_config_file_fr050() {
+        let dir = test_tempdir();
+        let config_path = dir.path().join("verilyze.conf");
+        std::fs::write(&config_path, "baseline = \"file.json\"\n")
+            .expect("write config");
+        temp_env::with_var("VLZ_BASELINE", Some("env.json"), || {
+            let cfg = load_with_reachability(
+                Some(config_path.to_str().expect("path utf-8")),
+                None,
+                None,
+                None,
+            );
+            assert_eq!(cfg.baseline, Some(PathBuf::from("env.json")));
+        });
+    }
+
+    #[test]
+    fn env_baseline_ignores_empty_fr050() {
+        temp_env::with_var("VLZ_BASELINE", Some("  "), || {
+            assert_eq!(env_baseline(), None);
+        });
+        temp_env::with_var("VLZ_BASELINE", Some("b.json"), || {
+            assert_eq!(env_baseline(), Some(PathBuf::from("b.json")));
         });
     }
 

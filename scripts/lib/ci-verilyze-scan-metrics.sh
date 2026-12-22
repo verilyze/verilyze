@@ -10,6 +10,10 @@
 
 # Must match crates/core/vlz/src/exit_code.rs::DEFAULT_CVE_EXIT_CODE.
 : "${VLZ_DEFAULT_CVE_EXIT_CODE:=86}"
+# Must match vlz_report::BASELINE_STATE_KNOWN (FR-050). Known CVEs do not
+# drive the CVSS / EPSS exit, so annotations skip them unless KEV-listed
+# (the KEV exit ignores the baseline).
+: "${VLZ_BASELINE_STATE_KNOWN:=known}"
 
 ci_verilyze_cve_threshold_exit_code() {
   # Override with VLZ_CVE_EXIT_CODE when CI configures a non-default
@@ -19,11 +23,26 @@ ci_verilyze_cve_threshold_exit_code() {
 
 ci_verilyze_count_json_findings() {
   local report_json="$1"
-  python3 - "${report_json}" <<'PY'
+  python3 - "${report_json}" "${VLZ_BASELINE_STATE_KNOWN}" <<'PY'
 import json
 import sys
 
-path = sys.argv[1]
+path, known = sys.argv[1], sys.argv[2]
+
+
+def skipped(cve: object) -> bool:
+    return (
+        isinstance(cve, dict)
+        and cve.get("baseline") == known
+        and cve.get("in_kev") is not True
+    )
+
+
+def all_skipped(finding: object) -> bool:
+    cves = finding.get("cves") if isinstance(finding, dict) else None
+    return isinstance(cves, list) and bool(cves) and all(map(skipped, cves))
+
+
 try:
     with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
@@ -31,7 +50,10 @@ except (OSError, json.JSONDecodeError):
     print(0)
 else:
     findings = data.get("findings")
-    print(len(findings) if isinstance(findings, list) else 0)
+    if isinstance(findings, list):
+        print(sum(1 for finding in findings if not all_skipped(finding)))
+    else:
+        print(0)
 PY
 }
 
@@ -59,11 +81,11 @@ PY
 
 ci_verilyze_list_cve_ids() {
   local report_json="$1"
-  python3 - "${report_json}" <<'PY'
+  python3 - "${report_json}" "${VLZ_BASELINE_STATE_KNOWN}" <<'PY'
 import json
 import sys
 
-path = sys.argv[1]
+path, known = sys.argv[1], sys.argv[2]
 ids: list[str] = []
 try:
     with open(path, encoding="utf-8") as handle:
@@ -80,10 +102,13 @@ if isinstance(findings, list):
         if not isinstance(cves, list):
             continue
         for cve in cves:
-            if isinstance(cve, dict):
-                cve_id = cve.get("id")
-                if isinstance(cve_id, str) and cve_id and cve_id not in ids:
-                    ids.append(cve_id)
+            if not isinstance(cve, dict):
+                continue
+            if cve.get("baseline") == known and cve.get("in_kev") is not True:
+                continue
+            cve_id = cve.get("id")
+            if isinstance(cve_id, str) and cve_id and cve_id not in ids:
+                ids.append(cve_id)
 print(",".join(ids))
 PY
 }

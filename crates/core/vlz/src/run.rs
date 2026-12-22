@@ -65,6 +65,22 @@ pub fn user_warning(line: &str) {
     eprintln!("{line}");
 }
 
+/// Load the `--baseline` report before any network work (FR-050). `Err`
+/// carries the user-facing message; callers exit 2 (fail closed).
+fn load_baseline_index(
+    path: Option<&std::path::Path>,
+) -> std::result::Result<Option<vlz_report::BaselineIndex>, String> {
+    let Some(path) = path else {
+        return Ok(None);
+    };
+    let bytes = std::fs::read(path).map_err(|e| {
+        format!("Error: cannot read baseline {}: {e}", path.display())
+    })?;
+    vlz_report::BaselineIndex::from_report_json(&bytes)
+        .map(Some)
+        .map_err(|e| format!("Error: baseline {}: {e}", path.display()))
+}
+
 /// Cosign sidecar basename suffix for VEX authenticity (W4-4).
 pub const VEX_COSIGN_BUNDLE_SUFFIX: &str = ".sigstore.json";
 
@@ -738,6 +754,7 @@ pub async fn run(args: Cli) -> Result<i32> {
             min_score: cli_min_score,
             min_count: cli_min_count,
             exit_code: cli_exit_code,
+            baseline: cli_baseline,
             fp_exit_code: cli_fp_exit_code,
             project_id: cli_project_id,
             package_manager_required,
@@ -921,6 +938,9 @@ pub async fn run(args: Cli) -> Result<i32> {
             }
             if exit_on_reachable {
                 effective.exit_on_reachable = true;
+            }
+            if let Some(path) = cli_baseline {
+                effective.baseline = Some(std::path::PathBuf::from(path));
             }
             effective.refresh_exploitability = refresh_exploitability;
             effective.no_vex = no_vex;
@@ -1209,6 +1229,13 @@ pub async fn run(args: Cli) -> Result<i32> {
                 write_stdout(&format!(
                     "exit_on_reachable = {}\n",
                     cfg.exit_on_reachable
+                ));
+                write_stdout(&format!(
+                    "baseline = {}\n",
+                    cfg.baseline
+                        .as_ref()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_default()
                 ));
                 write_stdout(&format!(
                     "cache_ttl_secs = {}\n",
@@ -1937,6 +1964,7 @@ async fn run_export_sbom(
         offline_cache_miss: false,
         provider_fetch_failed: false,
         raw_vulns_by_package: std::collections::HashMap::new(),
+        baseline: None,
     };
 
     if let Some(path) = output.as_deref() {
@@ -2457,6 +2485,15 @@ async fn run_scan(
 ) -> Result<i32> {
     let benchmark_start = effective.benchmark.then(Instant::now);
 
+    let baseline_index =
+        match load_baseline_index(effective.baseline.as_deref()) {
+            Ok(index) => index,
+            Err(message) => {
+                user_warning(&message);
+                return Ok(EXIT_MISCONFIGURATION);
+            }
+        };
+
     let provider_impl =
         select_provider_impl(provider, providers_list, &effective).await?;
     let resolved = resolve_packages_for_path(root, &effective).await?;
@@ -2720,14 +2757,31 @@ async fn run_scan(
     // -----------------------------------------------------------------
     // h) Apply threshold logic (FR-014, FR-010, FR-048) and decide exit code
     // -----------------------------------------------------------------
+    // FR-050: CVSS / EPSS counts use only CVEs absent from the baseline; the
+    // KEV exit below keeps the full list so "known" never hides exploitation.
+    let baseline_marks = baseline_index.as_ref().map(|index| {
+        vlz_report::BaselineMarks::from_findings(
+            index,
+            &findings,
+            &raw_vulns_by_package,
+        )
+    });
+    let exit_findings = crate::exploitability::findings_new_vs_baseline(
+        &findings,
+        baseline_marks.as_ref(),
+    );
+    let baseline_counts = baseline_marks.as_ref().map(|marks| {
+        let new_cves: usize = exit_findings.iter().map(|(_, r)| r.len()).sum();
+        (new_cves, marks.known_count())
+    });
     let meeting_threshold: usize =
         crate::exploitability::count_threshold_union_meeting_gated(
-            &findings,
+            &exit_findings,
             effective.min_score,
             effective.exploitability.min_epss,
             effective.exit_on_reachable,
         );
-    let epss_matching: usize = findings
+    let epss_matching: usize = exit_findings
         .iter()
         .flat_map(|(_, recs)| recs.iter())
         .filter(|cve| {
@@ -2878,6 +2932,7 @@ async fn run_scan(
         offline_cache_miss,
         provider_fetch_failed,
         raw_vulns_by_package,
+        baseline: baseline_marks,
     };
     // FR-032: SARIF primary format uses reachability-filtered findings only.
     let primary_is_sarif = format.eq_ignore_ascii_case("sarif");
@@ -2963,6 +3018,13 @@ async fn run_scan(
         effective.min_score,
         effective.min_count,
     );
+    if let Some(note) = exit_code::baseline_exit_note_if_selected(
+        &exit_signals,
+        exit_code,
+        baseline_counts,
+    ) {
+        user_warning(&note);
+    }
     if exit_signals.cve_threshold_met
         && (kev_exit_triggered || epss_matching > 0)
     {

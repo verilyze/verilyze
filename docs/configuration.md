@@ -42,6 +42,7 @@ flowchart TD
 | providers | string | osv | `VLZ_PROVIDERS` | `--providers` |
 | reachability_mode | string | best-available | `VLZ_REACHABILITY_MODE` | `--reachability-mode` |
 | exit_on_reachable | boolean | false | `VLZ_EXIT_ON_REACHABLE` | `--exit-on-reachable` |
+| baseline | string |  | `VLZ_BASELINE` | `--baseline` |
 | cache_ttl_secs | integer | 432000 | `VLZ_CACHE_TTL_SECS` | `--cache-ttl-secs` |
 | min_score | float | 0 | `VLZ_MIN_SCORE` | `--min-score` |
 | min_count | integer | 0 | `VLZ_MIN_COUNT` | `--min-count` |

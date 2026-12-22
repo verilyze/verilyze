@@ -47,6 +47,15 @@ vlz-scan:
       tar -xzf "${archive}"
       chmod +x "vlz-${VLZ_VERSION}-${platform}/bin/vlz"
       VLZ_BIN="${PWD}/vlz-${VLZ_VERSION}-${platform}/bin/vlz"
+      # Optional baseline gate (FR-050) for merge request pipelines: set
+      # `GIT_DEPTH: 0` in variables, add `git` to the apk line, and
+      # uncomment. The base scan's exit code is ignored; only a missing
+      # report fails. Then add `--baseline "${CI_PROJECT_DIR}/vlz-baseline.json"`
+      # to the scan below.
+      # git worktree add --detach /tmp/vlz-base "${CI_MERGE_REQUEST_DIFF_BASE_SHA}"
+      # "${VLZ_BIN}" scan /tmp/vlz-base --project-id "${CI_PROJECT_PATH}" \
+      #   --format json --output "${CI_PROJECT_DIR}/vlz-baseline.json" || true
+      # test -s "${CI_PROJECT_DIR}/vlz-baseline.json"
       set +e
       "${VLZ_BIN}" scan . \
         --project-id "${CI_PROJECT_PATH}" \

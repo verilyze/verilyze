@@ -93,6 +93,11 @@
           "type": "string",
           "enum": ["vulnerability", "malicious"],
           "description": "OSV MAL-* malicious-package records vs ordinary advisories (FR-011)."
+        },
+        "baseline": {
+          "type": "string",
+          "enum": ["new", "known"],
+          "description": "Present only with --baseline: whether the CVE is absent from (new) or already in (known) the baseline report (FR-050)."
         }
       }
     },

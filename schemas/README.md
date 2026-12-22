@@ -13,9 +13,13 @@ Versioned JSON Schema definitions for machine-readable `vlz` outputs (DOC-005).
 | [v1/report.json](v1/report.json) | `vlz scan --format json` report contract (NFR-014) |
 
 **Versioning:** Breaking changes to a schema require a new path (for example
-`schemas/v2/report.json`). Non-breaking additions may stay on the current
-version when consumers tolerate unknown fields (this schema uses
-`additionalProperties: false` on objects, so additive fields require a bump).
+`schemas/v2/report.json`). Optional fields that a report emits only behind
+an explicit opt-in flag (for example `baseline` with `--baseline`, FR-050)
+or that describe data already implied by v1 (for example `match`, W3-1) are
+added to the current version. Every other addition requires a new path.
+Objects use `additionalProperties: false`, so a validator pinned to an older
+copy of v1 rejects reports that carry a newer optional field; validate
+against the published schema at the release you run.
 
 Validate locally:
 

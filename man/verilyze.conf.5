@@ -89,6 +89,11 @@ Default: false.
 Env: VLZ_EXIT_ON_REACHABLE.
 CLI: --exit-on-reachable.
 
+.It Va baseline
+Prior vlz scan --format json report; only CVEs absent from it count toward the CVSS/EPSS CVE exit, matched on ecosystem, package name and alias-aware advisory id (version and manifest path ignored). KEV exits still apply. Relative paths resolve against the current directory (FR-050; default unset).
+Env: VLZ_BASELINE.
+CLI: --baseline.
+
 .It Va cache_ttl_secs
 Default cache TTL in seconds (5 days); only affects new entries.
 Default: 432000.

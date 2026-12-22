@@ -54,6 +54,11 @@ never suppresses findings by default.
   Inventory-only export (no CVE matching) uses `vlz export-sbom`. Import via
   `--from-sbom` or discovered allowlisted names. VEX consume uses `--from-vex`
   (see FAQ).
+- **Baseline gate:** `--baseline PATH` (a prior JSON report) works for every
+  ecosystem above, including SBOM input. Only CVEs absent from the baseline
+  count toward the CVSS / EPSS exit; matching uses ecosystem, package name,
+  and advisory id or alias, ignoring version and manifest path. KEV exits
+  ignore the baseline (FR-050; see FAQ).
 - **Cache integrity:** The RedB CVE cache seals every entry (SHA-256 by
   default, ML-DSA-65 / FIPS 204 with the `integrity-fips204` build feature).
   `vlz db verify` exits 1 on tamper; `vlz db migrate` seals older caches. See

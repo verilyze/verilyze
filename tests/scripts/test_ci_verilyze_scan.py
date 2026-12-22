@@ -338,6 +338,76 @@ exit 0
         assert "sbom" in args
         assert "fuzz" in args
 
+def _metrics_call(function: str, report: Path) -> str:
+    proc = subprocess.run(
+        ["bash", "-c", f'source "{_METRICS_LIB}"; {function} "{report}"'],
+        cwd=_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return proc.stdout.strip()
+
+
+class TestBaselineMetrics:
+    """FR-050: known CVEs drop out of CI annotations unless KEV-listed.
+
+    The KEV exit ignores the baseline, so a known KEV CVE can still be the
+    reason for exit 86 and must stay named.
+    """
+
+    @staticmethod
+    def _report(tmp_path: Path) -> Path:
+        report = tmp_path / "report.json"
+        report.write_text(
+            json.dumps(
+                {
+                    "findings": [
+                        {
+                            "package": {"name": "old", "version": "1"},
+                            "cves": [{"id": "CVE-2020-0001", "baseline": "known"}],
+                        },
+                        {
+                            "package": {"name": "mixed", "version": "2"},
+                            "cves": [
+                                {"id": "CVE-2020-0002", "baseline": "known"},
+                                {"id": "CVE-2026-0003", "baseline": "new"},
+                            ],
+                        },
+                        {
+                            "package": {"name": "unmarked", "version": "3"},
+                            "cves": [{"id": "CVE-2026-0004"}],
+                        },
+                        {
+                            "package": {"name": "exploited", "version": "4"},
+                            "cves": [
+                                {
+                                    "id": "CVE-2021-0005",
+                                    "baseline": "known",
+                                    "in_kev": True,
+                                }
+                            ],
+                        },
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        return report
+
+    def test_list_cve_ids_skips_known(self, tmp_path: Path) -> None:
+        ids = _metrics_call("ci_verilyze_list_cve_ids", self._report(tmp_path))
+        assert ids == "CVE-2026-0003,CVE-2026-0004,CVE-2021-0005"
+
+    def test_count_json_findings_skips_all_known_packages(
+        self, tmp_path: Path
+    ) -> None:
+        count = _metrics_call(
+            "ci_verilyze_count_json_findings", self._report(tmp_path)
+        )
+        assert count == "3"
+
+
 class TestExit86Messaging:
     def test_metrics_emits_error_with_cve_ids_on_exit_86(
         self, tmp_path: Path,
