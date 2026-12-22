@@ -74,7 +74,8 @@
             "version_in_covering_range": true,
             "covering_range_index": 0
           },
-          "severity": "HIGH"
+          "severity": "HIGH",
+          "baseline": "known"
         },
         {
           "id": "CVE-2024-0002",
@@ -94,7 +95,8 @@
           "in_kev": true,
           "epss": 0.93,
           "epss_percentile": 0.99,
-          "severity": "MEDIUM"
+          "severity": "MEDIUM",
+          "baseline": "new"
         }
       ]
     }

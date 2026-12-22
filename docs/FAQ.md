@@ -17,6 +17,7 @@ matrix.
 **CLI and CI**
 
 - [CLI contract (cross-OS)](#cli-contract-cross-os)
+- [Gate only on new findings (baseline, FR-050)](#gate-only-on-new-findings-baseline-fr-050)
 - [Docker](#docker)
 - [Commit signing](#commit-signing)
 
@@ -114,6 +115,68 @@ When `allow_unsigned_vex` is false, pass `--vex-cosign-bundle PATH` or place
 a sibling `{vex}.sigstore.json` beside each `--from-vex` file so
 `cosign verify-blob --bundle` can mark the document trusted (W4-4 / FR-049).
 Default `allow_unsigned_vex` stays true until signing is mandatory.
+
+## Gate only on new findings (baseline, FR-050)
+
+### How do I fail CI only on findings a pull request introduces?
+
+Scan the base revision with `--format json`, then scan the head with
+`--baseline PATH` (or config key `baseline`, or `VLZ_BASELINE`). Only CVEs
+absent from the baseline count toward the CVSS (`min_score` /
+`min_count`) and EPSS (`min_epss`) thresholds for exit 86. Every finding
+stays listed: with a baseline, each CVE carries `baseline: new` or
+`baseline: known` in JSON and SARIF (`properties.baseline`) and a
+`BASELINE=new` / `BASELINE=known` marker in plain output. Exit codes 4, 5,
+and 6 still win (FR-010). A missing or invalid baseline file exits 2.
+Relative paths resolve against the current directory.
+
+```sh
+git worktree add --detach /tmp/vlz-base "$BASE_SHA"
+vlz scan /tmp/vlz-base --format json --output base.json || true
+vlz scan . --baseline base.json
+```
+
+The base scan's exit code does not matter; only a missing or invalid report
+fails the head scan. An incomplete base scan only makes the head gate
+stricter.
+
+### What counts as the same finding?
+
+A CVE is known when a baseline finding has the same ecosystem and package
+name and its advisory id (or a collapsed alias such as a GHSA for a CVE)
+matches. Version and manifest path are ignored:
+
+- A version bump that still carries the same CVE stays known.
+- In a monorepo, a new lock file that pulls in an already-known vulnerable
+  package stays known, even under a new service directory.
+- Package names compare exactly, so a casing-only rename shows up as new.
+
+### Does a baseline hide KEV-listed CVEs?
+
+No. `--exit-on-kev` ignores the baseline, so a known CVE that is in CISA
+KEV still triggers the CVE exit. Known means "already present", not
+"accepted"; use FP marks or VEX (FR-049) to accept a finding.
+
+### GitHub Action base-ref mode
+
+The composite action (`.github/actions/vlz-scan`) accepts `baseline-ref`,
+usually `${{ github.event.pull_request.base.sha }}`. It scans the base
+commit in a temporary worktree and passes the report to the head scan with
+`--baseline`. Set `fetch-depth: 0` on `actions/checkout` so the base commit
+is already local. The action never makes a full clone shallow; on a shallow
+clone it fetches only the base commit. A private repository checked out
+with `persist-credentials: false` cannot fetch, and the action then asks for
+`fetch-depth: 0`. GitLab can use `CI_MERGE_REQUEST_DIFF_BASE_SHA` with
+`GIT_DEPTH: 0`; see [examples/](../examples/).
+
+### Should I commit a baseline file instead?
+
+You can, but protect it with CODEOWNERS: a pull request could otherwise
+edit the baseline to hide its own findings. Base-ref mode avoids this
+because the baseline comes from the base commit. A committed baseline also
+goes stale: an advisory published after it was generated fails unrelated
+pull requests until you refresh it. Baselines produced before W3-1 have no
+`match` field and still match through the current scan's provider aliases.
 
 ## Docker
 

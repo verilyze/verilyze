@@ -68,7 +68,7 @@ pair it with a dedicated tool for those.
 | Local remediation (`vlz fix`) and editor diagnostics (`vlz lsp`) | Yes |
 | Airgap cache import with signature verification | Yes |
 | OpenSSF `MAL-*` malicious package findings | Yes |
-| Baseline gate (new findings only) | Planned (W5-1) |
+| Baseline gate (new findings only) | Yes |
 | Markdown and GitLab dependency scanning reports | Planned (W5-2) |
 | Dependency paths and dev / prod scope | Planned (W6-1) |
 | SBOM dependency graph | Planned (W6-2) |

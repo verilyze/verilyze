@@ -34,6 +34,12 @@
 # results; plain/JSON keep the full finding list (FR-032; default false)
 # exit_on_reachable = false
 
+# Prior vlz scan --format json report; only CVEs absent from it count toward
+# the CVSS/EPSS CVE exit, matched on ecosystem, package name and alias-aware
+# advisory id (version and manifest path ignored). KEV exits still apply.
+# Relative paths resolve against the current directory (FR-050; default unset)
+# baseline = 
+
 # Default cache TTL in seconds (5 days); only affects new entries
 # cache_ttl_secs = 432000
 

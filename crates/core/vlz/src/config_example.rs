@@ -206,6 +206,13 @@ pub fn generate_example(cfg: &crate::config::EffectiveConfig) -> String {
                 .unwrap_or_default(),
         ),
         ("exit_on_reachable", cfg.exit_on_reachable.to_string()),
+        (
+            "baseline",
+            cfg.baseline
+                .as_ref()
+                .map(|p| p.display().to_string())
+                .unwrap_or_default(),
+        ),
     ];
 
     for (key, value) in scalar_entries {
@@ -234,6 +241,7 @@ pub fn generate_example(cfg: &crate::config::EffectiveConfig) -> String {
         let val_display = if key == "cache_db"
             || key == "ignore_db"
             || key == "tls_crl_bundle"
+            || key == "baseline"
         {
             format!("\"{}\"", value)
         } else {

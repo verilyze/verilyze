@@ -10,6 +10,18 @@
 #     with:
 #       version: "0.12.0"
 #
+# Baseline gate (FR-050): to fail only on CVEs a pull request introduces,
+# check out full history and pass the base SHA. The action scans the base
+# commit in a temporary worktree and never makes a full clone shallow:
+#   - uses: actions/checkout@<commit-sha>
+#     with:
+#       fetch-depth: 0
+#       persist-credentials: false
+#   - uses: verilyze/verilyze/.github/actions/vlz-scan@<commit-sha>
+#     with:
+#       version: "0.12.0"
+#       baseline-ref: ${{ github.event.pull_request.base.sha }}
+#
 # Prerequisites:
 # - Network access to OSV (or pre-warm cache / use --offline with populated cache)
 # - Code scanning enabled (Settings -> Code security)
@@ -161,6 +173,23 @@ jobs:
 
       - name: Build vlz
         run: cargo build --release --locked -p vlz
+
+      # Optional baseline gate (FR-050): set `fetch-depth: 0` on checkout,
+      # scan the base revision, then add
+      # `VLZ_BASELINE: ${{ runner.temp }}/vlz-baseline.json` to the scan
+      # step env. The base scan's exit code is ignored; only a missing
+      # report fails.
+      # - name: Scan base revision
+      #   if: github.event_name == 'pull_request'
+      #   env:
+      #     BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      #   run: |
+      #     set -euo pipefail
+      #     git worktree add --detach "${RUNNER_TEMP}/vlz-base" "${BASE_SHA}"
+      #     ./target/release/vlz scan "${RUNNER_TEMP}/vlz-base" \
+      #       --project-id "${{ github.repository }}" \
+      #       --format json --output "${RUNNER_TEMP}/vlz-baseline.json" || true
+      #     test -s "${RUNNER_TEMP}/vlz-baseline.json"
 
       - name: Scan with vlz
         id: vlz-scan

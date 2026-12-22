@@ -10,6 +10,29 @@ Human-readable release notes for each version.
 
 ## [Unreleased]
 
+### Added
+
+- **Baseline gate (FR-050, roadmap W5-1):** `vlz scan --baseline PATH`
+  (also config key `baseline` and `VLZ_BASELINE`) reads a prior
+  `--format json` report so only CVEs absent from it count toward the
+  CVSS / EPSS thresholds for exit 86. A CVE is known when ecosystem, package
+  name, and advisory id or alias match; version and manifest path are
+  ignored. KEV exits (`--exit-on-kev`) ignore the baseline, FR-010
+  precedence is unchanged, and a missing or invalid baseline exits 2. All
+  findings stay listed with `baseline: new` / `baseline: known` in JSON,
+  SARIF `properties.baseline`, and a plain-output marker.
+- The JSON report schema v1 gains the optional `baseline` field on each
+  CVE. It appears only with `--baseline`; validators pinned to an older copy
+  of v1 reject reports that carry it.
+- The `vlz-scan` composite action accepts `baseline-ref` (usually the pull
+  request base SHA): it scans the base commit in a temporary worktree and
+  gates the head scan on new findings only. Set `fetch-depth: 0` on
+  checkout; the action never makes a full clone shallow.
+- CI annotations from `scripts/lib/ci-verilyze-scan-metrics.sh` skip
+  known CVEs when a report carries baseline markers, except KEV-listed ones
+  (the KEV exit ignores the baseline). When the scan path does not exist at
+  the base commit, the action uses an empty baseline instead of failing.
+
 ### Changed
 
 - CVE provider TLS now uses the rustls **aws-lc-rs** crypto provider
