@@ -378,6 +378,20 @@
     },
     {
       "@type": "Package",
+      "name": "aws-lc-rs",
+      "packageUrl": "pkg:cargo/aws-lc-rs@1.20.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-aws-lc-rs-1-20-0",
+      "versionInfo": "1.20.0"
+    },
+    {
+      "@type": "Package",
+      "name": "aws-lc-sys",
+      "packageUrl": "pkg:cargo/aws-lc-sys@0.48.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-aws-lc-sys-0-48-0",
+      "versionInfo": "0.48.0"
+    },
+    {
+      "@type": "Package",
       "name": "base64",
       "packageUrl": "pkg:cargo/base64@0.22.1",
       "spdxId": "urn:spdx.dev:pkg-cargo-base64-0-22-1",
@@ -522,6 +536,13 @@
       "packageUrl": "pkg:cargo/clap_mangen@0.3.4",
       "spdxId": "urn:spdx.dev:pkg-cargo-clap-mangen-0-3-4",
       "versionInfo": "0.3.4"
+    },
+    {
+      "@type": "Package",
+      "name": "cmake",
+      "packageUrl": "pkg:cargo/cmake@0.1.58",
+      "spdxId": "urn:spdx.dev:pkg-cargo-cmake-0-1-58",
+      "versionInfo": "0.1.58"
     },
     {
       "@type": "Package",
@@ -676,6 +697,13 @@
       "packageUrl": "pkg:cargo/drop_bomb@0.1.5",
       "spdxId": "urn:spdx.dev:pkg-cargo-drop-bomb-0-1-5",
       "versionInfo": "0.1.5"
+    },
+    {
+      "@type": "Package",
+      "name": "dunce",
+      "packageUrl": "pkg:cargo/dunce@1.0.5",
+      "spdxId": "urn:spdx.dev:pkg-cargo-dunce-1-0-5",
+      "versionInfo": "1.0.5"
     },
     {
       "@type": "Package",
@@ -1099,6 +1127,13 @@
     },
     {
       "@type": "Package",
+      "name": "jobserver",
+      "packageUrl": "pkg:cargo/jobserver@0.1.36",
+      "spdxId": "urn:spdx.dev:pkg-cargo-jobserver-0-1-36",
+      "versionInfo": "0.1.36"
+    },
+    {
+      "@type": "Package",
       "name": "js-sys",
       "packageUrl": "pkg:cargo/js-sys@0.3.107",
       "spdxId": "urn:spdx.dev:pkg-cargo-js-sys-0-3-107",
@@ -1348,6 +1383,13 @@
       "packageUrl": "pkg:cargo/pkcs8@0.11.0",
       "spdxId": "urn:spdx.dev:pkg-cargo-pkcs8-0-11-0",
       "versionInfo": "0.11.0"
+    },
+    {
+      "@type": "Package",
+      "name": "pkg-config",
+      "packageUrl": "pkg:cargo/pkg-config@0.3.34",
+      "spdxId": "urn:spdx.dev:pkg-cargo-pkg-config-0-3-34",
+      "versionInfo": "0.3.34"
     },
     {
       "@type": "Package",
@@ -2076,6 +2118,13 @@
       "packageUrl": "pkg:cargo/unsafe-libyaml-norway@0.2.15",
       "spdxId": "urn:spdx.dev:pkg-cargo-unsafe-libyaml-norway-0-2-15",
       "versionInfo": "0.2.15"
+    },
+    {
+      "@type": "Package",
+      "name": "untrusted",
+      "packageUrl": "pkg:cargo/untrusted@0.7.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-untrusted-0-7-1",
+      "versionInfo": "0.7.1"
     },
     {
       "@type": "Package",

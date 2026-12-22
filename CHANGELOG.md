@@ -10,6 +10,24 @@ Human-readable release notes for each version.
 
 ## [Unreleased]
 
+### Changed
+
+- CVE provider TLS now uses the rustls **aws-lc-rs** crypto provider
+  instead of the deprecated *ring* provider (rustls 0.23.49 or newer). The
+  client offers the hybrid post-quantum `X25519MLKEM768` key exchange first,
+  so recorded sessions resist later quantum decryption; cipher suites are
+  still TLS 1.3 AES-GCM only. The bundled AWS-LC sources are always built
+  (`AWS_LC_SYS_USE_SYSTEM=0`) and Windows release builds assemble AWS-LC
+  with NASM instead of linking prebuilt objects. Older TLS-inspecting
+  proxies may reject the larger ClientHello; see the FAQ.
+
+### Removed
+
+- **Breaking (crates.io):** the `tls-ring` Cargo feature of
+  `vlz-cve-client`. It was never truly optional (the crate always installed
+  the ring provider), and `ring` is now banned in `deny.toml`. Remove the
+  feature from any `features = [...]` list that names it.
+
 ## [0.15.0] - 2026-12-20
 
 ### Added

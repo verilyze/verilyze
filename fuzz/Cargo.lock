@@ -106,6 +106,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
+name = "aws-lc-rs"
+version = "1.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2dbbdc8722ddc7f6da71858a981715a41419aec33c97fee383567cece1b67ba8"
+dependencies = [
+ "aws-lc-sys",
+ "zeroize",
+]
+
+[[package]]
+name = "aws-lc-sys"
+version = "0.48.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82ec955e13eec806cd038e664fd67b891ed5df90d973b525ce6b61464f0e2563"
+dependencies = [
+ "cc",
+ "cmake",
+ "dunce",
+ "pkg-config",
+]
+
+[[package]]
 name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -264,6 +286,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cmake"
+version = "0.1.58"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c0f78a02292a74a88ac736019ab962ece0bc380e3f977bf72e376c5d78ff0678"
+dependencies = [
+ "cc",
+]
+
+[[package]]
 name = "colorchoice"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -379,6 +410,12 @@ name = "drop_bomb"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9bda8e21c04aca2ae33ffc2fd8c23134f3cac46db123ba97bd9d3f3b8a4a85e1"
+
+[[package]]
+name = "dunce"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "either"
@@ -1143,6 +1180,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
+name = "pkg-config"
+version = "0.3.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+
+[[package]]
 name = "portable-atomic"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1445,8 +1488,8 @@ version = "0.23.49"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f"
 dependencies = [
+ "aws-lc-rs",
  "once_cell",
- "ring",
  "rustls-pki-types",
  "rustls-webpki",
  "subtle",
@@ -1507,6 +1550,7 @@ version = "0.103.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3a0760a887c14823fca5a1c970b01d47c328c696c0c64829d1df50e8f853fd5"
 dependencies = [
+ "aws-lc-rs",
  "ring",
  "rustls-pki-types",
  "untrusted",
@@ -2076,7 +2120,7 @@ checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
 name = "vlz"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -2119,7 +2163,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-cve-client"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "cvssrust",
@@ -2136,7 +2180,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-dart"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2150,7 +2194,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-db"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "rustix",
@@ -2162,7 +2206,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-db-redb"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "redb",
@@ -2174,7 +2218,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-dotnet"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "quick-xml",
@@ -2192,7 +2236,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-exploitability"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2221,7 +2265,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-go"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2235,7 +2279,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-integrity"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "thiserror",
@@ -2244,7 +2288,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-java"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "quick-xml",
@@ -2261,7 +2305,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-javascript"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2279,7 +2323,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-lsp"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "lsp-server",
@@ -2291,7 +2335,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-manifest-finder"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "thiserror",
@@ -2299,7 +2343,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-manifest-parser"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "thiserror",
@@ -2309,7 +2353,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-php"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2326,7 +2370,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-plugin-macro"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2335,7 +2379,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-python"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2356,7 +2400,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-reachability"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2367,14 +2411,14 @@ dependencies = [
 
 [[package]]
 name = "vlz-reachability-trait"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "vlz-db",
 ]
 
 [[package]]
 name = "vlz-remediate"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "semver",
  "serde",
@@ -2385,7 +2429,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-report"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "serde",
@@ -2397,7 +2441,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-ruby"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2412,7 +2456,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-rust"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2429,7 +2473,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-sbom"
-version = "0.14.1"
+version = "0.15.0"
 dependencies = [
  "async-trait",
  "regex",
