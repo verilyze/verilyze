@@ -20,7 +20,7 @@ SRC_URI+=" $(cargo_crate_uris)"
 
 LICENSE="GPL-3.0-or-later"
 # Include all dependency licenses here; audit with cargo-about.
-LICENSE+=" Apache-2.0 MIT"
+LICENSE+=" Apache-2.0 BSD CDLA-Permissive-2.0 ISC MIT Unicode-3.0 Unicode-DFS-2016"
 SLOT="0"
 KEYWORDS="~amd64"
 

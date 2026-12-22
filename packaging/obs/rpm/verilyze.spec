@@ -9,7 +9,8 @@ Name:           %{pkg_name}
 Version:        0.2.3
 Release:        0%{?dist}
 Summary:        Fast, modular Software Composition Analysis tool
-License:        GPL-3.0-or-later
+# Statically linked crates; audit with make generate-third-party-licenses.
+License:        GPL-3.0-or-later AND Apache-2.0 AND BSD-3-Clause AND CDLA-Permissive-2.0 AND ISC AND MIT AND Unicode-3.0 AND Unicode-DFS-2016
 %if 0%{?suse_version}
 Group:          Productivity/Security
 %endif
