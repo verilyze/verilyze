@@ -187,6 +187,7 @@ values: `vlz config --list`.
 - **Configuration:** [docs/configuration.md](docs/configuration.md)
 - **Ecosystem capabilities:** [docs/capabilities.md](docs/capabilities.md)
 - **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md)
+- **Why verilyze:** [docs/why-verilyze.md](docs/why-verilyze.md)
 - **Docs index:** [docs/README.md](docs/README.md)
 - **Requirements:** [architecture/PRD.md](architecture/PRD.md)
 - **JSON report schema:** [schemas/v1/report.json](schemas/v1/report.json)
