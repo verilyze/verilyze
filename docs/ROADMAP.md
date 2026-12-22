@@ -47,7 +47,20 @@ Status values: `done`, `in progress`, `planned`, `later`.
 | W4-4 | Signed VEX verification scheme (FR-049) | done | sibling / `--vex-cosign-bundle`; default unsigned still allowed |
 | W4-5 | GHSA docs only: how to add `github` to `--providers` when a token is set; keep OSV default | done | FAQ |
 | W4-6 | Forge recipes that apply `vlz fix --format diff` (no GitHub App) | done | examples/ GitHub + GitLab |
-| HC-1 | Opt-in license policy (needs PRD Purpose and Scope amendment first) | later | |
+| W5-1 | Baseline gate: `vlz scan --baseline PATH` (prior JSON report); exit 86 counts only findings absent from the baseline, all findings stay listed, FR-010 precedence unchanged; composite action base-ref mode | planned | |
+| W5-2 | PR-native reporters: `--format markdown` (step summary / MR comment) and GitLab `dependency_scanning` report; composite action writes `$GITHUB_STEP_SUMMARY` | planned | |
+| W5-3 | Distribution: Homebrew tap, Scoop / winget manifests, `cargo-binstall` metadata, linux-aarch64 and static musl release artifacts (FR-025), `.pre-commit-hooks.yaml` | planned | |
+| W5-4 | Proof: [why-verilyze.md](why-verilyze.md) kept current plus a reproducible benchmark harness (nightly or manual, not default CI) measuring findings, coverage honesty, and scan time on pinned public repos | planned | |
+| W5-5 | Monitor recipe: scheduled re-scan of released SBOMs (`--from-sbom` plus `--from-vex`) as a no-SaaS continuous monitor | planned | |
+| W6-1 | Dependency graph and scope model: keep lock edges and prod / dev / optional scope; `scope` and `dependency_paths` in JSON / SARIF / plain and report schema; opt-in scope gate, never a default suppress | planned | |
+| W6-2 | SBOM dependency graph: CycloneDX `dependencies` and SPDX relationships plus component scope (NTIA dependency relationship element); needs W6-1 | planned | |
+| W6-3 | Maven registry resolution: transitive `pom.xml` resolution from POM metadata (parents, BOM imports, `dependencyManagement`, nearest-wins) without plugin execution; opt-in first, mirror config, fail closed when unresolved | planned | |
+| W6-4 | Ecosystem-scale offline DB: `vlz db import` of OSV per-ecosystem dumps with local range matching (FR-039 / FR-040 comparators) and existing sha256 / cosign verification | planned | |
+| W7-1 | More lock-first ecosystems (HC-9 rule): Swift `Package.resolved`, CocoaPods `Podfile.lock`, then Hex `mix.lock`, Conan `conan.lock`, renv `renv.lock` | planned | |
+| W7-2 | Transitive remediation: suggest and apply the direct dependency bump that clears a transitive CVE (npm and Cargo first); needs W6-1 | planned | |
+| W7-3 | Reachability depth: publish Tier B/C/D precision measurements; opt-in Go call-graph tier; evaluate Rust; never-suppress default stays | planned | |
+| W7-4 | 1.0 readiness: report schema v1 stability commitment and COMPLIANCE reviewer sign-off (human); release only on explicit request | planned | |
+| HC-1 | Opt-in license policy (needs PRD Purpose and Scope amendment first); smaller first step is SBOM-only license inventory with no policy | later | |
 | HC-2 | Dedicated `vlz export-sbom` (MOD-008) | done | |
 | HC-3 | KEV to OpenVEX `exploited` (FR-048) | done | |
 | HC-4 | SQLite DB backend | later | |
@@ -70,6 +83,7 @@ Status values: `done`, `in progress`, `planned`, `later`.
 | HC-21 | Live distro Rust probe: query the OBS public API (no auth) for the exact `rust<MSRV>` and `cargo<MSRV>` packages each SUSE target needs, keep the container probe for Fedora, and add a nightly drift check that fails when live Rust is below `rust_available` or the MSRV | done | `scripts/distro_rust.py --live`; Tumbleweed probes `openSUSE:Factory` via `obs_project`; nightly `live-probe` job in `distro-build.yml` |
 | HC-22 | Non-blocking nightly canary builds for disabled OBS targets (Fedora 43, Leap 16.0) plus Alpine and Arch; a green canary signals that a target can be re-enabled in a PR | done | `[canaries.*]` in `distro-rust.toml`; `canary-*` jobs use `continue-on-error` |
 | HC-23 | Require the `msrv` check in the `default` ruleset (human action; keep `distro-build` advisory because it has no `merge_group` trigger and a path filter) and add a one-line MSRV policy pointer to the README install section | done | `msrv` required on `default` ruleset; `distro-build` stays advisory |
+| HC-24 | GitHub Actions workflow dependency scanning (OSV `GitHub Actions` ecosystem); needs a scope decision because it borders the IaC non-goal | later | |
 
 ## Non-goals
 

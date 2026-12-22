@@ -16,6 +16,7 @@ User and contributor docs for verilyze (`vlz`).
 | [configuration.md](configuration.md) | Generated configuration key reference |
 | [capabilities.md](capabilities.md) | Language × lock × reachability × remediator matrix |
 | [ROADMAP.md](ROADMAP.md) | Product backlog (stable IDs and status) |
+| [why-verilyze.md](why-verilyze.md) | When verilyze fits, key properties, and feature status |
 | [install-archive.md](install-archive.md) | Archive-only install steps |
 | [LICENSING.md](LICENSING.md) | Third-party license attribution notes |
 | [NONTRIVIAL-CHANGE.md](NONTRIVIAL-CHANGE.md) | Guidance for large or sensitive changes |
