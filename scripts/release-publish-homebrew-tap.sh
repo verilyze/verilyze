@@ -5,7 +5,7 @@
 
 # Publish a released Homebrew formula to Formula/vlz.rb in the tap repository.
 # The formula is verified against SHA256SUMS and its Sigstore bundle before
-# it is written. The GitHub contents API writes the commit, so GitHub signs it.
+# it is written. GitHub GraphQL createCommitOnBranch writes a signed commit.
 # Prereleases are skipped. A tap formula newer than the release is refused.
 # Skips without failing when HOMEBREW_TAP_TOKEN is unset.
 # Usage: release-publish-homebrew-tap.sh <formula-path>
@@ -28,6 +28,9 @@ readonly RELEASE_REPO="verilyze/verilyze"
 readonly OIDC_ISSUER="https://token.actions.githubusercontent.com"
 readonly SHA256SUMS_NAME="SHA256SUMS"
 readonly SIGSTORE_SUFFIX=".sigstore.json"
+# GraphQL variables stay literal; ShellCheck SC2016 is expected here.
+# shellcheck disable=SC2016
+readonly CREATE_COMMIT_MUTATION='mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid signature { isValid } } } }'
 
 if [[ $# -ne 1 ]]; then
   echo "usage: $0 <formula-path>" >&2
@@ -105,16 +108,19 @@ export GH_TOKEN="${HOMEBREW_TAP_TOKEN}"
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 
-if ! gh api "repos/${tap_repo}/branches/${TAP_BRANCH}" > /dev/null 2> "${work}/gh.err"; then
+if ! gh api "repos/${tap_repo}/branches/${TAP_BRANCH}" > "${work}/branch.json" 2> "${work}/gh.err"; then
   cat "${work}/gh.err" >&2
   echo "error: ${tap_repo} has no ${TAP_BRANCH} branch; seed the tap from packaging/homebrew/tap/ before publishing" >&2
   exit 1
 fi
+head_oid="$(jq -r '.commit.sha // empty' "${work}/branch.json")"
+if [[ -z "${head_oid}" ]]; then
+  echo "error: ${tap_repo} ${TAP_BRANCH} has no commit SHA" >&2
+  exit 1
+fi
 
 contents_path="repos/${tap_repo}/contents/${TAP_FORMULA_RELPATH}"
-existing_sha=""
 if gh api "${contents_path}?ref=${TAP_BRANCH}" > "${work}/existing.json" 2> "${work}/gh.err"; then
-  existing_sha="$(jq -r '.sha' "${work}/existing.json")"
   jq -r '.content' "${work}/existing.json" | base64 --decode > "${work}/existing.rb"
   if cmp -s "${work}/existing.rb" "${formula}"; then
     echo "Homebrew tap formula unchanged" >&2
@@ -136,18 +142,41 @@ fi
 
 base64 < "${formula}" | tr -d '\n' > "${work}/content.b64"
 jq -n \
-  --arg message "vlz ${version}" \
-  --rawfile content "${work}/content.b64" \
+  --arg query "${CREATE_COMMIT_MUTATION}" \
+  --arg repo "${tap_repo}" \
   --arg branch "${TAP_BRANCH}" \
-  --arg sha "${existing_sha}" \
-  '{message: $message, content: ($content | rtrimstr("\n")), branch: $branch}
-   + (if $sha == "" then {} else {sha: $sha} end)' > "${work}/request.json"
+  --arg message "vlz ${version}" \
+  --arg path "${TAP_FORMULA_RELPATH}" \
+  --rawfile content "${work}/content.b64" \
+  --arg oid "${head_oid}" \
+  '{
+    query: $query,
+    variables: {
+      input: {
+        branch: {
+          repositoryNameWithOwner: $repo,
+          branchName: $branch
+        },
+        message: {headline: $message},
+        fileChanges: {
+          additions: [
+            {path: $path, contents: ($content | rtrimstr("\n"))}
+          ]
+        },
+        expectedHeadOid: $oid
+      }
+    }
+  }' > "${work}/request.json"
 
-if ! gh api --method PUT "${contents_path}" --input "${work}/request.json" > "${work}/response.json"; then
+if ! gh api graphql --input "${work}/request.json" > "${work}/response.json"; then
   echo "error: cannot write ${TAP_FORMULA_RELPATH} to ${tap_repo}" >&2
   exit 1
 fi
-if [[ "$(jq -r '.commit.verification.verified // false' "${work}/response.json")" != "true" ]]; then
+if [[ "$(jq -r '(.errors | length) // 0' "${work}/response.json")" != "0" ]]; then
+  echo "error: cannot write ${TAP_FORMULA_RELPATH} to ${tap_repo}" >&2
+  exit 1
+fi
+if [[ "$(jq -r '.data.createCommitOnBranch.commit.signature.isValid // false' "${work}/response.json")" != "true" ]]; then
   echo "error: ${tap_repo} commit for ${TAP_FORMULA_RELPATH} is not signed" >&2
   exit 1
 fi
