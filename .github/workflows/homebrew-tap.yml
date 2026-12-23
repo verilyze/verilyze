@@ -1,0 +1,120 @@
+# SPDX-FileCopyrightText: 2026 Travis Post <post.travis@gmail.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+---
+# Publish a released Homebrew formula to verilyze/homebrew-tap.
+# Called by release.yml after the GitHub Release is public, or dispatched
+# manually to republish an existing published release.
+
+name: Homebrew tap
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Published release tag (vX.Y.Z)
+        required: true
+        type: string
+    secrets:
+      HOMEBREW_TAP_APP_CLIENT_ID:
+        required: false
+      HOMEBREW_TAP_APP_PRIVATE_KEY:
+        required: false
+      HOMEBREW_TAP_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homebrew-tap
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish-homebrew-tap:
+    runs-on: ubuntu-latest
+    # homebrew-tap holds the tap-only GitHub App credentials and is limited
+    # to v* tags.
+    environment: homebrew-tap
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Detect Homebrew tap credential
+        id: credential
+        env:
+          APP_CLIENT_ID: ${{ secrets.HOMEBREW_TAP_APP_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.HOMEBREW_TAP_APP_PRIVATE_KEY }}
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${APP_CLIENT_ID}" && -n "${APP_PRIVATE_KEY}" ]]; then
+            echo "mode=app" >> "${GITHUB_OUTPUT}"
+          elif [[ -n "${TAP_TOKEN}" ]]; then
+            echo "mode=token" >> "${GITHUB_OUTPUT}"
+          else
+            echo "mode=none" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Create Homebrew tap App token
+        id: tap-app
+        if: steps.credential.outputs.mode == 'app'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.HOMEBREW_TAP_APP_CLIENT_ID }}  # zizmor: ignore[secrets-outside-env]
+          private-key: ${{ secrets.HOMEBREW_TAP_APP_PRIVATE_KEY }}  # zizmor: ignore[secrets-outside-env]
+          owner: verilyze
+          repositories: homebrew-tap
+          permission-contents: write
+
+      - name: Install cosign
+        if: steps.credential.outputs.mode != 'none'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download published Homebrew formula
+        if: steps.credential.outputs.mode != 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            echo "::error::tag must be a published release tag vX.Y.Z"
+            exit 1
+          fi
+          draft="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft)"
+          if [[ "${draft}" != "false" ]]; then
+            echo "::error::release ${TAG} is not published"
+            exit 1
+          fi
+          mkdir -p tap-formula
+          gh release download "${TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pattern vlz.rb \
+            --pattern vlz.rb.sigstore.json \
+            --pattern SHA256SUMS \
+            --pattern SHA256SUMS.sigstore.json \
+            --dir tap-formula
+
+      - name: Update Homebrew tap formula
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ steps.tap-app.outputs.token || secrets.HOMEBREW_TAP_TOKEN }}
+          EXPECTED_BUILDER_REGEX: ^https://github\.com/${{ github.repository }}/\.github/workflows/release\.yml@refs/tags/${{ inputs.tag }}$
+        run: |
+          set -euo pipefail
+          ./scripts/release-publish-homebrew-tap.sh tap-formula/vlz.rb

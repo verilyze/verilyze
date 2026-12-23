@@ -59,7 +59,8 @@ brew install verilyze/tap/vlz
 
 This installs the `vlz` formula from the `verilyze/homebrew-tap` tap. The
 fully qualified name trusts only that formula. The formula installs the
-prebuilt macOS aarch64 or Linux glibc archive.
+prebuilt macOS aarch64 archive or the static Linux musl archive. The tap
+formula exists from the first release after 0.15.0.
 
 The release asset `vlz.rb` is a fallback. Homebrew does not install a formula
 from a URL or a loose local `.rb` path, so copy it into a local tap:

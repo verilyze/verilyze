@@ -69,9 +69,14 @@ def test_renders_all_channel_manifests(tmp_path: Path) -> None:
 
     formula = (out / manifests.HOMEBREW_ASSET).read_text(encoding="utf-8")
     base = f"{manifests.RELEASE_DOWNLOADS}/v{_VERSION}"
-    for platform in ("linux-x86_64", "linux-aarch64", "macos-aarch64"):
+    # Linux Homebrew installs the static musl archives so older glibc hosts
+    # can run vlz; the glibc archives are not referenced.
+    for platform in ("linux-x86_64-musl", "linux-aarch64-musl", "macos-aarch64"):
         assert f"{base}/{_archive(platform)}" in formula
         assert _DIGESTS[platform] in formula
+    for platform in ("linux-x86_64", "linux-aarch64"):
+        assert f"{base}/{_archive(platform)}" not in formula
+        assert _DIGESTS[platform] not in formula
     assert "class Vlz < Formula" in formula
     assert "  test do" in formula
     assert 'shell_output("#{bin}/vlz --version")' in formula
@@ -109,7 +114,7 @@ def test_renders_all_channel_manifests(tmp_path: Path) -> None:
 def test_missing_checksum_fails(tmp_path: Path) -> None:
     sums = _write_sums(
         tmp_path / "SHA256SUMS",
-        ("linux-x86_64", "linux-aarch64", "macos-aarch64"),
+        ("linux-x86_64-musl", "linux-aarch64-musl", "macos-aarch64"),
     )
     out = tmp_path / "out"
     proc = _run(
@@ -125,6 +130,25 @@ def test_missing_checksum_fails(tmp_path: Path) -> None:
     assert proc.returncode != 0
     assert _archive("windows-x86_64") in proc.stderr
     assert not out.exists() or not any(out.iterdir())
+
+
+def test_missing_musl_checksum_fails(tmp_path: Path) -> None:
+    sums = _write_sums(
+        tmp_path / "SHA256SUMS",
+        ("linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"),
+    )
+    proc = _run(
+        [
+            "--version",
+            _VERSION,
+            "--checksums",
+            str(sums),
+            "--output-dir",
+            str(tmp_path / "out"),
+        ]
+    )
+    assert proc.returncode != 0
+    assert _archive("linux-x86_64-musl") in proc.stderr
 
 
 def test_invalid_version_fails(tmp_path: Path) -> None:

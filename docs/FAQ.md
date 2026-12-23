@@ -78,7 +78,8 @@ move.
 Tagged releases publish `linux-x86_64`, `linux-aarch64`,
 `linux-x86_64-musl`, `linux-aarch64-musl`, `macos-aarch64`, and
 `windows-x86_64` archives. Homebrew users install with
-`brew install verilyze/tap/vlz`. Scoop and winget manifests are release
+`brew install verilyze/tap/vlz` from the first release after 0.15.0.
+Scoop and winget manifests are release
 assets. `cargo binstall vlz` and the `.pre-commit-hooks.yaml` hook also
 use those archives. See [INSTALL.md](../INSTALL.md).
 

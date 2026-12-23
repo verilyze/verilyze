@@ -698,6 +698,49 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  homebrew-formula-draft:
+    if: github.event_name == 'push'
+    needs:
+      - preflight-release
+      - create-draft
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    # contents: write -- GITHUB_TOKEN cannot list or download draft Releases
+    # with contents: read only (`gh release download` -> release not found).
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_CHECKOUT_REF }}
+          persist-credentials: false
+
+      - name: Download draft Homebrew formula and archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p draft-homebrew
+          gh release download "${TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pattern vlz.rb \
+            --pattern "vlz-*.tar.gz" \
+            --dir draft-homebrew
+
+      - name: Style, audit, install, and test Homebrew formula
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          set -euo pipefail
+          ./scripts/release-check-homebrew-formula.sh \
+            --formula draft-homebrew/vlz.rb \
+            --archive-dir draft-homebrew
+
   publish-crates:
     if: github.event_name == 'push'
     needs:
@@ -762,6 +805,7 @@ jobs:
     needs:
       - create-draft
       - cli-contract-draft
+      - homebrew-formula-draft
       - wait-obs-builds
       - publish-crates
     runs-on: ubuntu-latest
@@ -781,33 +825,12 @@ jobs:
     needs:
       - preflight-release
       - publish-release
-    runs-on: ubuntu-latest
+    uses: ./.github/workflows/homebrew-tap.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.RELEASE_CHECKOUT_REF }}
-          persist-credentials: false
-
-      - name: Download published Homebrew formula
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          mkdir -p tap-formula
-          gh release download "${TAG}" \
-            --repo "${GITHUB_REPOSITORY}" \
-            --pattern vlz.rb \
-            --dir tap-formula
-
-      - name: Update Homebrew tap formula
-        env:
-          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-        run: |
-          set -euo pipefail
-          ./scripts/release-publish-homebrew-tap.sh tap-formula/vlz.rb
 
   publish-obs:
     needs: preflight-release

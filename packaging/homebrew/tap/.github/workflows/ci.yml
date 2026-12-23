@@ -24,13 +24,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [macos-latest, ubuntu-latest, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - name: Detect formula
+        id: formula
+        run: |
+          set -euo pipefail
+          if [[ -s Formula/vlz.rb ]]; then
+            echo "present=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "Formula/vlz.rb is not published yet; skipping formula checks"
+            echo "present=false" >> "${GITHUB_OUTPUT}"
+          fi
+
       - name: Style and audit formula
+        if: steps.formula.outputs.present == 'true'
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -44,6 +56,7 @@ jobs:
           brew audit --strict verilyze/tap/vlz
 
       - name: Install and test formula
+        if: steps.formula.outputs.present == 'true'
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"

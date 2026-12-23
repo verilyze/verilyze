@@ -15,7 +15,9 @@ Human-readable release notes for each version.
 - **Distribution channels (roadmap W5-3):** tagged releases publish
   `linux-aarch64` and static musl archives, plus Homebrew, Scoop, and winget
   manifests. `cargo binstall vlz` can install those archives, and
-  `.pre-commit-hooks.yaml` provides a `vlz` pre-commit hook.
+  `.pre-commit-hooks.yaml` provides a `vlz` pre-commit hook. The Homebrew
+  formula is verified before it is written to `verilyze/homebrew-tap`, and
+  Linux Homebrew installs use the static musl archives.
 - **PR-native reporters (FR-051, roadmap W5-2):** `vlz scan --format markdown`
   writes a GitHub-flavored summary for a job step or a merge-request comment,
   and `--format gitlab` writes a GitLab dependency scanning report. Both names

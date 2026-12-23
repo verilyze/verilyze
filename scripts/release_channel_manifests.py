@@ -32,8 +32,9 @@ CHANNEL_MANIFEST_NAMES = (HOMEBREW_ASSET, SCOOP_ASSET, *WINGET_ASSETS)
 
 # Platform token -> archive extension for archives the manifests reference.
 _ARCHIVE_PLATFORMS = {
-    "linux-x86_64": "tar.gz",
-    "linux-aarch64": "tar.gz",
+    # Homebrew on Linux uses the static musl archives (no glibc floor).
+    "linux-x86_64-musl": "tar.gz",
+    "linux-aarch64-musl": "tar.gz",
     "macos-aarch64": "tar.gz",
     "windows-x86_64": "zip",
 }
