@@ -62,32 +62,49 @@ if path == f"{repo}/branches/main":
     if (state / "no-main").exists():
         sys.stderr.write("gh: Branch not found (HTTP 404)\n")
         sys.exit(1)
-    print(json.dumps({"name": "main"}))
+    print(json.dumps({"name": "main", "commit": {"sha": "headsha"}}))
     sys.exit(0)
-if path.split("?")[0] == f"{repo}/contents/Formula/vlz.rb":
-    if method == "GET":
-        if not formula.exists():
-            sys.stderr.write("gh: Not Found (HTTP 404)\n")
-            sys.exit(1)
-        data = formula.read_bytes()
-        print(json.dumps({
-            "sha": "oldsha",
-            "encoding": "base64",
-            "content": base64.encodebytes(data).decode(),
-        }))
-        sys.exit(0)
-    if method == "PUT":
-        body = json.loads(Path(body_file).read_text(encoding="utf-8"))
-        if formula.exists() and body.get("sha") != "oldsha":
-            sys.stderr.write("gh: sha mismatch (HTTP 409)\n")
-            sys.exit(1)
-        if body.get("branch") != "main":
-            sys.exit(1)
-        formula.write_bytes(base64.b64decode(body["content"]))
-        (state / "message").write_text(body["message"], encoding="utf-8")
-        verified = not (state / "unsigned").exists()
-        print(json.dumps({"commit": {"verification": {"verified": verified}}}))
-        sys.exit(0)
+if path.split("?")[0] == f"{repo}/contents/Formula/vlz.rb" and method == "GET":
+    if not formula.exists():
+        sys.stderr.write("gh: Not Found (HTTP 404)\n")
+        sys.exit(1)
+    data = formula.read_bytes()
+    print(json.dumps({
+        "sha": "oldsha",
+        "encoding": "base64",
+        "content": base64.encodebytes(data).decode(),
+    }))
+    sys.exit(0)
+if path == "graphql":
+    body = json.loads(Path(body_file).read_text(encoding="utf-8"))
+    variables = body["variables"]["input"]
+    if variables["expectedHeadOid"] != "headsha":
+        sys.stderr.write("gh: expected head mismatch\n")
+        sys.exit(1)
+    branch = variables["branch"]
+    if branch.get("repositoryNameWithOwner") != "verilyze/homebrew-tap":
+        sys.exit(1)
+    if branch.get("branchName") != "main":
+        sys.exit(1)
+    addition = variables["fileChanges"]["additions"][0]
+    if addition.get("path") != "Formula/vlz.rb":
+        sys.exit(1)
+    formula.write_bytes(base64.b64decode(addition["contents"]))
+    (state / "message").write_text(
+        variables["message"]["headline"], encoding="utf-8"
+    )
+    verified = not (state / "unsigned").exists()
+    print(json.dumps({
+        "data": {
+            "createCommitOnBranch": {
+                "commit": {
+                    "oid": "newsha",
+                    "signature": {"isValid": verified},
+                }
+            }
+        }
+    }))
+    sys.exit(0)
 sys.stderr.write(f"unexpected gh call {args}\n")
 sys.exit(2)
 """
@@ -194,6 +211,7 @@ def test_publishes_formula_to_tap(tmp_path: Path) -> None:
     assert proc.returncode == 0, proc.stderr
     assert env.tap_formula().read_text(encoding="utf-8") == _formula("1.2.3")
     assert (env.state / "message").read_text(encoding="utf-8") == "vlz 1.2.3"
+    assert any(call and call[0] == "api" and "graphql" in call for call in env.calls())
 
     again = env.run(formula)
     assert again.returncode == 0, again.stderr

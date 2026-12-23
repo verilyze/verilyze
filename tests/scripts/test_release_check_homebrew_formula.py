@@ -23,6 +23,9 @@ _FAKE_BREW = r"""#!/usr/bin/env bash
 set -euo pipefail
 printf '%s\n' "$*" >> "${FAKE_BREW_LOG}"
 case "$1" in
+  shellenv)
+    printf 'export PATH="%s:$PATH"\n' "$(cd "$(dirname "$0")" && pwd)"
+    ;;
   --repository)
     printf '%s\n' "${FAKE_TAP_ROOT}/$2"
     ;;
@@ -103,3 +106,17 @@ def test_brew_failure_fails(tmp_path: Path) -> None:
     env["FAKE_BREW_FAIL"] = "1"
     proc = _run(formula, archive_dir, env)
     assert proc.returncode != 0
+
+
+def test_uses_linuxbrew_when_brew_is_off_path(tmp_path: Path) -> None:
+    formula, archive_dir, env = _setup(tmp_path)
+    prefix = tmp_path / "linuxbrew"
+    brew_bin = prefix / "bin"
+    brew_bin.mkdir(parents=True)
+    (tmp_path / "bin" / "brew").rename(brew_bin / "brew")
+    env["PATH"] = "/usr/bin:/bin"
+    env["VLZ_LINUXBREW_PREFIX"] = str(prefix)
+    proc = _run(formula, archive_dir, env)
+    assert proc.returncode == 0, proc.stderr
+    log = Path(env["FAKE_BREW_LOG"]).read_text(encoding="utf-8")
+    assert "test verilyze/tap/vlz" in log

@@ -473,9 +473,10 @@ changes):
 - After the GitHub Release is published, `publish-homebrew-tap` calls
   `.github/workflows/homebrew-tap.yml`, which verifies `vlz.rb` against
   `SHA256SUMS` and its Sigstore bundle and writes it to `Formula/vlz.rb` in
-  `verilyze/homebrew-tap` through the GitHub contents API (GitHub signs that
-  commit). Prereleases are skipped, and a newer tap formula is never
-  downgraded. Create that tap once from `packaging/homebrew/tap/`. Store the
+  `verilyze/homebrew-tap` with GitHub GraphQL `createCommitOnBranch`, which
+  produces a GitHub-signed commit. Prereleases are skipped, and a newer tap
+  formula is never downgraded. Create that tap once from
+  `packaging/homebrew/tap/`. Store the
   tap-only GitHub App credentials as `HOMEBREW_TAP_APP_CLIENT_ID` and
   `HOMEBREW_TAP_APP_PRIVATE_KEY` in the `homebrew-tap` environment (limited
   to `v*` tags). `HOMEBREW_TAP_TOKEN` is a fallback fine-grained token that

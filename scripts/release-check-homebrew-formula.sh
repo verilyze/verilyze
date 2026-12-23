@@ -13,6 +13,8 @@ set -euo pipefail
 readonly TAP_NAME="verilyze/tap"
 readonly FORMULA_NAME="${TAP_NAME}/vlz"
 readonly RELEASE_URL_PREFIX="https://github.com/verilyze/verilyze/releases/download/"
+# GitHub-hosted Ubuntu runners install Homebrew here and leave it off PATH.
+readonly DEFAULT_LINUXBREW_PREFIX="/home/linuxbrew/.linuxbrew"
 
 usage() {
   echo "usage: $0 --formula <vlz.rb> --archive-dir <dir>" >&2
@@ -48,6 +50,17 @@ if [[ ! -d "${archive_dir}" ]]; then
   echo "error: archive directory does not exist: ${archive_dir}" >&2
   exit 1
 fi
+ensure_brew() {
+  if command -v brew >/dev/null 2>&1; then
+    return 0
+  fi
+  local prefix="${VLZ_LINUXBREW_PREFIX:-${DEFAULT_LINUXBREW_PREFIX}}"
+  if [[ -x "${prefix}/bin/brew" ]]; then
+    eval "$("${prefix}/bin/brew" shellenv)"
+  fi
+}
+
+ensure_brew
 if ! command -v brew >/dev/null 2>&1; then
   echo "error: brew is required to check the Homebrew formula" >&2
   exit 1
