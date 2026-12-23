@@ -16,7 +16,9 @@ _ENV_SH = _ROOT / "scripts" / "lib" / "reproducible-build-env.sh"
 _CHECK_SH = _ROOT / "scripts" / "check-reproducible-build.sh"
 _MAKEFILE = _ROOT / "Makefile"
 _RELEASE_WORKFLOW = _ROOT / ".github" / "workflows" / "release.yml"
-_NIGHTLY_WORKFLOW = _ROOT / ".github" / "workflows" / "reproducible-build-nightly.yml"
+_NIGHTLY_WORKFLOW = (
+    _ROOT / ".github" / "workflows" / "reproducible-build-nightly.yml"
+)
 _VERBOSE_ENV_KEYS = ("VLZ_CHECK_VERBOSE", "VLZ_COVERAGE_VERBOSE")
 
 
@@ -144,6 +146,41 @@ def test_check_reproducible_build_fails_on_mismatch(tmp_path: Path) -> None:
     )
     assert proc.returncode == 1
     assert "reproducible build mismatch" in proc.stderr
+
+
+def test_check_reproducible_build_honors_target(tmp_path: Path) -> None:
+    fake_cargo = tmp_path / "cargo"
+    log = tmp_path / "cargo-args"
+    fake_cargo.write_text(
+        "#!/usr/bin/env bash\n"
+        "set -euo pipefail\n"
+        f'printf "%s\\n" "$*" >> "{log}"\n'
+        'target=""\n'
+        'prev=""\n'
+        'for arg in "$@"; do\n'
+        '  if [[ "${prev}" == "--target" ]]; then target="${arg}"; fi\n'
+        '  prev="${arg}"\n'
+        "done\n"
+        'out="${CARGO_TARGET_DIR}/${target:+${target}/}release"\n'
+        'mkdir -p "${out}"\n'
+        'printf "identical\\n" > "${out}/vlz"\n',
+        encoding="utf-8",
+    )
+    fake_cargo.chmod(fake_cargo.stat().st_mode | stat.S_IXUSR)
+    env = _base_env(VLZ_REPRO_TARGET="x86_64-unknown-linux-musl")
+    env["PATH"] = f"{tmp_path}:{env.get('PATH', '')}"
+    proc = subprocess.run(
+        ["bash", str(_CHECK_SH)],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=_ROOT,
+        env=env,
+    )
+    assert proc.returncode == 0, proc.stderr
+    calls = log.read_text(encoding="utf-8").splitlines()
+    assert len(calls) == 2
+    assert all("--target x86_64-unknown-linux-musl" in call for call in calls)
 
 
 def test_makefile_has_check_reproducible_build_leaf() -> None:

@@ -16,6 +16,9 @@ class TestReleaseMergeSlsaProvenance:
         version = "1.2.3"
         platforms = (
             ("vlz-linux-x86_64", "vlz-1.2.3-linux-x86_64.tar.gz"),
+            ("vlz-linux-aarch64", "vlz-1.2.3-linux-aarch64.tar.gz"),
+            ("vlz-linux-x86_64-musl", "vlz-1.2.3-linux-x86_64-musl.tar.gz"),
+            ("vlz-linux-aarch64-musl", "vlz-1.2.3-linux-aarch64-musl.tar.gz"),
             ("vlz-macos-aarch64", "vlz-1.2.3-macos-aarch64.tar.gz"),
             ("vlz-windows-x86_64", "vlz-1.2.3-windows-x86_64.zip"),
         )

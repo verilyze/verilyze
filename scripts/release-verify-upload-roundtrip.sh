@@ -67,12 +67,21 @@ upload_dir="${artifacts}/github-upload"
 
 ./scripts/release-generate-checksums.sh "${upload_dir}" >/dev/null
 
-expected_names=(
-  "$(release_archive_basename "${FIXTURE_VERSION}" linux-x86_64)"
-  "$(release_archive_basename "${FIXTURE_VERSION}" macos-aarch64)"
-  "$(release_archive_basename "${FIXTURE_VERSION}" windows-x86_64)"
+cp "${upload_dir}/SHA256SUMS" "${workdir}/archive-checksums"
+PYTHONPATH="${root}" python3 ./scripts/release_channel_manifests.py \
+  --version "${FIXTURE_VERSION}" \
+  --checksums "${workdir}/archive-checksums" \
+  --output-dir "${upload_dir}" >/dev/null
+./scripts/release-generate-checksums.sh "${upload_dir}" >/dev/null
+
+expected_names=()
+for platform in "${RELEASE_PLATFORMS[@]}"; do
+  expected_names+=("$(release_archive_basename "${FIXTURE_VERSION}" "${platform}")")
+done
+expected_names+=(
   "${FIXTURE_DEB}"
   "${FIXTURE_RPM}"
+  "${RELEASE_CHANNEL_MANIFESTS[@]}"
 )
 for name in "${expected_names[@]}"; do
   if [[ ! -f "${upload_dir}/${name}" ]]; then

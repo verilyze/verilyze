@@ -89,7 +89,14 @@ vlz-scan-release-binary:
   script:
     - |
       set -euo pipefail
-      platform="linux-x86_64"
+      case "$(uname -m)" in
+        x86_64 | amd64) platform="linux-x86_64-musl" ;;
+        aarch64 | arm64) platform="linux-aarch64-musl" ;;
+        *)
+          echo "unsupported architecture: $(uname -m)" >&2
+          exit 1
+          ;;
+      esac
       archive="vlz-${VLZ_VERSION}-${platform}.tar.gz"
       base="https://github.com/verilyze/verilyze/releases/download/v${VLZ_VERSION}"
       curl -fsSL -O "${base}/SHA256SUMS"

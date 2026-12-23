@@ -48,11 +48,26 @@ from [GitHub Releases](https://github.com/verilyze/verilyze/releases), verify
 checksums / Cosign as documented in [INSTALL.md](INSTALL.md), and put `vlz` on
 your `PATH`.
 
+**Homebrew:**
+
+```bash
+brew install verilyze/tap/vlz
+```
+
 **Cargo:**
 
 ```bash
 cargo install vlz --locked
 ```
+
+**cargo-binstall:**
+
+```bash
+cargo binstall vlz --locked
+```
+
+**pre-commit:** add the `vlz` hook from this repository. See
+[INSTALL.md](INSTALL.md) for Scoop, winget, and pre-commit setup.
 
 Source builds (`make release`), packages (`.deb` / `.rpm`), Docker, shell
 completion, and optional providers: [INSTALL.md](INSTALL.md). Archive-only

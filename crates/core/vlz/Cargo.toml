@@ -196,3 +196,40 @@ assets = [
 
 [package.metadata.aur]
 depends = []
+
+# cargo-binstall uses the published GitHub Release archives.
+# Unix archives end in .tar.gz; { archive-suffix } would expand to .tgz.
+[package.metadata.binstall]
+pkg-fmt = "tgz"
+disabled-strategies = ["quick-install"]
+
+# cargo-binstall 1.29 and older cannot parse sigstore signing metadata.
+[package.metadata.binstall.overrides.'cfg(binstall_version_at_least = "1.30")'.signing]
+algorithm = "sigstore"
+identity = "https://github.com/verilyze/verilyze/.github/workflows/release.yml@refs/tags/v{ version }"
+issuer = "https://token.actions.githubusercontent.com"
+
+[package.metadata.binstall.overrides.x86_64-unknown-linux-gnu]
+pkg-url = "{ repo }/releases/download/v{ version }/vlz-{ version }-linux-x86_64.tar.gz"
+bin-dir = "vlz-{ version }-linux-x86_64/bin/vlz"
+
+[package.metadata.binstall.overrides.aarch64-unknown-linux-gnu]
+pkg-url = "{ repo }/releases/download/v{ version }/vlz-{ version }-linux-aarch64.tar.gz"
+bin-dir = "vlz-{ version }-linux-aarch64/bin/vlz"
+
+[package.metadata.binstall.overrides.x86_64-unknown-linux-musl]
+pkg-url = "{ repo }/releases/download/v{ version }/vlz-{ version }-linux-x86_64-musl.tar.gz"
+bin-dir = "vlz-{ version }-linux-x86_64-musl/bin/vlz"
+
+[package.metadata.binstall.overrides.aarch64-unknown-linux-musl]
+pkg-url = "{ repo }/releases/download/v{ version }/vlz-{ version }-linux-aarch64-musl.tar.gz"
+bin-dir = "vlz-{ version }-linux-aarch64-musl/bin/vlz"
+
+[package.metadata.binstall.overrides.aarch64-apple-darwin]
+pkg-url = "{ repo }/releases/download/v{ version }/vlz-{ version }-macos-aarch64.tar.gz"
+bin-dir = "vlz-{ version }-macos-aarch64/bin/vlz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
+pkg-url = "{ repo }/releases/download/v{ version }/vlz-{ version }-windows-x86_64.zip"
+bin-dir = "vlz-{ version }-windows-x86_64/vlz.exe"

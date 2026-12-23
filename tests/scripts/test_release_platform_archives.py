@@ -23,7 +23,9 @@ _VERIFY_UPLOAD = _ROOT / "scripts" / "release-verify-github-upload-files.sh"
 _ROUNDTRIP = _ROOT / "scripts" / "release-verify-upload-roundtrip.sh"
 
 
-def _run_bash(script: str, *, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+def _run_bash(
+    script: str, *, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     merged = os.environ.copy()
     if env:
         merged.update(env)
@@ -43,6 +45,9 @@ class TestReleaseArtifactNames:
 set -euo pipefail
 source "{_NAMES_LIB}"
 release_archive_basename 1.2.3 linux-x86_64
+release_archive_basename 1.2.3 linux-aarch64
+release_archive_basename 1.2.3 linux-x86_64-musl
+release_archive_basename 1.2.3 linux-aarch64-musl
 release_archive_basename 1.2.3 macos-aarch64
 release_archive_basename 1.2.3 windows-x86_64
 """
@@ -51,9 +56,62 @@ release_archive_basename 1.2.3 windows-x86_64
         lines = [line for line in proc.stdout.splitlines() if line]
         assert lines == [
             "vlz-1.2.3-linux-x86_64.tar.gz",
+            "vlz-1.2.3-linux-aarch64.tar.gz",
+            "vlz-1.2.3-linux-x86_64-musl.tar.gz",
+            "vlz-1.2.3-linux-aarch64-musl.tar.gz",
             "vlz-1.2.3-macos-aarch64.tar.gz",
             "vlz-1.2.3-windows-x86_64.zip",
         ]
+
+    def test_release_platforms_include_aarch64_and_musl(self) -> None:
+        script = f"""
+set -euo pipefail
+source "{_NAMES_LIB}"
+printf '%s\\n' "${{RELEASE_PLATFORMS[@]}}"
+"""
+        proc = _run_bash(script)
+        assert proc.returncode == 0, proc.stderr + proc.stdout
+        assert proc.stdout.splitlines() == [
+            "linux-x86_64",
+            "linux-aarch64",
+            "linux-x86_64-musl",
+            "linux-aarch64-musl",
+            "macos-aarch64",
+            "windows-x86_64",
+        ]
+
+    def test_host_platform_detection(self) -> None:
+        script = f"""
+set -euo pipefail
+source "{_NAMES_LIB}"
+release_platform_from_host Linux x86_64 glibc
+release_platform_from_host Linux aarch64 glibc
+release_platform_from_host Linux x86_64 musl
+release_platform_from_host Linux arm64 musl
+release_platform_from_host Darwin arm64 ''
+release_platform_from_host Windows AMD64 ''
+"""
+        proc = _run_bash(script)
+        assert proc.returncode == 0, proc.stderr + proc.stdout
+        assert proc.stdout.splitlines() == [
+            "linux-x86_64",
+            "linux-aarch64",
+            "linux-x86_64-musl",
+            "linux-aarch64-musl",
+            "macos-aarch64",
+            "windows-x86_64",
+        ]
+
+    def test_host_platform_detection_rejects_unsupported(self) -> None:
+        script = f"""
+set -euo pipefail
+source "{_NAMES_LIB}"
+release_platform_from_host Darwin x86_64 '' || echo rejected
+release_platform_from_host FreeBSD x86_64 '' || echo rejected
+"""
+        proc = _run_bash(script)
+        assert proc.returncode == 0, proc.stderr + proc.stdout
+        assert proc.stdout.splitlines() == ["rejected", "rejected"]
 
     def test_exec_relpaths(self) -> None:
         script = f"""
@@ -71,16 +129,21 @@ release_exec_relpath windows-x86_64
 set -euo pipefail
 source "{_NAMES_LIB}"
 release_is_slsa_archive_basename vlz-1.0.0-linux-x86_64.tar.gz && echo yes
+release_is_slsa_archive_basename vlz-1.0.0-linux-aarch64.tar.gz && echo yes
+release_is_slsa_archive_basename vlz-1.0.0-linux-x86_64-musl.tar.gz && echo yes
+release_is_slsa_archive_basename vlz-1.0.0-linux-aarch64-musl.tar.gz && echo yes
 release_is_slsa_archive_basename vlz_1.0.0_amd64.deb && echo no || true
+release_is_slsa_archive_basename vlz.rb && echo no || true
 """
         proc = _run_bash(script)
         assert proc.returncode == 0, proc.stderr + proc.stdout
-        assert "yes" in proc.stdout
-        assert "no" not in proc.stdout.splitlines()
+        assert proc.stdout.splitlines() == ["yes", "yes", "yes", "yes"]
 
 
 class TestReleaseBuildPlatformArchive:
-    def test_unix_archive_layout_and_executable_bit(self, tmp_path: Path) -> None:
+    def test_unix_archive_layout_and_executable_bit(
+        self, tmp_path: Path
+    ) -> None:
         binary = tmp_path / "vlz"
         binary.write_bytes(b"unix-bin")
         binary.chmod(0o755)
@@ -114,7 +177,10 @@ class TestReleaseBuildPlatformArchive:
             assert "vlz-9.9.9-linux-x86_64/LICENSE" in names
             assert "vlz-9.9.9-linux-x86_64/INSTALL.md" in names
             assert "vlz-9.9.9-linux-x86_64/share/man/man1/vlz.1" in names
-            assert "vlz-9.9.9-linux-x86_64/share/bash-completion/completions/vlz" in names
+            assert (
+                "vlz-9.9.9-linux-x86_64/share/bash-completion/completions/vlz"
+                in names
+            )
             # Allowlist: template / shellcheckrc must not ship.
             assert not any("verilyze.conf.5.in" in n for n in names)
             assert not any(".shellcheckrc" in n for n in names)
@@ -269,6 +335,9 @@ class TestReleaseStageGithubUpload:
         exe.write_bytes(b"exe")
         for platform, bin_path in (
             ("linux-x86_64", binary),
+            ("linux-aarch64", binary),
+            ("linux-x86_64-musl", binary),
+            ("linux-aarch64-musl", binary),
             ("macos-aarch64", binary),
             ("windows-x86_64", exe),
         ):
@@ -310,6 +379,9 @@ class TestReleaseStageGithubUpload:
         assert proc.returncode == 0, proc.stderr + proc.stdout
         upload = artifacts / "github-upload"
         assert (upload / "vlz-2.0.0-linux-x86_64.tar.gz").is_file()
+        assert (upload / "vlz-2.0.0-linux-aarch64.tar.gz").is_file()
+        assert (upload / "vlz-2.0.0-linux-x86_64-musl.tar.gz").is_file()
+        assert (upload / "vlz-2.0.0-linux-aarch64-musl.tar.gz").is_file()
         assert (upload / "vlz-2.0.0-macos-aarch64.tar.gz").is_file()
         assert (upload / "vlz-2.0.0-windows-x86_64.zip").is_file()
         assert (upload / "vlz_2.0.0_amd64.deb").is_file()
@@ -349,7 +421,9 @@ class TestReleaseGithubUploadFileList:
             text=True,
             check=False,
         )
-        assert verify_proc.returncode == 0, verify_proc.stderr + verify_proc.stdout
+        assert verify_proc.returncode == 0, (
+            verify_proc.stderr + verify_proc.stdout
+        )
 
     def test_verify_fails_on_missing_path(self, tmp_path: Path) -> None:
         paths_file = tmp_path / "paths.txt"

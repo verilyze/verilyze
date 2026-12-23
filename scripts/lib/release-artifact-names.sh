@@ -7,14 +7,86 @@
 #
 # shellcheck shell=bash
 
-# Short platform tokens used in archive basenames (room for -musl later).
+# Short platform tokens used in archive basenames.
 # Consumed by staging, round-trip, merge, and extract scripts that source this
 # library; keep the array even when ShellCheck analyzes this file alone.
 # shellcheck disable=SC2034
 readonly RELEASE_PLATFORMS=(
   linux-x86_64
+  linux-aarch64
+  linux-x86_64-musl
+  linux-aarch64-musl
   macos-aarch64
   windows-x86_64
+)
+
+release_is_musl_platform() {
+  local platform="${1:?platform required}"
+  [[ "${platform}" == linux-*-musl ]]
+}
+
+# Map a host OS, architecture, and Linux libc to a published platform token.
+# OS accepts uname -s or GitHub RUNNER_OS values. Arch accepts uname -m or
+# RUNNER_ARCH values. Libc is glibc or musl and is ignored outside Linux.
+release_platform_from_host() {
+  local os arch libc
+  os="$(printf '%s' "${1:?os required}" | tr '[:upper:]' '[:lower:]')"
+  arch="$(printf '%s' "${2:?arch required}" | tr '[:upper:]' '[:lower:]')"
+  libc="$(printf '%s' "${3:-glibc}" | tr '[:upper:]' '[:lower:]')"
+  case "${arch}" in
+    x86_64 | amd64 | x64) arch="x86_64" ;;
+    aarch64 | arm64) arch="aarch64" ;;
+  esac
+  case "${os}" in
+    linux)
+      case "${arch}" in
+        x86_64 | aarch64) ;;
+        *)
+          echo "error: unsupported Linux architecture: ${2}" >&2
+          return 1
+          ;;
+      esac
+      case "${libc}" in
+        glibc) printf 'linux-%s\n' "${arch}" ;;
+        musl) printf 'linux-%s-musl\n' "${arch}" ;;
+        *)
+          echo "error: unsupported Linux libc: ${3:-}" >&2
+          return 1
+          ;;
+      esac
+      ;;
+    darwin | macos)
+      if [[ "${arch}" == aarch64 ]]; then
+        printf 'macos-aarch64\n'
+      else
+        echo "error: unsupported macOS architecture: ${2}" >&2
+        return 1
+      fi
+      ;;
+    windows | msys* | mingw* | cygwin*)
+      if [[ "${arch}" == x86_64 ]]; then
+        printf 'windows-x86_64\n'
+      else
+        echo "error: unsupported Windows architecture: ${2}" >&2
+        return 1
+      fi
+      ;;
+    *)
+      echo "error: unsupported OS: ${1}" >&2
+      return 1
+      ;;
+  esac
+}
+
+# Homebrew, Scoop, and winget manifests published as flat release assets.
+# Keep in sync with scripts/release_channel_manifests.py CHANNEL_MANIFEST_NAMES.
+# shellcheck disable=SC2034
+readonly RELEASE_CHANNEL_MANIFESTS=(
+  vlz.rb
+  vlz.json
+  verilyze.vlz.yaml
+  verilyze.vlz.installer.yaml
+  verilyze.vlz.locale.en-US.yaml
 )
 
 # Actions artifact container names (unique; not the published GitHub asset).
@@ -90,6 +162,7 @@ release_platform_from_matrix_os() {
   local os="${1:?os required}"
   case "${os}" in
     ubuntu-latest | Linux | linux) printf 'linux-x86_64\n' ;;
+    ubuntu-24.04-arm) printf 'linux-aarch64\n' ;;
     macos-latest | macOS | macos) printf 'macos-aarch64\n' ;;
     windows-latest | Windows | windows) printf 'windows-x86_64\n' ;;
     *)
@@ -104,6 +177,9 @@ release_is_slsa_archive_basename() {
   local basename="${1:?basename required}"
   case "${basename}" in
     vlz-*-linux-x86_64.tar.gz \
+    | vlz-*-linux-aarch64.tar.gz \
+    | vlz-*-linux-x86_64-musl.tar.gz \
+    | vlz-*-linux-aarch64-musl.tar.gz \
     | vlz-*-macos-aarch64.tar.gz \
     | vlz-*-windows-x86_64.zip)
       return 0

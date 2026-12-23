@@ -12,6 +12,9 @@ Choose an install path, then follow the linked section. For development setup
 | Method | When to use | Details |
 |--------|-------------|---------|
 | **`cargo install vlz`** | Install the CLI from [crates.io](https://crates.io/crates/vlz) | [Cargo install](#cargo-install-from-cratesio) |
+| **Homebrew** | macOS and Linux package manager | [Homebrew](#homebrew) |
+| **Scoop / winget** | Windows package managers | [Scoop and winget](#scoop-and-winget) |
+| **`cargo binstall vlz`** | Prebuilt release archive through cargo-binstall | [cargo-binstall](#cargo-binstall) |
 | **Platform archive** | Manual install of a tagged release (`vlz` / `vlz.exe`) | [docs/install-archive.md](docs/install-archive.md) |
 | **`.deb` / RPM** | Debian/Ubuntu or Fedora/RHEL-style package installs | [Packaging](#packaging-from-this-tree-op-013) |
 | **Container (GHCR)** | Run without installing a host binary | [Container image](#container-image) |
@@ -48,17 +51,96 @@ the latest stable release; see
 [CONTRIBUTING.md](CONTRIBUTING.md#rust-toolchain-and-msrv-policy). Tagged releases publish all workspace crates to crates.io in dependency
 order via `.github/workflows/release.yml`.
 
+## Homebrew
+
+```bash
+brew install verilyze/tap/vlz
+```
+
+This installs the `vlz` formula from the `verilyze/homebrew-tap` tap. The
+fully qualified name trusts only that formula. The formula installs the
+prebuilt macOS aarch64 or Linux glibc archive.
+
+The release asset `vlz.rb` is a fallback. Homebrew does not install a formula
+from a URL or a loose local `.rb` path, so copy it into a local tap:
+
+```bash
+VERSION=0.16.0
+curl -fsSL -o vlz.rb \
+  "https://github.com/verilyze/verilyze/releases/download/v${VERSION}/vlz.rb"
+brew tap-new --no-git local/verilyze
+cp vlz.rb "$(brew --repository local/verilyze)/Formula/vlz.rb"
+brew install local/verilyze/vlz
+```
+
+Intel macOS has no Homebrew archive. Build from source with
+`cargo install vlz --locked`.
+
+## Scoop and winget
+
+Scoop:
+
+```powershell
+scoop install https://github.com/verilyze/verilyze/releases/latest/download/vlz.json
+```
+
+winget local manifests must be enabled once from an elevated shell:
+
+```powershell
+winget settings --enable LocalManifestFiles
+mkdir vlz-manifest
+cd vlz-manifest
+gh release download --repo verilyze/verilyze --pattern "verilyze.vlz*.yaml"
+winget install --manifest .
+```
+
+## cargo-binstall
+
+```bash
+cargo binstall vlz --locked
+```
+
+cargo-binstall downloads the matching GitHub Release archive. cargo-binstall
+1.30 or newer also verifies the archive Sigstore bundle. Older cargo-binstall
+releases ignore that signing metadata and install the archive without
+Sigstore verification.
+
+## pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/verilyze/verilyze
+    rev: v0.16.0
+    hooks:
+      - id: vlz
+```
+
+The hook downloads the release archive for the pinned version, verifies
+`SHA256SUMS`, and runs `vlz scan .`. When `cosign` is on `PATH`, it also
+verifies the archive Sigstore bundle. Without `cosign`, the checksum only
+detects corruption. Set `VLZ_BIN` to use an existing binary. The
+linux-aarch64 and musl archives exist only from the first release after
+0.15.0.
+
 ## GitHub Release assets
 
 Tagged releases publish **unique flat basenames** (GitHub Releases cannot host
 three files all named `vlz`):
 
 - `vlz-<version>-linux-x86_64.tar.gz` -- extracts `bin/vlz` (and man/completions)
+- `vlz-<version>-linux-aarch64.tar.gz` -- extracts `bin/vlz` (and man/completions)
+- `vlz-<version>-linux-x86_64-musl.tar.gz` -- static musl `bin/vlz`
+- `vlz-<version>-linux-aarch64-musl.tar.gz` -- static musl `bin/vlz`
 - `vlz-<version>-macos-aarch64.tar.gz` -- extracts `bin/vlz` (and man/completions)
 - `vlz-<version>-windows-x86_64.zip` -- extracts `vlz.exe`
+- `vlz.rb`, `vlz.json`, and `verilyze.vlz*.yaml` -- Homebrew, Scoop, and
+  winget manifests
 - `.deb`, `.rpm`, `SHA256SUMS`, and per-asset Sigstore bundles
   (`*.sigstore.json`, `*.intoto.jsonl`)
 - Public GHCR container images
+
+The linux-aarch64 and musl archives are published from the first release after
+0.15.0. Use a musl archive on musl systems such as Alpine.
 
 Versioned archive names require resolving the release tag (or pinning
 `VERSION`) before download; the

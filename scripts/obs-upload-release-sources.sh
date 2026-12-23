@@ -143,7 +143,7 @@ render_spec() {
 osc_checkout_package() {
   local project="$1"
   local package="$2"
-  if osc_cmd help co 2>&1 | grep -q -- '--nosource'; then
+  if grep -q -- '--nosource' <<<"$(osc_cmd help co 2>&1 || true)"; then
     osc_cmd co --nosource "${project}" "${package}"
   else
     # Ubuntu/apt osc lacks --nosource. Full checkout is required: metadata-only

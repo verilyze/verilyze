@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Travis Post <post.travis@gmail.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+- id: vlz
+  name: vlz scan
+  description: Scan dependency manifests for known vulnerabilities with vlz
+  entry: python scripts/pre_commit_vlz.py
+  language: python3
+  pass_filenames: false
+  always_run: true

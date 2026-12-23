@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Travis Post <post.travis@gmail.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+PackageIdentifier: verilyze.vlz
+PackageVersion: @VERSION@
+PackageLocale: en-US
+Publisher: verilyze
+PackageName: verilyze
+PackageUrl: https://github.com/verilyze/verilyze
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/verilyze/verilyze/blob/v@VERSION@/LICENSE
+ShortDescription: Fast, modular Software Composition Analysis tool
+Moniker: vlz
+Tags:
+- cve
+- sbom
+- sca
+- security
+ReleaseNotesUrl: https://github.com/verilyze/verilyze/releases/tag/v@VERSION@
+ManifestType: defaultLocale
+ManifestVersion: @MANIFEST_VERSION@

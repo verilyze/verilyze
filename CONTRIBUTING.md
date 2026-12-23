@@ -461,7 +461,17 @@ changes):
 
 - GitHub Releases require **unique asset basenames** across platforms. Publish
   versioned platform archives (`vlz-<version>-linux-x86_64.tar.gz`, and so on),
-  not three assets all named `vlz`.
+  not assets all named `vlz`. The published platforms are `linux-x86_64`,
+  `linux-aarch64`, `linux-x86_64-musl`, `linux-aarch64-musl`,
+  `macos-aarch64`, and `windows-x86_64`.
+- `scripts/release_channel_manifests.py` renders the Homebrew, Scoop, and
+  winget manifests (`vlz.rb`, `vlz.json`, `verilyze.vlz*.yaml`) from
+  `SHA256SUMS` before those manifests are checksummed and signed.
+- After the GitHub Release is published, `publish-homebrew-tap` copies
+  `vlz.rb` to `Formula/vlz.rb` in `verilyze/homebrew-tap`. Create that tap
+  once from `packaging/homebrew/tap/` and set the `HOMEBREW_TAP_TOKEN`
+  repository secret to a token that can write only to the tap. Without that
+  secret the tap update is skipped.
 - Build each archive **once** on its platform runner
   (`scripts/release-build-platform-archive.sh`). Do not re-archive in
   `create-draft` (that would invalidate SLSA subject digests).

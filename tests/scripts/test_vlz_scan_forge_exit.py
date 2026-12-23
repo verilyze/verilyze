@@ -231,7 +231,7 @@ def _gitlab_release_install(tmp_path: Path, help_text: str) -> subprocess.Comple
     doc = _load(_GITLAB_EXAMPLE)
     job = doc["vlz-scan-release-binary"]
     version = doc["variables"]["VLZ_VERSION"]
-    archive = f"vlz-{version}-linux-x86_64.tar.gz"
+    archive = f"vlz-{version}-linux-x86_64-musl.tar.gz"
     tools = tmp_path / "tools"
     tools.mkdir()
     for name, body in (
@@ -256,7 +256,7 @@ def _gitlab_release_install(tmp_path: Path, help_text: str) -> subprocess.Comple
             "VLZ_VERSION": version,
             "FAKE_DIGEST": "abc123",
             "FAKE_ARCHIVE": archive,
-            "FAKE_BIN_DIR": f"vlz-{version}-linux-x86_64/bin",
+            "FAKE_BIN_DIR": f"vlz-{version}-linux-x86_64-musl/bin",
             "FAKE_VLZ_SRC": str(fake),
         }
     )

@@ -81,20 +81,41 @@ jobs:
           - os: ubuntu-latest
             platform: linux-x86_64
             artifact_name: vlz-linux-x86_64
+            target: ""
             binary_path: target/release/vlz
+          - os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            artifact_name: vlz-linux-aarch64
+            target: ""
+            binary_path: target/release/vlz
+          - os: ubuntu-latest
+            platform: linux-x86_64-musl
+            artifact_name: vlz-linux-x86_64-musl
+            target: x86_64-unknown-linux-musl
+            binary_path: target/x86_64-unknown-linux-musl/release/vlz
+          - os: ubuntu-24.04-arm
+            platform: linux-aarch64-musl
+            artifact_name: vlz-linux-aarch64-musl
+            target: aarch64-unknown-linux-musl
+            binary_path: target/aarch64-unknown-linux-musl/release/vlz
           - os: macos-latest
             platform: macos-aarch64
             artifact_name: vlz-macos-aarch64
+            target: ""
             binary_path: target/release/vlz
           - os: windows-latest
             platform: windows-x86_64
             artifact_name: vlz-windows-x86_64
+            target: ""
             binary_path: target/release/vlz.exe
     runs-on: ${{ matrix.os }}
     outputs:
-      hash-ubuntu-latest: ${{ steps.hash.outputs.hash-ubuntu-latest }}
-      hash-macos-latest: ${{ steps.hash.outputs.hash-macos-latest }}
-      hash-windows-latest: ${{ steps.hash.outputs.hash-windows-latest }}
+      hash-linux-x86_64: ${{ steps.hash.outputs.hash-linux-x86_64 }}
+      hash-linux-aarch64: ${{ steps.hash.outputs.hash-linux-aarch64 }}
+      hash-linux-x86_64-musl: ${{ steps.hash.outputs.hash-linux-x86_64-musl }}
+      hash-linux-aarch64-musl: ${{ steps.hash.outputs.hash-linux-aarch64-musl }}
+      hash-macos-aarch64: ${{ steps.hash.outputs.hash-macos-aarch64 }}
+      hash-windows-x86_64: ${{ steps.hash.outputs.hash-windows-x86_64 }}
     # actions: write -- upload-artifact uses the Actions artifacts API.
     permissions:
       contents: read
@@ -119,17 +140,37 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/setup-nasm@72793074d3c8cdda771dba85f6deafe00623038b # v1.5.2
 
+      - name: Install musl toolchain
+        if: contains(matrix.platform, 'musl')
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+          rustup target add "${TARGET}"
+
       - name: Build release binary
         env:
           RUSTFLAGS: -Dwarnings
           # Released binaries must not link prebuilt NASM objects.
           AWS_LC_SYS_PREBUILT_NASM: "0"
+          TARGET: ${{ matrix.target }}
+          BINARY_PATH: ${{ matrix.binary_path }}
         run: |
           set -euo pipefail
           # shellcheck source=scripts/lib/reproducible-build-env.sh
           source ./scripts/lib/reproducible-build-env.sh
           vlz_apply_reproducible_build_env "$(pwd)"
-          cargo build --release --locked -p vlz
+          if [[ -n "${TARGET}" ]]; then
+            target_env="${TARGET//-/_}"
+            export "CC_${target_env}=musl-gcc"
+            export "CARGO_TARGET_${target_env^^}_LINKER=musl-gcc"
+            cargo build --release --locked -p vlz --target "${TARGET}"
+            ./scripts/release-check-static-binary.sh "${BINARY_PATH}"
+          else
+            cargo build --release --locked -p vlz
+          fi
 
       - name: Setup Python (Windows zip archives)
         if: runner.os == 'Windows'
@@ -171,7 +212,7 @@ jobs:
             || shasum -a 256 "${ARCHIVE_PATH}") \
             | awk -v name="${ARCHIVE_NAME}" '{print $1 " " name}' > checksum
           hash_b64="$(base64 < checksum | tr -d '\n')"
-          echo "hash-${{ matrix.os }}=${hash_b64}" >> "${GITHUB_OUTPUT}"
+          echo "hash-${{ matrix.platform }}=${hash_b64}" >> "${GITHUB_OUTPUT}"
 
       - name: Upload platform archive artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -186,11 +227,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - platform: linux-x86_64
             artifact_name: vlz-linux-x86_64
-          - os: macos-latest
+          - platform: linux-aarch64
+            artifact_name: vlz-linux-aarch64
+          - platform: linux-x86_64-musl
+            artifact_name: vlz-linux-x86_64-musl
+          - platform: linux-aarch64-musl
+            artifact_name: vlz-linux-aarch64-musl
+          - platform: macos-aarch64
             artifact_name: vlz-macos-aarch64
-          - os: windows-latest
+          - platform: windows-x86_64
             artifact_name: vlz-windows-x86_64
     permissions:
       actions: read
@@ -200,7 +247,7 @@ jobs:
     # v2.1.0  # zizmor: ignore[unpinned-uses]
     uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@f7dd8c54c2067bafc12ca7a55595d5ee9b75204a
     with:
-      base64-subjects: "${{ needs.build-binary.outputs[format('hash-{0}', matrix.os)] }}"
+      base64-subjects: "${{ needs.build-binary.outputs[format('hash-{0}', matrix.platform)] }}"
       provenance-name: "slsa-${{ matrix.artifact_name }}.intoto.jsonl"
       compile-generator: true
       private-repository: true
@@ -414,6 +461,33 @@ jobs:
           set -euo pipefail
           ./scripts/release-stage-github-upload.sh release-artifacts "${VERSION}"
 
+      - name: Generate archive SHA256 checksums
+        run: |
+          set -euo pipefail
+          ./scripts/release-generate-checksums.sh \
+            "release-artifacts/github-upload" >/dev/null
+
+      - name: Render Homebrew, Scoop, and winget manifests
+        env:
+          VERSION: ${{ needs.preflight-release.outputs.version }}
+        run: |
+          set -euo pipefail
+          upload="release-artifacts/github-upload"
+          cp "${upload}/SHA256SUMS" archive-checksums
+          PYTHONPATH="$(pwd)" python3 ./scripts/release_channel_manifests.py \
+            --version "${VERSION}" \
+            --checksums archive-checksums \
+            --output-dir "${upload}"
+          rm -f archive-checksums
+          # shellcheck source=scripts/lib/release-artifact-names.sh
+          source ./scripts/lib/release-artifact-names.sh
+          for manifest in "${RELEASE_CHANNEL_MANIFESTS[@]}"; do
+            if [[ ! -s "${upload}/${manifest}" ]]; then
+              echo "::error::missing channel manifest ${manifest}"
+              exit 1
+            fi
+          done
+
       - name: Generate SHA256 checksums
         run: |
           set -euo pipefail
@@ -563,6 +637,12 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: linux-x86_64
+          - os: ubuntu-24.04-arm
+            platform: linux-aarch64
+          - os: ubuntu-latest
+            platform: linux-x86_64-musl
+          - os: ubuntu-24.04-arm
+            platform: linux-aarch64-musl
           - os: macos-latest
             platform: macos-aarch64
           - os: windows-latest
@@ -695,6 +775,39 @@ jobs:
         run: |
           set -euo pipefail
           gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --draft=false
+
+  publish-homebrew-tap:
+    if: github.event_name == 'push' && success()
+    needs:
+      - preflight-release
+      - publish-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_CHECKOUT_REF }}
+          persist-credentials: false
+
+      - name: Download published Homebrew formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p tap-formula
+          gh release download "${TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pattern vlz.rb \
+            --dir tap-formula
+
+      - name: Update Homebrew tap formula
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          ./scripts/release-publish-homebrew-tap.sh tap-formula/vlz.rb
 
   publish-obs:
     needs: preflight-release

@@ -31,7 +31,8 @@ fi
 
 TAG="$(resolve_latest_release_tag "${REPO}")"
 VERSION="$(tag_to_version "${TAG}")"
-ARCHIVE_NAME="$(linux_archive_basename_for_version "${VERSION}")"
+PLATFORM="$(release_platform_from_host "$(uname -s)" "$(uname -m)" glibc)"
+ARCHIVE_NAME="$(release_archive_basename "${VERSION}" "${PLATFORM}")"
 
 download_with_patterns() {
   local -a patterns=()
@@ -45,14 +46,14 @@ download_with_patterns() {
 }
 
 # Prefer versioned platform archives (current releases).
-download_with_patterns < <(linux_archive_download_patterns "${VERSION}")
+download_with_patterns < <(platform_archive_download_patterns "${VERSION}" "${PLATFORM}")
 
 if [[ -f "${VLZ_RELEASE_DOWNLOAD_DIR}/${ARCHIVE_NAME}" ]]; then
-  verify_downloaded_linux_archive "${VLZ_RELEASE_DOWNLOAD_DIR}" "${VERSION}"
+  verify_downloaded_platform_archive "${VLZ_RELEASE_DOWNLOAD_DIR}" "${VERSION}" "${PLATFORM}"
   BINARY="$(
     "${ROOT}/scripts/release-extract-platform-archive.sh" \
       --archive "${VLZ_RELEASE_DOWNLOAD_DIR}/${ARCHIVE_NAME}" \
-      --platform linux-x86_64 \
+      --platform "${PLATFORM}" \
       --version "${VERSION}" \
       --dest "${VLZ_RELEASE_DOWNLOAD_DIR}/extracted"
   )"
@@ -63,6 +64,10 @@ fi
 
 # Legacy: raw platform-qualified or bare `vlz` assets from older tags.
 # Remove once the oldest supported release publishes archives.
+if [[ "${PLATFORM}" != linux-x86_64 ]]; then
+  echo "::error::archive ${ARCHIVE_NAME} not found" >&2
+  exit 1
+fi
 echo "::warning::archive ${ARCHIVE_NAME} not found; trying legacy raw assets" >&2
 download_with_patterns < <(legacy_linux_release_download_patterns)
 

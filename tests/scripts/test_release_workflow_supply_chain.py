@@ -15,7 +15,9 @@ _RESTORE_SCRIPT = _ROOT / "scripts" / "release-restore-download-layout.sh"
 _STAGE_SCRIPT = _ROOT / "scripts" / "release-stage-github-upload.sh"
 _ROUNDTRIP_SCRIPT = _ROOT / "scripts" / "release-verify-upload-roundtrip.sh"
 _RELEASE_WORKFLOW = _ROOT / ".github" / "workflows" / "release.yml"
-_CRATES_PUBLISH_WORKFLOW = _ROOT / ".github" / "workflows" / "crates-publish.yml"
+_CRATES_PUBLISH_WORKFLOW = (
+    _ROOT / ".github" / "workflows" / "crates-publish.yml"
+)
 _SLSA_PIN_SHA = "f7dd8c54c2067bafc12ca7a55595d5ee9b75204a"
 
 
@@ -40,17 +42,23 @@ def _gh_release_files_block(workflow: str) -> str:
         workflow,
         re.DOTALL,
     )
-    assert dynamic is not None, "softprops/action-gh-release files input not found"
+    assert (
+        dynamic is not None
+    ), "softprops/action-gh-release files input not found"
     return ""
 
 
-def test_release_workflow_gh_release_files_have_no_hash_rename_syntax() -> None:
+def test_release_workflow_gh_release_files_have_no_hash_rename_syntax() -> (
+    None
+):
     files_block = _gh_release_files_block(_release_workflow_text())
     for line in files_block.splitlines():
         entry = line.strip()
         if not entry:
             continue
-        assert "#" not in entry, f"unsupported path#name syntax in files entry: {entry}"
+        assert (
+            "#" not in entry
+        ), f"unsupported path#name syntax in files entry: {entry}"
 
 
 def test_release_workflow_gh_release_uses_explicit_upload_list() -> None:
@@ -112,9 +120,10 @@ def test_release_workflow_container_slsa_uses_generator() -> None:
     assert "packages: write" in job_match.group(0)
     assert "needs.build-docker.outputs.image" in job_match.group(0)
     assert "needs.build-docker.outputs.digest" in job_match.group(0)
-    assert "container-slsa-provenance" in workflow[
-        workflow.index("create-draft:") :
-    ]
+    assert (
+        "container-slsa-provenance"
+        in workflow[workflow.index("create-draft:") :]
+    )
 
 
 def test_release_workflow_docker_publish_gated_to_push() -> None:
@@ -177,8 +186,8 @@ def test_release_workflow_archive_upload_uses_relative_path() -> None:
         re.DOTALL,
     )
     assert build_job is not None
-    assert 'archive_path=dist-archive/${archive_name}' in build_job.group(0)
-    assert "echo \"archive_path=${archive_path}\"" not in build_job.group(0)
+    assert "archive_path=dist-archive/${archive_name}" in build_job.group(0)
+    assert 'echo "archive_path=${archive_path}"' not in build_job.group(0)
 
 
 def test_release_workflow_skips_download_layout_restore() -> None:
@@ -199,11 +208,15 @@ def test_release_verify_upload_roundtrip_script_succeeds() -> None:
 
 
 def test_release_backfill_workflow_removed() -> None:
-    backfill = _ROOT / ".github" / "workflows" / "release-backfill-metadata.yml"
+    backfill = (
+        _ROOT / ".github" / "workflows" / "release-backfill-metadata.yml"
+    )
     assert not backfill.exists()
 
 
-def test_release_restore_download_layout_uses_rpm_x86_64_path(tmp_path: Path) -> None:
+def test_release_restore_download_layout_uses_rpm_x86_64_path(
+    tmp_path: Path,
+) -> None:
     """Legacy restore still supports older raw-asset releases."""
     download_dir = tmp_path / "draft-verify"
     download_dir.mkdir()
@@ -219,7 +232,9 @@ def test_release_restore_download_layout_uses_rpm_x86_64_path(tmp_path: Path) ->
         check=False,
     )
     assert proc.returncode == 0, proc.stderr + proc.stdout
-    assert (download_dir / "rpm-package" / "x86_64" / "vlz-0.1.0-1.x86_64.rpm").is_file()
+    assert (
+        download_dir / "rpm-package" / "x86_64" / "vlz-0.1.0-1.x86_64.rpm"
+    ).is_file()
 
 
 def test_release_stage_github_upload_creates_versioned_archive_names(
@@ -230,7 +245,13 @@ def test_release_stage_github_upload_creates_versioned_archive_names(
     binary = tmp_path / "vlz"
     binary.write_bytes(b"linux")
     binary.chmod(0o755)
-    for platform in ("linux-x86_64", "macos-aarch64"):
+    for platform in (
+        "linux-x86_64",
+        "linux-aarch64",
+        "linux-x86_64-musl",
+        "linux-aarch64-musl",
+        "macos-aarch64",
+    ):
         out_dir = artifacts / f"vlz-{platform}"
         out_dir.mkdir(parents=True)
         subprocess.run(
@@ -294,9 +315,14 @@ def test_release_stage_github_upload_creates_versioned_archive_names(
 
     upload_dir = artifacts / "github-upload"
     assert (upload_dir / f"vlz-{version}-linux-x86_64.tar.gz").is_file()
+    assert (upload_dir / f"vlz-{version}-linux-aarch64.tar.gz").is_file()
+    assert (upload_dir / f"vlz-{version}-linux-x86_64-musl.tar.gz").is_file()
+    assert (upload_dir / f"vlz-{version}-linux-aarch64-musl.tar.gz").is_file()
     assert (upload_dir / f"vlz-{version}-macos-aarch64.tar.gz").is_file()
     assert (upload_dir / f"vlz-{version}-windows-x86_64.zip").is_file()
-    assert (upload_dir / f"vlz-{version}-linux-x86_64.tar.gz.sigstore.json").is_file()
+    assert (
+        upload_dir / f"vlz-{version}-linux-x86_64.tar.gz.sigstore.json"
+    ).is_file()
 
 
 def test_release_restore_download_layout_legacy_raw_asset_names(
@@ -307,9 +333,13 @@ def test_release_restore_download_layout_legacy_raw_asset_names(
     (download_dir / "vlz-linux-x86_64").write_bytes(b"linux")
     (download_dir / "vlz-linux-x86_64.sigstore.json").write_bytes(b"linux-sig")
     (download_dir / "vlz-macos-aarch64").write_bytes(b"macos")
-    (download_dir / "vlz-macos-aarch64.sigstore.json").write_bytes(b"macos-sig")
+    (download_dir / "vlz-macos-aarch64.sigstore.json").write_bytes(
+        b"macos-sig"
+    )
     (download_dir / "vlz-windows-x86_64.exe").write_bytes(b"windows")
-    (download_dir / "vlz-windows-x86_64.exe.sigstore.json").write_bytes(b"win-sig")
+    (download_dir / "vlz-windows-x86_64.exe.sigstore.json").write_bytes(
+        b"win-sig"
+    )
 
     proc = subprocess.run(
         [str(_RESTORE_SCRIPT), str(download_dir)],
@@ -320,7 +350,9 @@ def test_release_restore_download_layout_legacy_raw_asset_names(
     )
     assert proc.returncode == 0, proc.stderr + proc.stdout
     assert (download_dir / "vlz-linux-x86_64" / "vlz").read_bytes() == b"linux"
-    assert (download_dir / "vlz-macos-aarch64" / "vlz").read_bytes() == b"macos"
+    assert (
+        download_dir / "vlz-macos-aarch64" / "vlz"
+    ).read_bytes() == b"macos"
     assert (
         download_dir / "vlz-windows-x86_64" / "vlz.exe"
     ).read_bytes() == b"windows"
@@ -339,7 +371,8 @@ def test_release_read_workspace_version_script_matches_cargo_toml() -> None:
     )
     assert proc.returncode == 0, proc.stderr
     version_line = next(
-        line for line in cargo.read_text(encoding="utf-8").splitlines()
+        line
+        for line in cargo.read_text(encoding="utf-8").splitlines()
         if line.strip().startswith("version = ")
     )
     cargo_version = version_line.split("=", 1)[1].strip().strip('"')
@@ -418,7 +451,10 @@ def test_publish_release_sets_repo_without_checkout() -> None:
     workflow = _release_workflow_text()
     block = _job_block(workflow, "publish-release")
     assert "actions/checkout@" not in block
-    assert 'gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --draft=false' in block
+    assert (
+        'gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --draft=false'
+        in block
+    )
 
 
 def test_publish_crates_supports_trusted_publishing_or_token() -> None:
@@ -437,7 +473,9 @@ def test_publish_crates_supports_trusted_publishing_or_token() -> None:
 def test_publish_crates_fails_job_on_registry_publish_failure() -> None:
     workflow = _release_workflow_text()
     block = _job_block(workflow, "publish-crates")
-    publish_step = block.split("- name: Publish workspace crates to crates.io")[1]
+    publish_step = block.split(
+        "- name: Publish workspace crates to crates.io"
+    )[1]
     smoke_step = block.split("- name: Smoke test cargo install vlz")[1]
     assert "continue-on-error" not in publish_step.split("Smoke test")[0]
     assert "steps.publish.outcome" not in smoke_step
@@ -454,13 +492,17 @@ def test_crates_publish_workflow_is_dispatchable() -> None:
 def test_crates_publish_workflow_publishes_without_continue_on_error() -> None:
     workflow = _crates_publish_workflow_text()
     block = _job_block(workflow, "publish")
-    publish_step = block.split("- name: Publish workspace crates to crates.io")[1]
+    publish_step = block.split(
+        "- name: Publish workspace crates to crates.io"
+    )[1]
     assert "continue-on-error" not in publish_step.split("Smoke test")[0]
     assert "cargo-publish-release.sh" in block
     assert "timeout-minutes: 360" in block
 
 
-def test_crates_publish_workflow_supports_trusted_publishing_or_token() -> None:
+def test_crates_publish_workflow_supports_trusted_publishing_or_token() -> (
+    None
+):
     workflow = _crates_publish_workflow_text()
     block = _job_block(workflow, "publish")
     assert "id-token: write" in block
