@@ -40,12 +40,14 @@ complete -c vlz -n "__fish_vlz_needs_command" -f -a "preload" -d 'Resolve depend
 complete -c vlz -n "__fish_vlz_needs_command" -f -a "export-sbom" -d 'Export inventory SBOM without CVE matching (MOD-008)'
 complete -c vlz -n "__fish_vlz_needs_command" -f -a "help" -d 'Open the full manual page'
 complete -c vlz -n "__fish_vlz_needs_command" -f -a "generate-completions" -d 'Generate shell completion scripts'
-complete -c vlz -n "__fish_vlz_using_subcommand scan" -s f -l format -d 'Output format (plain, json, sarif, cyclonedx, spdx, openvex)' -r -f -a "plain\t''
+complete -c vlz -n "__fish_vlz_using_subcommand scan" -s f -l format -d 'Output format (plain, json, sarif, cyclonedx, spdx, openvex, markdown, gitlab)' -r -f -a "plain\t''
 json\t''
 sarif\t''
 cyclonedx\t''
 spdx\t''
-openvex\t''"
+openvex\t''
+markdown\t''
+gitlab\t''"
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -s o -l output -d 'Write primary report to file instead of stdout' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -s s -l report -d 'Write additional report files: e.g. html:/tmp/out.html,cyclonedx:/tmp/sbom.json' -r
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l provider -d 'Force a particular vulnerability provider' -r -f -a "osv\t''"

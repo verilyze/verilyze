@@ -61,7 +61,7 @@ pair it with a dedicated tool for those.
 |------------|----------|
 | Fail-closed exit codes with per-manifest coverage | Yes |
 | No package-manager execution by default | Yes |
-| SARIF, JSON, HTML, CycloneDX, SPDX, OpenVEX output | Yes |
+| SARIF, JSON, HTML, CycloneDX, SPDX, OpenVEX, Markdown, GitLab output | Yes |
 | VEX generate and consume (signed VEX verification) | Yes |
 | CISA KEV and FIRST EPSS signals with opt-in gates | Yes |
 | Heuristic reachability with evidence (never a default suppress) | Yes |
@@ -69,7 +69,7 @@ pair it with a dedicated tool for those.
 | Airgap cache import with signature verification | Yes |
 | OpenSSF `MAL-*` malicious package findings | Yes |
 | Baseline gate (new findings only) | Yes |
-| Markdown and GitLab dependency scanning reports | Planned (W5-2) |
+| Markdown and GitLab dependency scanning reports | Yes |
 | Dependency paths and dev / prod scope | Planned (W6-1) |
 | SBOM dependency graph | Planned (W6-2) |
 | Maven resolution without a lock file | Planned (W6-3) |

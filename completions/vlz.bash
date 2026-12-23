@@ -1300,11 +1300,11 @@ _vlz() {
             fi
             case "${prev}" in
                 --format)
-                    COMPREPLY=($(compgen -W "plain json sarif cyclonedx spdx openvex" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "plain json sarif cyclonedx spdx openvex markdown gitlab" -- "${cur}"))
                     return 0
                     ;;
                 -f)
-                    COMPREPLY=($(compgen -W "plain json sarif cyclonedx spdx openvex" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "plain json sarif cyclonedx spdx openvex markdown gitlab" -- "${cur}"))
                     return 0
                     ;;
                 --output)

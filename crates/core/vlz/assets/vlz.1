@@ -54,7 +54,7 @@ per-manifest direct-only warnings and manifest failure detail (FR-022a).
 Scan project dependencies for known vulnerabilities. Default root is current directory.
 .Bl -tag -width Ds
 .It Fl f Ar fmt , Fl -format Ar fmt
-Output format: plain, json, sarif, cyclonedx, spdx, openvex (default: plain).
+Output format: plain, json, sarif, cyclonedx, spdx, openvex, markdown, gitlab (default: plain).
 JSON and SARIF may include optional declaration lines (path and start_line)
 where dependencies are declared in manifests or lockfiles; this is separate
 from reachability evidence (FR-032).
@@ -71,7 +71,9 @@ or
 .It Fl o Ar path , Fl -output Ar path
 Write primary report to file instead of stdout.
 .It Fl s Ar type:path , Fl -report Ar type:path
-Generate additional typed report files (alias
+Generate additional typed report files:
+html, json, sarif, cyclonedx, spdx, openvex, markdown, gitlab, or plain
+(alias
 .Fl -summary-file ) .
 .It Fl -provider Ar name
 Force vulnerability provider (osv, nvd, github, sonatype when built with features).

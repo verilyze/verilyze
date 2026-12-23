@@ -22,7 +22,7 @@ Crates are organized by plugin type under `crates/`:
     `DependencyGraph`; no default implementations.
   - **vlz-cve-client** -- Trait `CveProvider` and `RawVulnDecoder`; defines the
     provider contract and decoder registry; includes default OSV.dev client.
-  - **vlz-report** -- Trait `Reporter`; plain, JSON, HTML, SARIF, CycloneDX, SPDX
+  - **vlz-report** -- Trait `Reporter`; plain, JSON, HTML, SARIF, CycloneDX, SPDX, OpenVEX, Markdown, GitLab
     reporters.
   - **vlz-integrity** -- Trait `IntegrityChecker` (default delegates to backend
     `verify_integrity`) and the cache `EntrySealer` implementations:

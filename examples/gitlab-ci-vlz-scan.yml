@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Example GitLab CI job: scan a repository with vlz (NFR-014).
-# Copy into .gitlab-ci.yml (or include from this file) and adjust VLZ_VERSION.
+# Example GitLab CI jobs: scan a repository with vlz (NFR-014).
+# Copy into .gitlab-ci.yml (or include from this file).
 #
 # In-tree sample (parity with examples/github-action-vlz-scan.yml). A separate
 # GitLab CI/CD Component project is optional later for tagged
@@ -12,16 +12,76 @@
 # Prerequisites:
 # - Network access to OSV (or --offline with populated cache / vlz db import)
 # - Pin release archives via SHA256SUMS before production use
-# - SARIF is uploaded as a job artifact for review; GitLab security-dashboard
-#   SARIF ingestion varies by tier -- JSON (`vlz-report.json`) is the stable
-#   contract (DOC-005) for custom parsing / Code Quality wrappers
+# - SARIF is uploaded as a job artifact for review. GitLab dependency
+#   scanning ingestion uses `--report gitlab:` and
+#   `artifacts:reports:dependency_scanning` (FR-051). JSON
+#   (`vlz-report.json`) remains the stable contract (DOC-005).
+#   GitLab shows security findings from a report only when the job
+#   succeeds; this sample still enforces the FR-010 exit code.
+# - `--report gitlab:` and `--report markdown:` need a vlz that includes
+#   FR-051. Releases through 0.15.0 ignore those report types and write
+#   no file. The build-from-source job is enabled for this checkout.
+#   Enable the release-binary job after setting VLZ_VERSION to a release
+#   that includes FR-051.
 
 variables:
   VLZ_VERSION: "0.12.0"
   VLZ_REACHABILITY_MODE: "best-available"
 
+.vlz-scan-reports: &vlz-scan-reports
+  when: always
+  paths:
+    - vlz.sarif
+    - vlz-report.json
+    - vlz.md
+    - gl-dependency-scanning-report.json
+    - vlz-scan.env
+  reports:
+    dependency_scanning: gl-dependency-scanning-report.json
+  expire_in: 1 week
+
+.vlz-scan-command:
+  script:
+    - &vlz-scan-command |
+      set +e
+      "${VLZ_BIN}" scan . \
+        --project-id "${CI_PROJECT_PATH}" \
+        --reachability-mode "${VLZ_REACHABILITY_MODE}" \
+        --format sarif \
+        --output "${CI_PROJECT_DIR}/vlz.sarif" \
+        --report "json:${CI_PROJECT_DIR}/vlz-report.json" \
+        --report "gitlab:${CI_PROJECT_DIR}/gl-dependency-scanning-report.json" \
+        --report "markdown:${CI_PROJECT_DIR}/vlz.md"
+      SCAN_EXIT=$?
+      set -e
+      echo "SCAN_EXIT=${SCAN_EXIT}" | tee vlz-scan.env
+      # Artifacts use when: always; re-apply FR-010 exit policy last.
+      if [[ -x ./scripts/ci-enforce-scan-exit.sh ]]; then
+        SCAN_EXIT="${SCAN_EXIT}" REPORT_JSON="${CI_PROJECT_DIR}/vlz-report.json" \
+          ./scripts/ci-enforce-scan-exit.sh
+      else
+        exit "${SCAN_EXIT}"
+      fi
+
+# --- Option A: build from this checkout (contributors / unreleased) ---
 vlz-scan:
   stage: test
+  image: rust:1.100.1
+  script:
+    - |
+      set -euo pipefail
+      cargo build --release --locked -p vlz
+      VLZ_BIN="${PWD}/target/release/vlz"
+      export VLZ_BIN
+    - *vlz-scan-command
+  artifacts: *vlz-scan-reports
+
+# --- Option B: install a published release binary ---
+vlz-scan-release-binary:
+  stage: test
+  # Enable after VLZ_VERSION names a release that includes FR-051.
+  rules:
+    - when: never
   # Bash image: job script uses bashisms (`[[`); alpine ash is not enough.
   image: bash:5.2-alpine3.21
   before_script:
@@ -47,6 +107,15 @@ vlz-scan:
       tar -xzf "${archive}"
       chmod +x "vlz-${VLZ_VERSION}-${platform}/bin/vlz"
       VLZ_BIN="${PWD}/vlz-${VLZ_VERSION}-${platform}/bin/vlz"
+      export VLZ_BIN
+      help_text="$("${VLZ_BIN}" scan --help)"
+      case "${help_text}" in
+        *gitlab*) ;;
+        *)
+          echo "vlz ${VLZ_VERSION} does not support --report gitlab (FR-051); set VLZ_VERSION to a release that includes it" >&2
+          exit 2
+          ;;
+      esac
       # Optional baseline gate (FR-050) for merge request pipelines: set
       # `GIT_DEPTH: 0` in variables, add `git` to the apk line, and
       # uncomment. The base scan's exit code is ignored; only a missing
@@ -56,27 +125,5 @@ vlz-scan:
       # "${VLZ_BIN}" scan /tmp/vlz-base --project-id "${CI_PROJECT_PATH}" \
       #   --format json --output "${CI_PROJECT_DIR}/vlz-baseline.json" || true
       # test -s "${CI_PROJECT_DIR}/vlz-baseline.json"
-      set +e
-      "${VLZ_BIN}" scan . \
-        --project-id "${CI_PROJECT_PATH}" \
-        --reachability-mode "${VLZ_REACHABILITY_MODE}" \
-        --format sarif \
-        --output "${CI_PROJECT_DIR}/vlz.sarif" \
-        --report "json:${CI_PROJECT_DIR}/vlz-report.json"
-      SCAN_EXIT=$?
-      set -e
-      echo "SCAN_EXIT=${SCAN_EXIT}" | tee vlz-scan.env
-      # Artifacts use when: always; re-apply FR-010 exit policy last.
-      if [[ -x ./scripts/ci-enforce-scan-exit.sh ]]; then
-        SCAN_EXIT="${SCAN_EXIT}" REPORT_JSON="${CI_PROJECT_DIR}/vlz-report.json" \
-          ./scripts/ci-enforce-scan-exit.sh
-      else
-        exit "${SCAN_EXIT}"
-      fi
-  artifacts:
-    when: always
-    paths:
-      - vlz.sarif
-      - vlz-report.json
-      - vlz-scan.env
-    expire_in: 1 week
+    - *vlz-scan-command
+  artifacts: *vlz-scan-reports

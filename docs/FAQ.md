@@ -18,6 +18,7 @@ matrix.
 
 - [CLI contract (cross-OS)](#cli-contract-cross-os)
 - [Gate only on new findings (baseline, FR-050)](#gate-only-on-new-findings-baseline-fr-050)
+- [Markdown and GitLab reports (FR-051)](#markdown-and-gitlab-reports-fr-051)
 - [Docker](#docker)
 - [Commit signing](#commit-signing)
 
@@ -60,8 +61,12 @@ Smoke includes one `--offline` lock-backed scan per default language.
 
 CI samples (NFR-014): GitHub -- [examples/github-action-vlz-scan.yml](../examples/github-action-vlz-scan.yml)
 and `.github/actions/vlz-scan`; GitLab -- [examples/gitlab-ci-vlz-scan.yml](../examples/gitlab-ci-vlz-scan.yml)
-(release binary, SARIF/JSON artifacts, FR-010 via `scripts/ci-enforce-scan-exit.sh`
-when present). Prefer JSON (DOC-005) for custom Code Quality wrappers.
+(build from source or a release binary, SARIF/JSON artifacts, GitLab
+dependency scanning report, FR-010 via `scripts/ci-enforce-scan-exit.sh`
+when present). The `gitlab` and `markdown` report types need a vlz that
+includes FR-051; releases through 0.15.0 do not. Prefer JSON
+(DOC-005) for custom Code Quality wrappers. Markdown and GitLab reports
+are FR-051.
 
 Tag publish (`release.yml`) downloads **draft** GitHub archives, verifies
 checksums and Cosign bundles, installs the native `vlz`, then runs smoke.
@@ -177,6 +182,39 @@ because the baseline comes from the base commit. A committed baseline also
 goes stale: an advisory published after it was generated fails unrelated
 pull requests until you refresh it. Baselines produced before W3-1 have no
 `match` field and still match through the current scan's provider aliases.
+
+## Markdown and GitLab reports (FR-051)
+
+### How do I put a scan summary on a pull request or merge request?
+
+`vlz scan --format markdown` writes a Markdown table. The `vlz-scan`
+composite action appends that report to the GitHub job step summary. The
+same file is the body of a pull request or merge request comment; `vlz`
+does not post the comment.
+
+```sh
+vlz scan . --format markdown --output vlz.md
+```
+
+`--report markdown:PATH` writes the same report beside another primary
+format. With `--baseline`, each CVE is marked `BASELINE=new` or
+`BASELINE=known`. Known findings stay listed.
+
+### How do I publish a GitLab dependency scanning report?
+
+```sh
+vlz scan . --format sarif --output vlz.sarif \
+  --report gitlab:gl-dependency-scanning-report.json
+```
+
+Declare the file under `artifacts:reports:dependency_scanning`. GitLab
+ingests security findings only when the job succeeds. A failing FR-010
+gate still uploads the artifact, and the merge request widget shows the
+findings only after a successful job. See
+[examples/gitlab-ci-vlz-scan.yml](../examples/gitlab-ci-vlz-scan.yml).
+That sample builds vlz from the checkout. Its release-binary job stays
+off until `VLZ_VERSION` is a release that includes FR-051, and it fails
+if the installed binary does not support `--report gitlab:`.
 
 ## Docker
 
