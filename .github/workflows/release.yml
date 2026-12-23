@@ -825,10 +825,13 @@ jobs:
     needs:
       - preflight-release
       - publish-release
-    uses: ./.github/workflows/homebrew-tap.yml
+    uses: $/.github/workflows/homebrew-tap.yml
     with:
       tag: ${{ github.ref_name }}
-    secrets: inherit
+    secrets:
+      HOMEBREW_TAP_APP_CLIENT_ID: ${{ secrets.HOMEBREW_TAP_APP_CLIENT_ID }}
+      HOMEBREW_TAP_APP_PRIVATE_KEY: ${{ secrets.HOMEBREW_TAP_APP_PRIVATE_KEY }}
+      HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
     permissions:
       contents: read
 
