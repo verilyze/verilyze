@@ -16,6 +16,7 @@ from tests.scripts.repo_root import repo_root
 _ROOT = repo_root()
 _SCRIPT = _ROOT / "scripts" / "release-publish-homebrew-tap.sh"
 _TAP_REPO = "verilyze/homebrew-tap"
+_COSIGN_ISSUER = "https://token.actions.githubusercontent.com"
 
 # Fake gh: serves the tap branch and Formula/vlz.rb from FAKE_TAP_STATE.
 _FAKE_GH = r"""#!/usr/bin/env python3
@@ -235,7 +236,9 @@ def test_verifies_formula_and_checksums_signatures(tmp_path: Path) -> None:
     for call in calls:
         assert "verify-blob" in call
         assert "release\\.yml@refs/tags/v1\\.2\\.3$" in call
-        assert "https://token.actions.githubusercontent.com" in call
+        args = call.split()
+        issuer = args[args.index("--certificate-oidc-issuer") + 1]
+        assert issuer == _COSIGN_ISSUER
 
 
 def test_signature_failure_blocks_publish(tmp_path: Path) -> None:
