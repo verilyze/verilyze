@@ -1,0 +1,23 @@
+{
+  "version": "@VERSION@",
+  "description": "verilyze -- fast, modular Software Composition Analysis tool",
+  "homepage": "https://github.com/verilyze/verilyze",
+  "license": "GPL-3.0-or-later",
+  "architecture": {
+    "64bit": {
+      "url": "@RELEASE_BASE@/vlz-@VERSION@-windows-x86_64.zip",
+      "hash": "@SHA256_WINDOWS_X86_64@",
+      "extract_dir": "vlz-@VERSION@-windows-x86_64"
+    }
+  },
+  "bin": "vlz.exe",
+  "checkver": "github",
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "@RELEASE_DOWNLOADS@/v$version/vlz-$version-windows-x86_64.zip",
+        "extract_dir": "vlz-$version-windows-x86_64"
+      }
+    }
+  }
+}

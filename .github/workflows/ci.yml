@@ -113,7 +113,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
     env:
       # Fail on rustc warnings on every OS (platform-gated dead_code, etc.).
       RUSTFLAGS: -Dwarnings
@@ -151,6 +151,21 @@ jobs:
           RUST_LOG: off
           RUST_LOG_STYLE: never
         run: cargo test -p vlz --features vlz/testing --lib --quiet
+
+      - name: Build static musl vlz (FR-025)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+          target="$(rustc -vV | awk '/^host:/ {print $2}' | sed 's/-gnu$/-musl/')"
+          rustup target add "${target}"
+          target_env="${target//-/_}"
+          export "CC_${target_env}=musl-gcc"
+          export "CARGO_TARGET_${target_env^^}_LINKER=musl-gcc"
+          cargo build --locked -p vlz --target "${target}"
+          ./scripts/release-check-static-binary.sh "target/${target}/debug/vlz"
+          "target/${target}/debug/vlz" --version
 
   # Verifies the MSRV ([workspace.package] rust-version) with exactly that
   # compiler. rust-toolchain.toml tracks latest stable and may lead the MSRV;

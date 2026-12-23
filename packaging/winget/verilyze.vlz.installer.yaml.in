@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Travis Post <post.travis@gmail.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+PackageIdentifier: verilyze.vlz
+PackageVersion: @VERSION@
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: vlz-@VERSION@-windows-x86_64\vlz.exe
+  PortableCommandAlias: vlz
+Installers:
+- Architecture: x64
+  InstallerUrl: @RELEASE_BASE@/vlz-@VERSION@-windows-x86_64.zip
+  InstallerSha256: @SHA256_WINDOWS_X86_64_UPPER@
+ManifestType: installer
+ManifestVersion: @MANIFEST_VERSION@

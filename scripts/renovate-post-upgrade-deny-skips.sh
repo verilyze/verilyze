@@ -39,7 +39,7 @@ if [[ -z "${CARGO_DENY_VERSION}" ]]; then
   exit 1
 fi
 if ! command -v cargo-deny >/dev/null 2>&1 \
-  || ! cargo-deny --version 2>/dev/null | grep -Fq "cargo-deny ${CARGO_DENY_VERSION}"; then
+  || ! grep -Fq "cargo-deny ${CARGO_DENY_VERSION}" <<<"$(cargo-deny --version 2>/dev/null || true)"; then
   cargo install cargo-deny --locked --version "${CARGO_DENY_VERSION}"
 fi
 

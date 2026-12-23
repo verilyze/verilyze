@@ -11,8 +11,12 @@ Verify the archive **before** extraction using the checksums and Sigstore
 bundles from the same GitHub Release (see the repository
 [INSTALL.md](https://github.com/verilyze/verilyze/blob/main/INSTALL.md)).
 
-Other install methods (`.deb`, RPM, container, Cargo, source build) are
-documented in that same file.
+Other install methods (Homebrew, Scoop, winget, cargo-binstall, `.deb`, RPM,
+container, Cargo, source build) are documented in that same file.
+
+Published platform archives are `linux-x86_64`, `linux-aarch64`,
+`linux-x86_64-musl`, `linux-aarch64-musl`, `macos-aarch64`, and
+`windows-x86_64`. The musl archives are statically linked.
 
 ## Layout
 

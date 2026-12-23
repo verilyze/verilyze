@@ -6,7 +6,7 @@
 # Build a versioned platform release archive once (do not rebuild at publish).
 # Usage:
 #   release-build-platform-archive.sh \
-#     --platform <linux-x86_64|macos-aarch64|windows-x86_64> \
+#     --platform <linux-x86_64|linux-aarch64|linux-x86_64-musl|linux-aarch64-musl|macos-aarch64|windows-x86_64> \
 #     --version <X.Y.Z> \
 #     --binary <path-to-vlz-or-vlz.exe> \
 #     --repo-root <path> \
@@ -25,7 +25,7 @@ source "${script_dir}/lib/release-python.sh"
 usage() {
   cat >&2 <<'EOF'
 usage: release-build-platform-archive.sh \
-  --platform <linux-x86_64|macos-aarch64|windows-x86_64> \
+  --platform <linux-x86_64|linux-aarch64|linux-x86_64-musl|linux-aarch64-musl|macos-aarch64|windows-x86_64> \
   --version <X.Y.Z> \
   --binary <path> \
   --repo-root <path> \
@@ -168,7 +168,7 @@ pin_tree_mtime() {
 create_tar_gz() {
   local out="$1"
   # Prefer GNU tar deterministic flags; fall back to bsdtar (macOS).
-  if tar --version 2>&1 | grep -q 'GNU tar'; then
+  if grep -q 'GNU tar' <<<"$(tar --version 2>&1 || true)"; then
     tar \
       --sort=name \
       --owner=0 \
@@ -183,7 +183,7 @@ create_tar_gz() {
     # bsdtar: COPYFILE_DISABLE avoids macOS xattrs. Pin mtime for stability.
     pin_tree_mtime "${wrapper_root}"
     local -a tar_args=(-C "${stage}" -cf - "${wrapper}")
-    if COPYFILE_DISABLE=1 tar --help 2>&1 | grep -q -- '--uid'; then
+    if grep -q -- '--uid' <<<"$(COPYFILE_DISABLE=1 tar --help 2>&1 || true)"; then
       tar_args=(--uid 0 --gid 0 "${tar_args[@]}")
     fi
     COPYFILE_DISABLE=1 tar "${tar_args[@]}" | gzip -n > "${out}"

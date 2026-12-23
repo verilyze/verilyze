@@ -8,7 +8,7 @@
 # Usage:
 #   release-extract-platform-archive.sh \
 #     --archive <path> \
-#     --platform <linux-x86_64|macos-aarch64|windows-x86_64> \
+#     --platform <linux-x86_64|linux-aarch64|linux-x86_64-musl|linux-aarch64-musl|macos-aarch64|windows-x86_64> \
 #     --version <X.Y.Z> \
 #     --dest <dir>
 
@@ -26,7 +26,7 @@ usage() {
   cat >&2 <<'EOF'
 usage: release-extract-platform-archive.sh \
   --archive <path> \
-  --platform <linux-x86_64|macos-aarch64|windows-x86_64> \
+  --platform <linux-x86_64|linux-aarch64|linux-x86_64-musl|linux-aarch64-musl|macos-aarch64|windows-x86_64> \
   --version <X.Y.Z> \
   --dest <dir>
 EOF
@@ -86,7 +86,7 @@ exec_rel="$(release_exec_relpath "${platform}")"
 rm -rf "${dest:?}/${wrapper}"
 case "${archive}" in
   *.tar.gz)
-    if tar -tzf "${archive}" | grep -qE '(^/)|(^\\.\\./)|(/\.\./)|(\\)'; then
+    if grep -qE '(^/)|(^\\.\\./)|(/\.\./)|(\\)' <<<"$(tar -tzf "${archive}")"; then
       echo "error: archive contains unsafe member paths" >&2
       exit 1
     fi

@@ -10,7 +10,7 @@
 # Requires env:
 #   VLZ_RELEASE_DOWNLOAD_DIR
 #   VLZ_RELEASE_TAG
-#   VLZ_RELEASE_PLATFORM -- linux-x86_64, macos-aarch64, or windows-x86_64
+#   VLZ_RELEASE_PLATFORM -- one of RELEASE_PLATFORMS (linux-x86_64, linux-aarch64, linux-x86_64-musl, linux-aarch64-musl, macos-aarch64, windows-x86_64)
 #   EXPECTED_BUILDER_REGEX
 # Optional:
 #   GITHUB_REPOSITORY / GH_REPO

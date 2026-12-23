@@ -72,7 +72,21 @@ jobs:
           set -euo pipefail
           case "${{ runner.os }}" in
             Linux)
-              platform="linux-x86_64"
+              case "${{ runner.arch }}" in
+                X64) platform="linux-x86_64" ;;
+                ARM64) platform="linux-aarch64" ;;
+                *)
+                  echo "unsupported Linux runner architecture: ${{ runner.arch }}" >&2
+                  exit 1
+                  ;;
+              esac
+              # Alpine and other musl hosts need the static musl archive.
+              for loader in /lib/ld-musl-*; do
+                if [[ -e "${loader}" ]]; then
+                  platform="${platform}-musl"
+                  break
+                fi
+              done
               archive="vlz-${VERSION}-${platform}.tar.gz"
               ;;
             macOS)

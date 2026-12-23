@@ -18,7 +18,7 @@ if [[ -z "${staged}" ]]; then
 fi
 
 for protected in "${PROTECTED_FILES[@]}"; do
-  if printf '%s\n' "${staged}" | grep -qx "${protected}"; then
+  if grep -qx "${protected}" <<<"${staged}"; then
     echo "ERROR: ${protected} is protected and must not be modified." >&2
     echo "See CONTRIBUTING.md (Copyright and licensing)." >&2
     exit 1

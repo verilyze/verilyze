@@ -35,7 +35,7 @@ if [[ -z "${CARGO_ABOUT_VERSION}" ]]; then
   exit 1
 fi
 if ! command -v cargo-about >/dev/null 2>&1 \
-  || ! cargo-about --version 2>/dev/null | grep -Fq "${CARGO_ABOUT_VERSION}"; then
+  || ! grep -Fq "${CARGO_ABOUT_VERSION}" <<<"$(cargo-about --version 2>/dev/null || true)"; then
   cargo install cargo-about --locked --version "${CARGO_ABOUT_VERSION}" --features cli --force
 fi
 

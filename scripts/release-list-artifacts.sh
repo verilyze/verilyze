@@ -56,6 +56,11 @@ trap 'rm -f "${tmp_list}"' EXIT
   while IFS= read -r -d '' f; do
     printf '%s\n' "${f#./}"
   done < <(find . -maxdepth 1 -type f \( -name '*.deb' -o -name '*.rpm' \) -print0)
+  for manifest in "${RELEASE_CHANNEL_MANIFESTS[@]}"; do
+    if [[ -f "${manifest}" ]]; then
+      printf '%s\n' "${manifest}"
+    fi
+  done
   if [[ "${include_sha256sums}" -eq 1 && -f "${SHA256SUMS_FILE}" ]]; then
     printf '%s\n' "${SHA256SUMS_FILE}"
   fi

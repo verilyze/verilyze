@@ -75,7 +75,14 @@ That gate runs **before** the release leaves draft. The nightly
 (SEC-015). Failures after publish require a new patch version, not a tag
 move.
 
-Known limits: Linux musl is not a GitHub archive; Windows has no first-class
+Tagged releases publish `linux-x86_64`, `linux-aarch64`,
+`linux-x86_64-musl`, `linux-aarch64-musl`, `macos-aarch64`, and
+`windows-x86_64` archives. Homebrew users install with
+`brew install verilyze/tap/vlz`. Scoop and winget manifests are release
+assets. `cargo binstall vlz` and the `.pre-commit-hooks.yaml` hook also
+use those archives. See [INSTALL.md](../INSTALL.md).
+
+Known limits: Windows has no first-class
 Bash/Zsh/Fish install (generation plus zip layout only). Default lock-less
 Python, JavaScript, Java, Ruby, PHP, .NET, and Dart scans exit 4. Lock-less `--offline` is
 FR-022a DirectOnly (never unqualified `No vulnerabilities found.`).

@@ -82,7 +82,21 @@ runs:
         fi
         case "${RUNNER_OS}" in
           Linux)
-            platform="linux-x86_64"
+            case "${RUNNER_ARCH}" in
+              X64) platform="linux-x86_64" ;;
+              ARM64) platform="linux-aarch64" ;;
+              *)
+                echo "unsupported Linux runner architecture: ${RUNNER_ARCH}" >&2
+                exit 1
+                ;;
+            esac
+            # Alpine and other musl hosts need the static musl archive.
+            for loader in /lib/ld-musl-*; do
+              if [[ -e "${loader}" ]]; then
+                platform="${platform}-musl"
+                break
+              fi
+            done
             archive="vlz-${VERSION}-${platform}.tar.gz"
             ;;
           macOS)
