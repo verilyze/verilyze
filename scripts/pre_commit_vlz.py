@@ -105,12 +105,12 @@ def cache_dir(version: str, plat: str) -> Path:
     if override:
         base = Path(override)
     elif plat.startswith("windows-"):
-        base = (
-            Path(os.environ.get("LOCALAPPDATA", Path.home()))
-            / "vlz-pre-commit"
-        )
+        base = Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
+        base = base / "vlz-pre-commit"
     else:
-        base = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+        base = Path(
+            os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))
+        )
         base = base / "vlz-pre-commit"
     return base / version / plat
 
