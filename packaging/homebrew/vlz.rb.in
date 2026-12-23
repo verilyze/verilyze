@@ -5,7 +5,6 @@
 class Vlz < Formula
   desc "Fast, modular Software Composition Analysis tool"
   homepage "https://github.com/verilyze/verilyze"
-  version "@VERSION@"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -25,12 +24,12 @@ class Vlz < Formula
 
   on_linux do
     on_intel do
-      url "@RELEASE_BASE@/vlz-@VERSION@-linux-x86_64.tar.gz"
-      sha256 "@SHA256_LINUX_X86_64@"
+      url "@RELEASE_BASE@/vlz-@VERSION@-linux-x86_64-musl.tar.gz"
+      sha256 "@SHA256_LINUX_X86_64_MUSL@"
     end
     on_arm do
-      url "@RELEASE_BASE@/vlz-@VERSION@-linux-aarch64.tar.gz"
-      sha256 "@SHA256_LINUX_AARCH64@"
+      url "@RELEASE_BASE@/vlz-@VERSION@-linux-aarch64-musl.tar.gz"
+      sha256 "@SHA256_LINUX_AARCH64_MUSL@"
     end
   end
 

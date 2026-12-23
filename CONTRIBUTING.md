@@ -467,11 +467,21 @@ changes):
 - `scripts/release_channel_manifests.py` renders the Homebrew, Scoop, and
   winget manifests (`vlz.rb`, `vlz.json`, `verilyze.vlz*.yaml`) from
   `SHA256SUMS` before those manifests are checksummed and signed.
-- After the GitHub Release is published, `publish-homebrew-tap` copies
-  `vlz.rb` to `Formula/vlz.rb` in `verilyze/homebrew-tap`. Create that tap
-  once from `packaging/homebrew/tap/` and set the `HOMEBREW_TAP_TOKEN`
-  repository secret to a token that can write only to the tap. Without that
-  secret the tap update is skipped.
+- Before the GitHub Release is published, `homebrew-formula-draft` runs
+  `scripts/release-check-homebrew-formula.sh` against the draft `vlz.rb` and
+  archives on macOS and Linux.
+- After the GitHub Release is published, `publish-homebrew-tap` calls
+  `.github/workflows/homebrew-tap.yml`, which verifies `vlz.rb` against
+  `SHA256SUMS` and its Sigstore bundle and writes it to `Formula/vlz.rb` in
+  `verilyze/homebrew-tap` through the GitHub contents API (GitHub signs that
+  commit). Prereleases are skipped, and a newer tap formula is never
+  downgraded. Create that tap once from `packaging/homebrew/tap/`. Store the
+  tap-only GitHub App credentials as `HOMEBREW_TAP_APP_CLIENT_ID` and
+  `HOMEBREW_TAP_APP_PRIVATE_KEY` in the `homebrew-tap` environment (limited
+  to `v*` tags). `HOMEBREW_TAP_TOKEN` is a fallback fine-grained token that
+  can write only to the tap. Without either credential the tap update is
+  skipped. Dispatch `homebrew-tap.yml` with a published `tag` to republish
+  the tap formula.
 - Build each archive **once** on its platform runner
   (`scripts/release-build-platform-archive.sh`). Do not re-archive in
   `create-draft` (that would invalidate SLSA subject digests).

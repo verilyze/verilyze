@@ -48,7 +48,7 @@ from [GitHub Releases](https://github.com/verilyze/verilyze/releases), verify
 checksums / Cosign as documented in [INSTALL.md](INSTALL.md), and put `vlz` on
 your `PATH`.
 
-**Homebrew:**
+**Homebrew** (from the first release after 0.15.0):
 
 ```bash
 brew install verilyze/tap/vlz
