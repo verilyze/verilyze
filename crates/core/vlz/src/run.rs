@@ -2520,6 +2520,12 @@ async fn run_scan(
             Box::new(vlz_report::SpdxReporter::new())
         } else if format.eq_ignore_ascii_case("openvex") {
             Box::new(vlz_report::OpenVexReporter::new())
+        } else if format.eq_ignore_ascii_case("markdown") {
+            Box::new(vlz_report::MarkdownReporter::new())
+        } else if format.eq_ignore_ascii_case("gitlab") {
+            Box::new(vlz_report::GitlabReporter::with_version(env!(
+                "CARGO_PKG_VERSION"
+            )))
         } else {
             let mut r = crate::registry::reporters()
                 .lock()
@@ -3065,10 +3071,14 @@ async fn run_scan(
             "cyclonedx" => Box::new(vlz_report::CycloneDxReporter::new()),
             "spdx" => Box::new(vlz_report::SpdxReporter::new()),
             "openvex" => Box::new(vlz_report::OpenVexReporter::new()),
+            "markdown" => Box::new(vlz_report::MarkdownReporter::new()),
+            "gitlab" => Box::new(vlz_report::GitlabReporter::with_version(
+                env!("CARGO_PKG_VERSION"),
+            )),
             "plain" | "text" => Box::new(vlz_report::DefaultReporter::new()),
             _ => {
                 error!(
-                    "Unknown summary format '{}'; use html, json, sarif, cyclonedx, spdx, openvex, or plain",
+                    "Unknown summary format '{}'; use html, json, sarif, cyclonedx, spdx, openvex, markdown, gitlab, or plain",
                     fmt
                 );
                 continue;

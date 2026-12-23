@@ -50,6 +50,12 @@ inputs:
       it count toward exit 86 (FR-050). Check out with fetch-depth 0.
     required: false
     default: ""
+  summary:
+    description: >
+      Append a markdown scan summary to GITHUB_STEP_SUMMARY when true.
+      Skipped when the installed vlz does not write the markdown report.
+    required: false
+    default: "true"
 
 outputs:
   scan_exit:
@@ -151,29 +157,25 @@ runs:
       shell: bash
       continue-on-error: true
       env:
+        ACTION_PATH: ${{ github.action_path }}
         VLZ_BIN: ${{ steps.install-vlz.outputs.vlz_bin }}
         VLZ_BASELINE: ${{ steps.base-scan.outputs.baseline_path }}
         VLZ_REACHABILITY_MODE: ${{ inputs.reachability-mode }}
         SCAN_PATH: ${{ inputs.path }}
         PROJECT_ID_INPUT: ${{ inputs.project-id }}
-      run: |
-        set -uo pipefail
-        project_id="${PROJECT_ID_INPUT}"
-        if [[ -z "${project_id}" ]]; then
-          project_id="${GITHUB_REPOSITORY}"
-        fi
-        sarif_path="${RUNNER_TEMP}/vlz.sarif"
-        "${VLZ_BIN}" scan "${SCAN_PATH}" \
-          --project-id "${project_id}" \
-          --reachability-mode "${VLZ_REACHABILITY_MODE}" \
-          --format sarif \
-          --output "${sarif_path}"
-        scan_exit=$?
-        {
-          echo "scan_exit=${scan_exit}"
-          echo "sarif_path=${sarif_path}"
-        } >> "${GITHUB_OUTPUT}"
-        exit "${scan_exit}"
+      run: bash "${ACTION_PATH}/scan.sh"
+
+    - name: Write markdown step summary
+      if: >-
+        inputs.summary == 'true' &&
+        always() &&
+        steps.vlz-scan.outcome != 'cancelled' &&
+        steps.vlz-scan.outcome != 'skipped'
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        MARKDOWN_PATH: ${{ steps.vlz-scan.outputs.markdown_path }}
+      run: bash "${ACTION_PATH}/step-summary.sh"
 
     - name: Upload SARIF to code scanning
       if: >-

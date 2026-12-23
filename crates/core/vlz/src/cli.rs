@@ -77,7 +77,7 @@ pub enum Commands {
         #[arg(value_name = "PATH", value_hint = ValueHint::DirPath)]
         root: Option<String>,
 
-        /// Output format (plain, json, sarif, cyclonedx, spdx, openvex)
+        /// Output format (plain, json, sarif, cyclonedx, spdx, openvex, markdown, gitlab)
         #[arg(
             short,
             long,
@@ -1175,6 +1175,17 @@ mod tests {
             panic!("expected scan")
         };
         assert_eq!(format, "JSON");
+    }
+
+    #[test]
+    fn parse_scan_format_markdown_and_gitlab() {
+        for fmt in ["markdown", "gitlab", "MARKDOWN"] {
+            let cli = parse(&["scan", "--format", fmt]);
+            let Commands::Scan { format, .. } = &cli.cmd else {
+                panic!("expected scan")
+            };
+            assert_eq!(format, fmt);
+        }
     }
 
     #[test]

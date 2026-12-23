@@ -54,6 +54,9 @@ never suppresses findings by default.
   Inventory-only export (no CVE matching) uses `vlz export-sbom`. Import via
   `--from-sbom` or discovered allowlisted names. VEX consume uses `--from-vex`
   (see FAQ).
+- **PR reports:** `--format markdown` writes a step-summary or merge-request
+  comment body. `--format gitlab` writes a GitLab dependency scanning
+  report (FR-051). Both list every finding, including baseline-known CVEs.
 - **Baseline gate:** `--baseline PATH` (a prior JSON report) works for every
   ecosystem above, including SBOM input. Only CVEs absent from the baseline
   count toward the CVSS / EPSS exit; matching uses ecosystem, package name,

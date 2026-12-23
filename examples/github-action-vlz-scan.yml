@@ -22,6 +22,14 @@
 #       version: "0.12.0"
 #       baseline-ref: ${{ github.event.pull_request.base.sha }}
 #
+# The composite action also appends `--format markdown` output to the job
+# step summary (FR-051). Set `summary: "false"` to skip that write.
+#
+# The markdown file is the body for a pull request comment. This sample
+# does not post the comment; use the forge CLI if you want one:
+#   vlz scan . --format markdown --output vlz.md
+#   gh pr comment --body-file vlz.md
+#
 # Prerequisites:
 # - Network access to OSV (or pre-warm cache / use --offline with populated cache)
 # - Code scanning enabled (Settings -> Code security)
@@ -45,6 +53,8 @@ permissions:
 
 jobs:
   # --- Option A: install a release binary (after verifying SHA256SUMS) ---
+  # --report markdown: needs a release that includes FR-051. Releases
+  # through 0.15.0 ignore that report type and write no summary.
   scan-release-binary:
     if: false # enable when using published releases
     runs-on: ubuntu-latest
@@ -127,14 +137,26 @@ jobs:
           VLZ_REACHABILITY_MODE: best-available
         run: |
           set -uo pipefail
+          # Actions runs this step with errexit; keep the vlz exit code.
+          scan_exit=0
           "${VLZ_BIN}" scan . \
             --project-id "${{ github.repository }}" \
             --reachability-mode "${VLZ_REACHABILITY_MODE}" \
             --format sarif \
-            --output "${{ runner.temp }}/vlz.sarif"
-          scan_exit=$?
+            --output "${{ runner.temp }}/vlz.sarif" \
+            --report "markdown:${{ runner.temp }}/vlz.md" || scan_exit=$?
           echo "scan_exit=${scan_exit}" >> "${GITHUB_OUTPUT}"
           exit "${scan_exit}"
+
+      - name: Write markdown step summary
+        if: always() && steps.vlz-scan.outcome != 'cancelled'
+        env:
+          REPORT_MD: ${{ runner.temp }}/vlz.md
+        run: |
+          set -euo pipefail
+          if [[ -s "${REPORT_MD}" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            cat "${REPORT_MD}" >> "${GITHUB_STEP_SUMMARY}"
+          fi
 
       - name: Upload SARIF to code scanning
         if: >-
@@ -197,21 +219,34 @@ jobs:
         env:
           REPORT_JSON: ${{ runner.temp }}/vlz-report.json
           REPORT_SARIF: ${{ runner.temp }}/vlz.sarif
+          REPORT_MD: ${{ runner.temp }}/vlz.md
           VLZ_REACHABILITY_MODE: best-available
         run: |
           set -uo pipefail
+          # Actions runs this step with errexit; keep the vlz exit code.
+          # Exit 86 when CVEs meet min-score/min-count (FR-010, FR-014).
+          # Inspect manifest_coverage in JSON for monorepos (FR-037).
+          scan_exit=0
           ./target/release/vlz scan . \
             --project-id "${{ github.repository }}" \
             --provider osv \
             --reachability-mode "${VLZ_REACHABILITY_MODE}" \
             --format json \
             --output "${REPORT_JSON}" \
-            --report "sarif:${REPORT_SARIF}"
-          scan_exit=$?
+            --report "sarif:${REPORT_SARIF}" \
+            --report "markdown:${REPORT_MD}" || scan_exit=$?
           echo "scan_exit=${scan_exit}" >> "${GITHUB_OUTPUT}"
           exit "${scan_exit}"
-          # Exit 86 when CVEs meet min-score/min-count (FR-010, FR-014).
-          # Inspect manifest_coverage in JSON for monorepos (FR-037).
+
+      - name: Write markdown step summary
+        if: always() && steps.vlz-scan.outcome != 'cancelled'
+        env:
+          REPORT_MD: ${{ runner.temp }}/vlz.md
+        run: |
+          set -euo pipefail
+          if [[ -s "${REPORT_MD}" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            cat "${REPORT_MD}" >> "${GITHUB_STEP_SUMMARY}"
+          fi
 
       - name: Upload reports
         if: always() && steps.vlz-scan.outcome != 'cancelled'

@@ -3619,6 +3619,128 @@ fn run_scan_summary_file_html_plain_text_sarif_cyclonedx_spdx() {
 }
 
 #[test]
+fn run_scan_format_markdown_and_gitlab_reports() {
+    use std::process::Command;
+
+    let _ = env_logger::try_init();
+    let dir = tempfile::tempdir().expect("tempdir");
+    let xdg = dir.path().join("xdg");
+    std::fs::create_dir_all(&xdg).expect("mkdir xdg");
+    let root = dir.path().to_str().unwrap();
+    let md_path = dir.path().join("out.md");
+    let gl_path = dir.path().join("gl-dependency-scanning-report.json");
+
+    let md = Command::new(env!("CARGO_BIN_EXE_vlz"))
+        .args([
+            "scan",
+            root,
+            "--format",
+            "markdown",
+            "--offline",
+            "--benchmark",
+            "--report",
+            &format!("gitlab:{}", gl_path.display()),
+        ])
+        .env("XDG_CACHE_HOME", xdg.to_str().unwrap())
+        .env("XDG_DATA_HOME", xdg.to_str().unwrap())
+        .env("XDG_CONFIG_HOME", xdg.to_str().unwrap())
+        .env("VLZ_CACHE_DB", xdg.join("vlz-cache.redb"))
+        .env("VLZ_IGNORE_DB", xdg.join("vlz-ignore.json"))
+        .output()
+        .expect("run markdown scan");
+    let stdout = String::from_utf8_lossy(&md.stdout);
+    assert_eq!(
+        md.status.code(),
+        Some(0),
+        "stderr={}",
+        String::from_utf8_lossy(&md.stderr)
+    );
+    assert!(stdout.contains("# Vulnerability report"), "{stdout}");
+    assert!(gl_path.exists(), "gitlab --report file");
+    let gl: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&gl_path).unwrap())
+            .expect("gitlab json");
+    assert_eq!(
+        gl["version"],
+        vlz_report::GITLAB_DEPENDENCY_SCANNING_SCHEMA_VERSION
+    );
+    assert_eq!(gl["scan"]["type"], "dependency_scanning");
+    assert!(gl["vulnerabilities"].as_array().unwrap().is_empty());
+
+    let gl_primary = Command::new(env!("CARGO_BIN_EXE_vlz"))
+        .args([
+            "scan",
+            root,
+            "--format",
+            "gitlab",
+            "--offline",
+            "--report",
+            &format!("markdown:{}", md_path.display()),
+        ])
+        .env("XDG_CACHE_HOME", xdg.to_str().unwrap())
+        .env("XDG_DATA_HOME", xdg.to_str().unwrap())
+        .env("XDG_CONFIG_HOME", xdg.to_str().unwrap())
+        .env("VLZ_CACHE_DB", xdg.join("vlz-cache-2.redb"))
+        .env("VLZ_IGNORE_DB", xdg.join("vlz-ignore-2.json"))
+        .output()
+        .expect("run gitlab scan");
+    assert_eq!(gl_primary.status.code(), Some(0));
+    let primary: serde_json::Value = serde_json::from_str(
+        String::from_utf8_lossy(&gl_primary.stdout).trim(),
+    )
+    .expect("primary gitlab json");
+    assert_eq!(
+        primary["scan"]["scanner"]["id"],
+        vlz_report::GITLAB_SCANNER_ID
+    );
+    assert_eq!(
+        primary["scan"]["scanner"]["version"],
+        env!("CARGO_PKG_VERSION")
+    );
+    let md_file = std::fs::read_to_string(&md_path).expect("markdown report");
+    assert!(md_file.contains("# Vulnerability report"));
+}
+
+/// FR-050 / FR-051: markdown and GitLab reports keep known findings and
+/// the markdown table marks them.
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_markdown_and_gitlab_keep_baseline_known() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        let base = dir.path().join("base.json");
+        let md = dir.path().join("head.md");
+        let gl = dir.path().join("head.gitlab.json");
+        register_cve_returning_provider();
+        assert_eq!(scan_cve_returning_json(dir.path(), &base, &[]), 86);
+        register_cve_returning_provider();
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--provider",
+            "cve_returning",
+            "--cache-db",
+            &fresh_cache_db(&md),
+            "--baseline",
+            base.to_str().unwrap(),
+            "--format",
+            "markdown",
+            "--output",
+            md.to_str().unwrap(),
+            "--report",
+            &format!("gitlab:{}", gl.display()),
+        ]);
+        assert_eq!(code, 0);
+        let markdown = std::fs::read_to_string(&md).unwrap();
+        assert!(markdown.contains("BASELINE=known"), "{markdown}");
+        let report = read_json(&gl);
+        assert_eq!(report["vulnerabilities"].as_array().unwrap().len(), 1);
+    });
+}
+
+#[test]
 fn run_scan_summary_file_unknown_format() {
     let _ = env_logger::try_init();
     with_temp_xdg(|| {

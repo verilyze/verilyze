@@ -35,8 +35,8 @@ _vlz() {
         case $line[1] in
             (scan)
 _arguments "${_arguments_options[@]}" : \
-'-f+[Output format (plain, json, sarif, cyclonedx, spdx, openvex)]:FORMAT:(plain json sarif cyclonedx spdx openvex)' \
-'--format=[Output format (plain, json, sarif, cyclonedx, spdx, openvex)]:FORMAT:(plain json sarif cyclonedx spdx openvex)' \
+'-f+[Output format (plain, json, sarif, cyclonedx, spdx, openvex, markdown, gitlab)]:FORMAT:(plain json sarif cyclonedx spdx openvex markdown gitlab)' \
+'--format=[Output format (plain, json, sarif, cyclonedx, spdx, openvex, markdown, gitlab)]:FORMAT:(plain json sarif cyclonedx spdx openvex markdown gitlab)' \
 '-o+[Write primary report to file instead of stdout]:PATH:_files' \
 '--output=[Write primary report to file instead of stdout]:PATH:_files' \
 '*-s+[Write additional report files\: e.g. html\:/tmp/out.html,cyclonedx\:/tmp/sbom.json]:TYPE:PATH:_default' \

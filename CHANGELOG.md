@@ -12,6 +12,11 @@ Human-readable release notes for each version.
 
 ### Added
 
+- **PR-native reporters (FR-051, roadmap W5-2):** `vlz scan --format markdown`
+  writes a GitHub-flavored summary for a job step or a merge-request comment,
+  and `--format gitlab` writes a GitLab dependency scanning report. Both names
+  also work with `--report`. The `vlz-scan` action appends the markdown report
+  to the job step summary. Findings stay listed, including baseline-known CVEs.
 - **Baseline gate (FR-050, roadmap W5-1):** `vlz scan --baseline PATH`
   (also config key `baseline` and `VLZ_BASELINE`) reads a prior
   `--format json` report so only CVEs absent from it count toward the

@@ -5,8 +5,16 @@
 #![deny(unsafe_code)]
 
 mod baseline;
+mod gitlab;
+mod markdown;
 mod vex;
 mod vex_ingest;
+
+pub use gitlab::{
+    GITLAB_DEPENDENCY_SCANNING_SCHEMA_VERSION, GITLAB_SCANNER_ID,
+    GitlabReporter,
+};
+pub use markdown::MarkdownReporter;
 
 pub use baseline::{
     BASELINE_PLAIN_MARKER_PREFIX, BASELINE_STATE_KNOWN, BASELINE_STATE_NEW,
@@ -70,7 +78,7 @@ pub const SCAN_INCOMPLETE_MESSAGE: &str =
 pub const DEGRADED_COVERAGE_NO_VULNERABILITIES_MESSAGE: &str = "No vulnerabilities found in scanned packages; see manifest coverage for incomplete resolution.";
 
 /// Format a single path relative to scan root when possible (FR-037).
-fn relative_path_string(
+pub(crate) fn relative_path_string(
     path: &std::path::Path,
     root: Option<&std::path::Path>,
 ) -> String {
@@ -248,7 +256,7 @@ fn truncate_display(s: &str, max_len: usize) -> String {
 }
 
 /// Format manifest paths for display. When root_path is provided, makes paths relative.
-fn format_manifest_paths(
+pub(crate) fn format_manifest_paths(
     paths: &[PathBuf],
     root_path: Option<&std::path::Path>,
 ) -> String {
@@ -1259,7 +1267,7 @@ fn spdx_id_prefix_for_ecosystem(ecosystem: Option<&str>) -> &'static str {
 }
 
 /// RFC 3339 timestamp for BOM metadata (no external deps).
-fn format_timestamp_rfc3339() -> String {
+pub(crate) fn format_timestamp_rfc3339() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
