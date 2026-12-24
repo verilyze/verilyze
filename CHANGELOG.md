@@ -10,6 +10,8 @@ Human-readable release notes for each version.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-24
+
 ### Added
 
 - **Public-repo proof harness (roadmap W5-4):** `make public-repo-benchmark`

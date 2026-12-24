@@ -66,7 +66,7 @@ The release asset `vlz.rb` is a fallback. Homebrew does not install a formula
 from a URL or a loose local `.rb` path, so copy it into a local tap:
 
 ```bash
-VERSION=0.16.0
+VERSION=0.17.0
 curl -fsSL -o vlz.rb \
   "https://github.com/verilyze/verilyze/releases/download/v${VERSION}/vlz.rb"
 brew tap-new --no-git local/verilyze
@@ -111,7 +111,7 @@ Sigstore verification.
 ```yaml
 repos:
   - repo: https://github.com/verilyze/verilyze
-    rev: v0.16.0
+    rev: v0.17.0
     hooks:
       - id: vlz
 ```
