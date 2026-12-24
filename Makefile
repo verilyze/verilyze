@@ -117,7 +117,7 @@ help:
 	@echo "    make check-distro-rust   - Verify MSRV fits Rust on enabled distro targets"
 	@echo "    make sync-vlz-crate-assets - Sync vlz crate assets for crates.io"
 	@echo "    make release-tag-push TAG=vX.Y.Z - Signed tag + push tag only"
-	@echo "    make release-tag-move TAG=vX.Y.Z - Retarget signed tag (draft only)"
+	@echo "    make release-tag-move TAG=vX.Y.Z - Retarget signed tag if no channel published"
 	@echo "    make check-packaging     - Verify packaging versions are in sync"
 	@echo "    make sync-rpm-specs      - Regenerate local RPM spec from OBS RPM spec"
 	@echo "    make check-rpm-spec-sync - Verify local RPM spec matches OBS-derived output"

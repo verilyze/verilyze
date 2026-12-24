@@ -11,9 +11,8 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag, or SHA to publish from
+        description: Published release tag (vX.Y.Z)
         required: true
-        default: main
 
 permissions:
   contents: read
@@ -43,6 +42,27 @@ jobs:
           set -euo pipefail
           rustc -vV
           cargo -V
+
+      - name: Require published release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.event.inputs.ref }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${REF}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+            echo "::error::ref must be a published release tag vX.Y.Z"
+            exit 1
+          fi
+          ./scripts/release-verify-tag-version.sh "${REF}"
+          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse "${REF}^{commit}")" ]]; then
+            echo "::error::checked out ref is not the release tag ${REF}"
+            exit 1
+          fi
+          draft="$(gh release view "${REF}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft)"
+          if [[ "${draft}" != "false" ]]; then
+            echo "::error::release ${REF} is not published"
+            exit 1
+          fi
 
       - name: Read workspace version
         id: version

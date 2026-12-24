@@ -302,7 +302,9 @@ and report):
    published tag; pipeline fixes are not **Fixed** unless users of that tag
    could observe the defect).
 3. Sync `main`, re-run `make release-preflight`, verify the GitHub Release is
-   still a draft (or absent), then move the tag locally and on origin
+   still a draft (or absent), confirm crates.io, OBS, and the GHCR version
+   tag have not published this version, confirm no `release.yml` run for
+   the tag is still in progress, then move the tag locally and on origin
    (authorized by the original Publish grant):
 
 ```sh
@@ -318,17 +320,27 @@ make release-tag-move TAG=vX.Y.Z
 | Situation | Action |
 |-----------|--------|
 | Transient failure (network, rate limit, secret fixed in GitHub UI) | Re-run failed jobs on same tag/commit |
-| Fixable CI/script failure; release still draft or absent | Learnings intake, then stabilization loop (tag move), within retry cap |
+| Fixable CI/script failure; release still draft or absent; crates.io, OBS, and the GHCR version tag unpublished | Learnings intake, then stabilization loop (tag move), within retry cap |
+| Draft check failed before crates.io, OBS, or the GHCR version tag published | Rerun or fix; a tag move is still allowed |
+| Homebrew tap failed after GitHub publish | Rerun `homebrew-tap.yml` for the published tag; do not move the tag |
+| Stable release failed because tap credentials were missing | Fix the credential and rerun the tap job |
 
 **Hard stops (ask the human):**
 
 | Situation | Action |
 |-----------|--------|
 | Release already published (`isDraft=false` / publish succeeded) | Never move tag; cut `X.Y.(Z+1)` |
+| crates.io, OBS sources or a published OBS build, or the GHCR version tag already published for this version | Never move tag; rerun failed jobs on the same commit, or cut `X.Y.(Z+1)` if the commit must change |
+| crates.io cannot be queried during a tag move | Stop; do not assume the version is unpublished |
+| A `release.yml` run for that tag is still in progress | Stop; do not move the tag until that run finishes |
 | `release-signed-tag.sh` cannot classify the GitHub Release (auth, network, unexpected `gh` error) | Stop; do not assume the release is absent |
 | Immutable release or registry artifacts consumed downstream | New patch version only |
 | Unrecoverable failure or missing secrets the agent cannot fix | Stop and report |
 | Stabilization retry cap exceeded | Stop and report |
+
+Matching crates.io checksums do not allow a tag move. After
+`wait-obs-builds` succeeds, OBS RPMs can already be public before the
+GitHub Release. If that happened, do not move the tag.
 
 **Changelog during stabilization:** Follow CONTRIBUTING **Changelog audience**.
 Do not list every stabilization commit under **Fixed**. After
@@ -336,8 +348,10 @@ Do not list every stabilization commit under **Fixed**. After
 GitHub Release body are frozen; do not retroactively edit them.
 
 **Optional:** Run `workflow_dispatch` on `release.yml` from a branch ref to
-exercise build and OBS jobs without pushing a tag. It does **not** run
-`create-release` (tag push only). Use `make release-verify-upload` or
+exercise the build jobs without pushing a tag. Dispatch does **not**
+upload OBS sources, push GHCR user tags, or run `create-draft` /
+`publish-release` (tag push only). Use `make obs-upload-dry-run` for a
+local no-upload OBS exercise. Use `make release-verify-upload` or
 `make release-preflight` to rehearse publish layout before tagging. Tag push
 remains the canonical publish for SemVer artifacts and GitHub Releases.
 

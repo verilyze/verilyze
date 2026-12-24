@@ -21,7 +21,9 @@ Rust toolchain for Debian/Ubuntu targets.
 `build.opensuse.org` does **not** provide the `cargo_vendor` or `tar` source
 services on its workers. This project therefore publishes RPMs by uploading
 prepared sources from GitHub Actions on every `v*` tag, then triggering an OBS
-rebuild only.
+rebuild only. The upload starts only after the draft CLI and Homebrew checks
+succeed. `workflow_dispatch` on `release.yml` does not upload to OBS; use
+`make obs-upload-dry-run` for a local no-upload exercise.
 
 ```mermaid
 sequenceDiagram
@@ -29,14 +31,20 @@ sequenceDiagram
   participant GA as GitHub_Actions
   participant OBS as build.opensuse.org
   Tag->>GA: push vX.Y.Z
+  GA->>GA: create_draft_and_run_draft_checks
   GA->>GA: git_archive_and_cargo_vendor
   GA->>OBS: PUT_project_meta_from_git
   GA->>OBS: osc_upload_sources_and_spec
   GA->>OBS: POST_trigger_rebuild
   GA->>GA: wait_for_obs_builds
   OBS->>OBS: rpmbuild_and_publish_repo
-  GA->>GA: create_and_promote_github_release
+  GA->>GA: publish_crates_and_promote_github_release
 ```
+
+OBS publishes RPMs when builds succeed. After `wait-obs-builds` succeeds,
+RPMs can be installable before crates.io and the GitHub Release finish.
+That residual window is accepted. If a later step fails after those RPMs
+are already public, do not move the tag.
 
 Each release uploads into the configured OBS package:
 
@@ -92,8 +100,9 @@ runs:
    `--skip-runservice` -- triggers rebuild only.
 4. [`scripts/obs-wait-for-builds.sh`](../../scripts/obs-wait-for-builds.sh)
    -- polls OBS until enabled build repositories (derived from committed
-   `_meta` files) succeed. The release workflow runs this before creating or
-   promoting the GitHub Release.
+   `_meta` files) succeed. The release workflow runs this after the draft
+   CLI and Homebrew checks, and before crates.io publish and GitHub Release
+   promotion.
 
 Local dry-run (builds artifacts, no upload):
 

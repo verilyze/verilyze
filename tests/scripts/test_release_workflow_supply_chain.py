@@ -129,13 +129,7 @@ def test_release_workflow_container_slsa_uses_generator() -> None:
 def test_release_workflow_docker_publish_gated_to_push() -> None:
     """Dispatch dry-runs must not push GHCR without container SLSA."""
     workflow = _release_workflow_text()
-    build_docker = re.search(
-        r"build-docker:.*?(?=\n  container-slsa-provenance:)",
-        workflow,
-        re.DOTALL,
-    )
-    assert build_docker is not None
-    body = build_docker.group(0)
+    body = _job_block(workflow, "build-docker")
     assert "Push Docker image" in body
     # Login / push / sign are push-only; Build Docker image stays for smoke.
     for step in (
@@ -486,7 +480,7 @@ def test_crates_publish_workflow_is_dispatchable() -> None:
     workflow = _crates_publish_workflow_text()
     assert "workflow_dispatch:" in workflow
     assert "ref:" in workflow
-    assert "default: main" in workflow
+    assert "Published release tag" in workflow
 
 
 def test_crates_publish_workflow_publishes_without_continue_on_error() -> None:
@@ -512,3 +506,75 @@ def test_crates_publish_workflow_supports_trusted_publishing_or_token() -> (
     auth_idx = block.index("crates-io-auth-action@")
     publish_idx = block.index("cargo-publish-release.sh")
     assert auth_idx < publish_idx
+
+
+def test_publish_crates_waits_for_draft_checks_and_obs() -> None:
+    workflow = _release_workflow_text()
+    header = _job_block(workflow, "publish-crates").split("runs-on:")[0]
+    for needed in (
+        "create-draft",
+        "cli-contract-draft",
+        "homebrew-formula-draft",
+        "wait-obs-builds",
+    ):
+        assert needed in header
+
+
+def test_publish_obs_waits_for_draft_checks_and_tag_push() -> None:
+    workflow = _release_workflow_text()
+    for job_id in ("publish-obs", "wait-obs-builds"):
+        header = _job_block(workflow, job_id).split("runs-on:")[0]
+        assert "if: github.event_name == 'push'" in header
+    obs_header = _job_block(workflow, "publish-obs").split("runs-on:")[0]
+    assert "cli-contract-draft" in obs_header
+    assert "homebrew-formula-draft" in obs_header
+
+
+def test_release_workflow_concurrency_does_not_cancel() -> None:
+    workflow = _release_workflow_text()
+    assert "concurrency:" in workflow
+    assert "cancel-in-progress: false" in workflow
+    assert "github.ref" in workflow
+
+
+def test_ghcr_user_tags_publish_after_release() -> None:
+    workflow = _release_workflow_text()
+    build = _job_block(workflow, "build-docker")
+    assert 'docker push "${image}:${VERSION}"' not in build
+    assert 'docker push "${image}:latest"' not in build
+    assert "STAGING_TAG" in build or "sha-" in build
+    promote = _job_block(workflow, "promote-ghcr-tags")
+    header = promote.split("steps:")[0]
+    assert "publish-release" in header
+    assert "build-docker" in header
+    assert "success()" in header
+    assert "imagetools create" in promote or "docker buildx imagetools" in promote
+    assert ":latest" in promote
+    assert "prerelease" in promote.lower() or "*-*" in promote
+
+
+def test_homebrew_tap_requires_credentials_for_stable_release() -> None:
+    workflow = (_ROOT / ".github/workflows/homebrew-tap.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "mode == 'none'" in workflow or 'mode == "none"' in workflow
+    assert "credentials are required" in workflow
+    assert (
+        r"^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$"
+        in workflow
+    )
+    tap = _job_block(
+        (_ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"),
+        "publish-homebrew-tap",
+    )
+    assert "publish-release" in tap.split("uses:")[0]
+
+
+def test_crates_publish_workflow_requires_published_release_tag() -> None:
+    workflow = _crates_publish_workflow_text()
+    assert "default: main" not in workflow
+    assert "isDraft" in workflow
+    assert "release-verify-tag-version.sh" in workflow
+    assert "vX.Y.Z" in workflow or "published release tag" in workflow
+    assert 'git rev-parse "${REF}^{commit}"' in workflow
+    assert "git rev-parse HEAD" in workflow

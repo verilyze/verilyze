@@ -425,13 +425,18 @@ with `RUSTFLAGS=-Dwarnings` so rustc warnings fail the build.
 7. Create and push the signed tag (tag only, never `main`):
    `make release-tag-push TAG=v0.1.0`
    (or `./scripts/release-signed-tag.sh push v0.1.0`).
-8. Confirm `release.yml` creates a **draft** GitHub Release, re-verifies
-   checksums and Sigstore bundles from `gh release download`, runs the
-   three-OS **CLI contract smoke** against those native archives, publishes
-   workspace crates to crates.io (`publish-crates` job), waits for OBS builds,
-   and only then publishes the GitHub Release (`gh release edit --draft=false`).
-   A failed CLI contract leaves the release in draft; fix and use the
-  tag-move loop. After publish, failures need a new patch version.
+8. Confirm `release.yml` follows this channel order on a tag push:
+   build and attest artifacts, create a **draft** GitHub Release, run the
+   three-OS **CLI contract smoke** and the Homebrew draft formula check,
+   upload OBS sources and wait for those builds, publish workspace crates
+   to crates.io (`publish-crates`), then publish the GitHub Release
+   (`gh release edit --draft=false`). After that public release,
+   `promote-ghcr-tags` retags the already signed GHCR digest as
+   `:X.Y.Z` and, for a stable release, `:latest`. `publish-homebrew-tap`
+   updates the tap from the published `vlz.rb`. A failed draft check
+   leaves the release in draft. Recover with the rules in **Failed
+   release before publish**. After any irreversible channel has
+   published, cut the next patch instead of moving the tag.
   On a failed `release.yml` run, search `label:ai-learnings` and create or
   bump Learning issues via
   [scripts/ai-learnings-gh-post.sh](scripts/ai-learnings-gh-post.sh)
@@ -480,9 +485,11 @@ changes):
   tap-only GitHub App credentials as `HOMEBREW_TAP_APP_CLIENT_ID` and
   `HOMEBREW_TAP_APP_PRIVATE_KEY` in the `homebrew-tap` environment (limited
   to `v*` tags). `HOMEBREW_TAP_TOKEN` is a fallback fine-grained token that
-  can write only to the tap. Without either credential the tap update is
-  skipped. Dispatch `homebrew-tap.yml` with a published `tag` to republish
-  the tap formula.
+  can write only to the tap. A stable release fails the tap job when
+  neither credential is set. Prereleases still skip the tap. If the tap
+  job fails after GitHub publish, rerun `homebrew-tap.yml` with that
+  published `tag`. Do not move the tag or cut a patch solely because the
+  tap update failed.
 - Build each archive **once** on its platform runner
   (`scripts/release-build-platform-archive.sh`). Do not re-archive in
   `create-draft` (that would invalidate SLSA subject digests).
@@ -510,7 +517,10 @@ changes):
   in the cargo error body (and the matching `Retry-After` header when legacy
   cargo dumps response headers), up to five retries per crate, honoring waits
   up to one hour. Re-run the release job if a longer throttle applies; publish
-  is idempotent for crates already on the registry. First-time publish of many
+  skips a crate already on the registry only when the crates.io checksum
+  matches the crate that would be published now. A lookup error, checksum
+  mismatch, or duplicate-upload response that cannot be matched to the
+  local crate fails the job. First-time publish of many
   **new** crates can take several hours (burst of five, then ten minutes per
   additional new crate).
 - Set repository secret `CARGO_REGISTRY_TOKEN`, or configure crates.io
@@ -520,9 +530,10 @@ changes):
 - When a GitHub Release is already published but crates.io publish was
   incomplete (for example HTTP 429 on first-time crate names), finish the
   same SemVer with **Actions → Publish crates** (`crates-publish.yml`,
-  `workflow_dispatch`). The job is idempotent: it skips versions already on
-  the registry and retries rate limits using the same script as
-  `publish-crates`.
+  `workflow_dispatch`). Dispatch that workflow only with the published
+  release tag. It refuses `main`, a SHA, or a draft release. The job
+  retries rate limits with the same script as `publish-crates`, and it
+  skips a published crate only when the checksum matches.
 - Local preflight: `make check-crates-publish` (manifest, vlz assets, leaf
   `cargo package` checks). Full `cargo package -p vlz` succeeds only after
   dependencies exist on the registry.
@@ -546,6 +557,8 @@ changes):
 
 **Future work:** `workflow_dispatch` on `release.yml` still skips
 `create-draft` / `publish-release` (`if: github.event_name == 'push'`).
+It also skips OBS upload and GHCR user-tag promotion. Use
+`make obs-upload-dry-run` for a local no-upload OBS exercise.
 Local round-trip is the pre-tag substitute until a dispatchable publish
 dry-run exists.
 
@@ -563,20 +576,44 @@ If `release.yml` fails **before** the GitHub Release is published
 | Situation | Action |
 |-----------|--------|
 | Transient (network, rate limit, secret fixed in GitHub UI) | Re-run failed jobs on the same tag/commit |
-| Code or workflow script fix | Move the tag to the fix commit and push again (see below) |
-| Draft GitHub Release exists with broken assets | `gh release delete vX.Y.Z --yes`, then move tag or re-run |
+| Draft check failed and crates.io, OBS, and the GHCR version tag are still unpublished | Fix, then move the tag if the commit must change |
+| Code or workflow script fix, and a tag move is still allowed | Move the tag to the fix commit and push again (see below) |
+| Draft GitHub Release exists with broken assets, and a tag move is still allowed | `gh release delete vX.Y.Z --yes`, then move tag or re-run |
+| crates.io, OBS sources or a published OBS build, or the GHCR version tag already published for this version | Do not move the tag. Rerun failed jobs on the same commit, or cut the next patch if the commit must change |
+| A `release.yml` run for that tag is still in progress | Do not move the tag until that run finishes |
+| Homebrew tap failed after GitHub publish | Rerun `homebrew-tap.yml` for the published tag |
+| Stable release failed because tap credentials were missing | Set the credential and rerun the tap job |
 
 **Move tag and retry** (same version; refuses if the GitHub Release is
-already published):
+already published, if crates.io / OBS / the GHCR version tag already has
+that version, if crates.io cannot be queried, or if a `release.yml` run
+for the tag is still in progress):
 
 ```sh
 make release-tag-move TAG=vX.Y.Z
 ```
 
-Re-pushing the tag triggers a new `release.yml` run on the updated commit.
+Matching crates.io checksums do **not** make a tag move safe. Those
+checksums cover `.crate` archives only. A later commit can leave every
+crate checksum unchanged and still change GitHub binaries, OBS sources, or
+the GHCR digest.
 
-**After publish:** If the release was already published, do **not** move the
-tag. Cut the next patch version (`X.Y.(Z+1)`) instead.
+`release-signed-tag.sh` treats the user-facing GHCR version tag as the
+GHCR publish point. The staging `sha-<commit>` tag is pushed during the
+build, before draft checks, so a failed draft check can still move the
+tag.
+
+OBS publishes RPMs when builds succeed. After `wait-obs-builds` succeeds,
+RPMs can be installable before crates.io and the GitHub Release finish.
+That residual window is accepted. If a later OBS or publish step fails
+after those RPMs are already public, do not move the tag.
+
+Re-pushing the tag triggers a new `release.yml` run on the updated commit.
+The release workflow uses a concurrency group for the tag ref and does
+not cancel an in-progress run.
+
+**After publish:** If the GitHub Release was already published, do **not**
+move the tag. Cut the next patch version (`X.Y.(Z+1)`) instead.
 
 ### Changelog audience
 
@@ -608,8 +645,10 @@ CHANGELOG.md or the published GitHub Release body for that tag. Cut
 `X.Y.(Z+1)` for further user-facing fixes.
 
 **Optional:** Trigger `release.yml` via **workflow_dispatch** from a branch ref
-to exercise build and OBS jobs without pushing a tag. Tag push remains the
-canonical publish for SemVer artifacts and GitHub Releases.
+to exercise the build jobs without pushing a tag. Dispatch does not upload
+OBS sources and does not push GHCR user tags. Use `make obs-upload-dry-run`
+to build OBS source artifacts locally. Tag push remains the canonical
+publish for SemVer artifacts and GitHub Releases.
 
 **Verify locally (optional):** `./scripts/extract-changelog-for-release.sh X.Y.Z > /tmp/notes.md`
    The argument must be **SemVer without a `v` prefix** (Cargo-style, aligned

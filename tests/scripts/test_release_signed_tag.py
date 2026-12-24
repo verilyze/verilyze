@@ -81,9 +81,13 @@ def _install_fakes(
     )
     gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
     git.chmod(git.stat().st_mode | stat.S_IEXEC)
+    checker = bindir / "channel-state-ok"
+    checker.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    checker.chmod(checker.stat().st_mode | stat.S_IEXEC)
     env = {
         "PATH": f"{bindir}:{os.environ['PATH']}",
         "GIT_DIR": str(tmp_path / "no-git"),
+        "VLZ_RELEASE_CHANNEL_STATE": str(checker),
     }
     return env, log
 
@@ -187,6 +191,27 @@ def test_move_continues_when_remote_tag_already_gone(tmp_path: Path) -> None:
     logged = log.read_text(encoding="utf-8")
     assert "git tag -s" in logged
     assert f"git push origin {tag}" in logged
+
+
+def test_move_aborts_when_channel_already_published(tmp_path: Path) -> None:
+    tag = _tag()
+    env, log = _install_fakes(tmp_path, gh_view="true")
+    checker = tmp_path / "bin" / "channel-state"
+    checker.write_text(
+        "#!/bin/sh\n"
+        'echo "crates.io already has this version" >&2\n'
+        "exit 1\n",
+        encoding="utf-8",
+    )
+    checker.chmod(checker.stat().st_mode | stat.S_IEXEC)
+    env["VLZ_RELEASE_CHANNEL_STATE"] = str(checker)
+    proc = _run("move", tag, "--dry-run", env=env)
+    assert proc.returncode != 0
+    assert "crates.io" in (proc.stderr + proc.stdout)
+    assert "git push origin" not in proc.stdout
+    assert not log.exists() or "git tag -s" not in log.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_makefile_release_tag_push_requires_tag() -> None:
