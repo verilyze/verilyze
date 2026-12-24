@@ -1584,11 +1584,11 @@
       "version": "4.1.0"
     },
     {
-      "bom-ref": "pkg:cargo/rustix@1.1.6",
+      "bom-ref": "pkg:cargo/rustix@1.1.7",
       "name": "rustix",
-      "purl": "pkg:cargo/rustix@1.1.6",
+      "purl": "pkg:cargo/rustix@1.1.7",
       "type": "library",
-      "version": "1.1.6"
+      "version": "1.1.7"
     },
     {
       "bom-ref": "pkg:cargo/rustls@0.23.49",
@@ -1927,18 +1927,18 @@
       "version": "0.2.21"
     },
     {
-      "bom-ref": "pkg:cargo/thiserror@2.0.21",
+      "bom-ref": "pkg:cargo/thiserror@2.0.24",
       "name": "thiserror",
-      "purl": "pkg:cargo/thiserror@2.0.21",
+      "purl": "pkg:cargo/thiserror@2.0.24",
       "type": "library",
-      "version": "2.0.21"
+      "version": "2.0.24"
     },
     {
-      "bom-ref": "pkg:cargo/thiserror-impl@2.0.21",
+      "bom-ref": "pkg:cargo/thiserror-impl@2.0.24",
       "name": "thiserror-impl",
-      "purl": "pkg:cargo/thiserror-impl@2.0.21",
+      "purl": "pkg:cargo/thiserror-impl@2.0.24",
       "type": "library",
-      "version": "2.0.21"
+      "version": "2.0.24"
     },
     {
       "bom-ref": "pkg:cargo/time@0.3.55",

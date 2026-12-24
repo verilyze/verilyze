@@ -1597,9 +1597,9 @@
     {
       "@type": "Package",
       "name": "rustix",
-      "packageUrl": "pkg:cargo/rustix@1.1.6",
-      "spdxId": "urn:spdx.dev:pkg-cargo-rustix-1-1-6",
-      "versionInfo": "1.1.6"
+      "packageUrl": "pkg:cargo/rustix@1.1.7",
+      "spdxId": "urn:spdx.dev:pkg-cargo-rustix-1-1-7",
+      "versionInfo": "1.1.7"
     },
     {
       "@type": "Package",
@@ -1940,16 +1940,16 @@
     {
       "@type": "Package",
       "name": "thiserror",
-      "packageUrl": "pkg:cargo/thiserror@2.0.21",
-      "spdxId": "urn:spdx.dev:pkg-cargo-thiserror-2-0-21",
-      "versionInfo": "2.0.21"
+      "packageUrl": "pkg:cargo/thiserror@2.0.24",
+      "spdxId": "urn:spdx.dev:pkg-cargo-thiserror-2-0-24",
+      "versionInfo": "2.0.24"
     },
     {
       "@type": "Package",
       "name": "thiserror-impl",
-      "packageUrl": "pkg:cargo/thiserror-impl@2.0.21",
-      "spdxId": "urn:spdx.dev:pkg-cargo-thiserror-impl-2-0-21",
-      "versionInfo": "2.0.21"
+      "packageUrl": "pkg:cargo/thiserror-impl@2.0.24",
+      "spdxId": "urn:spdx.dev:pkg-cargo-thiserror-impl-2-0-24",
+      "versionInfo": "2.0.24"
     },
     {
       "@type": "Package",
