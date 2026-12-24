@@ -207,7 +207,9 @@ def test_move_aborts_when_channel_already_published(tmp_path: Path) -> None:
     env["VLZ_RELEASE_CHANNEL_STATE"] = str(checker)
     proc = _run("move", tag, "--dry-run", env=env)
     assert proc.returncode != 0
-    assert "crates.io" in (proc.stderr + proc.stdout)
+    combined = proc.stderr + proc.stdout
+    assert "already has this version" in combined
+    assert "already published or still in progress" in combined
     assert "git push origin" not in proc.stdout
     assert not log.exists() or "git tag -s" not in log.read_text(
         encoding="utf-8"

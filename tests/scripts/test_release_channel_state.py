@@ -199,7 +199,10 @@ def test_main_reports_blockers(
         lambda _tag, _root: [PublishedChannel.CRATES_IO],
     )
     assert main(["--tag", "v0.16.0"]) == 1
-    assert "crates.io" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert err.startswith("error: refuse to move v0.16.0;")
+    assert "already published or in progress" in err
+    assert err.rstrip().endswith(PublishedChannel.CRATES_IO.value)
 
 
 def test_main_fails_closed_on_query_error(
