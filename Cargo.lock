@@ -2621,7 +2621,7 @@ checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
 name = "vlz"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2671,7 +2671,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-cve-client"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "cvssrust",
@@ -2693,7 +2693,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-cve-provider-github"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "reqwest",
@@ -2708,7 +2708,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-cve-provider-nvd"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "reqwest",
@@ -2723,7 +2723,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-cve-provider-sonatype"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -2739,7 +2739,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-dart"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2755,7 +2755,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-db"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "rustix",
@@ -2769,7 +2769,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-db-mem"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "serde",
@@ -2781,7 +2781,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-db-redb"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "redb",
@@ -2795,7 +2795,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-dotnet"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "quick-xml",
@@ -2814,7 +2814,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-exploitability"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2825,7 +2825,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-fuzz"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "afl",
  "vlz",
@@ -2844,7 +2844,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-go"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2860,7 +2860,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-integrity"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -2874,7 +2874,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-java"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "quick-xml",
@@ -2893,7 +2893,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-javascript"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2912,7 +2912,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-lsp"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "anyhow",
  "lsp-server",
@@ -2924,7 +2924,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-manifest-finder"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "thiserror",
@@ -2933,7 +2933,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-manifest-parser"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "tempfile",
@@ -2944,7 +2944,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-php"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -2962,7 +2962,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-plugin-macro"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2971,7 +2971,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-python"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2994,7 +2994,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-reachability"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3007,7 +3007,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-reachability-trait"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "tempfile",
  "vlz-db",
@@ -3015,7 +3015,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-remediate"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "semver",
  "serde",
@@ -3028,7 +3028,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-report"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "serde",
@@ -3041,7 +3041,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-ruby"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "regex",
@@ -3057,7 +3057,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-rust"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "proc-macro2",
@@ -3078,7 +3078,7 @@ dependencies = [
 
 [[package]]
 name = "vlz-sbom"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "async-trait",
  "regex",
