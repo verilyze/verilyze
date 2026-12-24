@@ -32,11 +32,11 @@ ARG RUSTUP_INIT_SHA256_ARM64=15f6e4ce9f583b929c996c91562bad6d4454f3281de858b02cd
 # Renovate bumps FLUTTER_VERSION and runs
 # scripts/renovate-post-upgrade-flutter-sdk.sh to refresh archive path / SHA /
 # Dart pins from releases_linux.json (FLUTTER_ARCHIVE_PATH is the URL suffix).
-ARG FLUTTER_VERSION=3.50.3
-ARG FLUTTER_ARCHIVE_PATH=stable/linux/flutter_linux_3.50.3-stable.tar.xz
-ARG FLUTTER_SHA256_AMD64=2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce
-ARG DART_SDK_VERSION=3.14.3
-ARG DART_SHA256_ARM64=d461797668f5445d28ef31f2d500ad851498ddef75a180cb3deca5e7a2df6e9a
+ARG FLUTTER_VERSION=3.50.4
+ARG FLUTTER_ARCHIVE_PATH=stable/linux/flutter_linux_3.50.4-stable.tar.xz
+ARG FLUTTER_SHA256_AMD64=42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468
+ARG DART_SDK_VERSION=3.14.4
+ARG DART_SHA256_ARM64=be4cb7cfdcd6902e470ce964ade174194a6f5bbdff6eab4fc3fe163343088e40
 
 # ubuntu:26.04 (resolute) @ 2026-09 (re-pin periodically via docker buildx imagetools).
 # --- Stage: fetch and hash-pin rustup-init (do not execute here). ---
