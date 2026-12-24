@@ -10,6 +10,12 @@ Human-readable release notes for each version.
 
 ## [Unreleased]
 
+### Changed
+
+- GHCR version tags, and `:latest` for a stable release, now appear only
+  after the GitHub Release is public. `cargo install vlz` still publishes
+  before that GitHub Release.
+
 ## [0.16.0] - 2026-12-23
 
 ### Added

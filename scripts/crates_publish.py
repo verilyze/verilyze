@@ -12,6 +12,8 @@ edges use the discovered set plus ``vlz`` / ``vlz-*`` manifest names. Run
 """
 
 import argparse
+import hashlib
+import json
 import math
 import os
 import re
@@ -19,6 +21,8 @@ import subprocess  # nosec B404
 import sys
 import time
 import tomllib
+import urllib.error
+import urllib.request
 from collections import deque
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -543,12 +547,75 @@ def run_cargo_registry_search(
 def crate_already_on_registry(
     crate: str, version: str, repo_root: Path
 ) -> bool:
-    """Return True when crates.io already lists the given crate version."""
+    """Return True when crates.io already lists the given crate version.
+
+    A failed registry lookup raises instead of treating the crate as
+    unpublished.
+    """
     result = run_cargo_registry_search(crate, version, repo_root)
     if result.returncode != 0:
-        return False
+        detail = (result.stderr or result.stdout).strip()
+        msg = f"crates.io lookup failed for {crate} {version}"
+        if detail:
+            msg = f"{msg}: {detail}"
+        raise RuntimeError(msg)
     needle = f'= "{version}"'
     return needle in result.stdout
+
+
+def crates_io_checksum(crate: str, version: str) -> str:
+    """Return the crates.io sha256 checksum for one published crate version."""
+    url = f"https://crates.io/api/v1/crates/{crate}/{version}"
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "verilyze-release (crates.io checksum check)"},
+    )
+    try:
+        with urllib.request.urlopen(  # nosec B310
+            request, timeout=30
+        ) as response:
+            payload = json.load(response)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        msg = f"crates.io checksum lookup failed for {crate} {version}: {exc}"
+        raise RuntimeError(msg) from exc
+    version_info = payload.get("version")
+    if not isinstance(version_info, dict):
+        msg = f"crates.io checksum lookup failed for {crate} {version}"
+        raise RuntimeError(msg)
+    checksum = version_info.get("checksum")
+    if not isinstance(checksum, str) or not checksum:
+        msg = f"crates.io checksum missing for {crate} {version}"
+        raise RuntimeError(msg)
+    return checksum
+
+
+def local_crate_checksum(crate: str, version: str, repo_root: Path) -> str:
+    """Return the sha256 of the locally packaged crate archive."""
+    result = run_cargo_package(crate, repo_root)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        msg = f"cargo package -p {crate} failed"
+        if detail:
+            msg = f"{msg}: {detail}"
+        raise RuntimeError(msg)
+    archive = repo_root / "target" / "package" / f"{crate}-{version}.crate"
+    if not archive.is_file():
+        msg = f"missing packaged crate archive {archive}"
+        raise RuntimeError(msg)
+    digest = hashlib.sha256()
+    with archive.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def published_crate_matches_local(
+    crate: str, version: str, repo_root: Path
+) -> bool:
+    """Return True when the published crate matches the local package."""
+    return crates_io_checksum(crate, version) == local_crate_checksum(
+        crate, version, repo_root
+    )
 
 
 def run_cargo_publish(
@@ -627,7 +694,20 @@ def publish_release_crates(
     manifests = discover_crate_manifests(repo_root)
     errors: list[str] = []
     for crate in publish_order(manifests):
-        if crate_already_on_registry(crate, workspace_version, repo_root):
+        try:
+            already = crate_already_on_registry(
+                crate, workspace_version, repo_root
+            )
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            return errors
+        if already:
+            mismatch = _published_checksum_error(
+                crate, workspace_version, repo_root
+            )
+            if mismatch:
+                errors.append(mismatch)
+                return errors
             print(
                 f"cargo-publish-release: skip {crate} {workspace_version} "
                 "(already published)"
@@ -639,13 +719,36 @@ def publish_release_crates(
             continue
         combined = f"{result.stdout}\n{result.stderr}"
         if is_publish_duplicate_error(combined):
+            mismatch = _published_checksum_error(
+                crate, workspace_version, repo_root
+            )
+            if mismatch:
+                errors.append(mismatch)
+                return errors
             print(
                 f"cargo-publish-release: skip {crate} {workspace_version} "
                 "(already published; registry index lag)"
             )
             continue
         errors.append(f"cargo publish -p {crate} failed:\n{combined.strip()}")
+        return errors
     return errors
+
+
+def _published_checksum_error(
+    crate: str, version: str, repo_root: Path
+) -> str | None:
+    """Return an error when a published crate does not match local sources."""
+    try:
+        matches = published_crate_matches_local(crate, version, repo_root)
+    except RuntimeError as exc:
+        return str(exc)
+    if matches:
+        return None
+    return (
+        f"published crate {crate} {version} checksum does not match "
+        "the local package"
+    )
 
 
 def check_crates_publish(

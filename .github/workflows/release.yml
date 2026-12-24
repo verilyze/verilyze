@@ -23,6 +23,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   CARGO_TERM_COLOR: always
   RELEASE_CHECKOUT_REF: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.ref || github.ref }}
@@ -339,15 +343,15 @@ jobs:
       - name: Build Docker image
         env:
           REPO: ${{ github.repository }}
-          VERSION: ${{ needs.preflight-release.outputs.version }}
+          STAGING_TAG: sha-${{ github.sha }}
         run: |
           docker build \
             -f packaging/docker/Dockerfile \
-            -t "ghcr.io/${REPO}:${VERSION}" \
-            -t "ghcr.io/${REPO}:latest" .
+            -t "ghcr.io/${REPO}:${STAGING_TAG}" .
 
       # Publish only on tag push. workflow_dispatch is a dry-run smoke build;
-      # pushing :latest without container-slsa-provenance would regress SEC-021.
+      # pushing a user tag without container-slsa-provenance would regress SEC-021.
+      # Version and latest tags are promoted only after the GitHub Release is public.
       - name: Log in to GHCR
         if: github.event_name == 'push'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -361,13 +365,12 @@ jobs:
         id: push-image
         env:
           REPO: ${{ github.repository }}
-          VERSION: ${{ needs.preflight-release.outputs.version }}
+          STAGING_TAG: sha-${{ github.sha }}
         run: |
           set -euo pipefail
           image="ghcr.io/${REPO}"
-          docker push "${image}:${VERSION}"
-          docker push "${image}:latest"
-          digest="$(docker inspect --format='{{index .RepoDigests 0}}' "${image}:${VERSION}" | awk -F@ '{print $2}')"
+          docker push "${image}:${STAGING_TAG}"
+          digest="$(docker inspect --format='{{index .RepoDigests 0}}' "${image}:${STAGING_TAG}" | awk -F@ '{print $2}')"
           if [[ -z "${digest}" ]]; then
             echo "::error::could not resolve pushed image digest."
             exit 1
@@ -387,6 +390,47 @@ jobs:
         run: |
           set -euo pipefail
           cosign sign --yes "ghcr.io/${REPO}@${DIGEST}"
+
+  promote-ghcr-tags:
+    if: github.event_name == 'push' && success()
+    needs:
+      - preflight-release
+      - build-docker
+      - publish-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Promote attested digest to user tags
+        env:
+          REPO: ${{ github.repository }}
+          VERSION: ${{ needs.preflight-release.outputs.version }}
+          DIGEST: ${{ needs.build-docker.outputs.digest }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${REPO}"
+          if [[ -z "${DIGEST}" ]]; then
+            echo "::error::missing attested image digest"
+            exit 1
+          fi
+          docker buildx imagetools create \
+            -t "${image}:${VERSION}" \
+            "${image}@${DIGEST}"
+          if [[ "${VERSION}" == *-* ]]; then
+            echo "prerelease ${VERSION}; not moving :latest"
+            exit 0
+          fi
+          docker buildx imagetools create \
+            -t "${image}:latest" \
+            "${image}@${DIGEST}"
 
   # SEC-021 / HC-5: SLSA Build L3 container provenance via hardened generator
   # (replaces hand-written Cosign predicate in build-docker).
@@ -747,6 +791,8 @@ jobs:
       - preflight-release
       - create-draft
       - cli-contract-draft
+      - homebrew-formula-draft
+      - wait-obs-builds
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -836,7 +882,11 @@ jobs:
       contents: read
 
   publish-obs:
-    needs: preflight-release
+    if: github.event_name == 'push'
+    needs:
+      - preflight-release
+      - cli-contract-draft
+      - homebrew-formula-draft
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -885,6 +935,7 @@ jobs:
             --skip-runservice
 
   wait-obs-builds:
+    if: github.event_name == 'push'
     needs: [preflight-release, publish-obs]
     runs-on: ubuntu-latest
     permissions:

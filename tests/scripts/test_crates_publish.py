@@ -4,10 +4,13 @@
 
 """Tests for scripts/crates_publish.py."""
 
+import hashlib
+import io
 import os
 import subprocess
 import sys
 import tomllib
+import urllib.error
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -20,9 +23,12 @@ from scripts.crates_publish import (
     _utc_now,
     _wait_secs_until_retry_at,
     check_crates_publish,
+    crates_io_checksum,
     discover_workspace_crate_names,
     is_verilyze_crate_name,
+    local_crate_checksum,
     package_is_publishable,
+    published_crate_matches_local,
     read_workspace_version,
     crate_already_on_registry,
     crate_registry_search_query,
@@ -558,6 +564,10 @@ def test_publish_continues_after_duplicate_publish_error(
         "scripts.crates_publish.run_cargo_publish",
         fake_publish,
     )
+    monkeypatch.setattr(
+        "scripts.crates_publish.published_crate_matches_local",
+        lambda *_a, **_k: True,
+    )
 
     errors = publish_release_crates(repo_root, version="0.9.1")
     assert errors == []
@@ -627,6 +637,11 @@ def test_publish_skips_when_registry_search_finds_version(
     monkeypatch.setattr(
         "scripts.crates_publish.run_cargo_publish",
         fake_publish,
+    )
+
+    monkeypatch.setattr(
+        "scripts.crates_publish.published_crate_matches_local",
+        lambda _crate, _version, _root: True,
     )
 
     errors = publish_release_crates(repo_root, version="0.9.1")
@@ -742,7 +757,8 @@ def test_crate_already_on_registry_handles_search_results(
             ["cargo"], 1, "", "error"
         ),
     )
-    assert crate_already_on_registry("vlz", "0.9.1", tmp_path) is False
+    with pytest.raises(RuntimeError, match="crates.io"):
+        crate_already_on_registry("vlz", "0.9.1", tmp_path)
 
     monkeypatch.setattr(
         "scripts.crates_publish.run_cargo_registry_search",
@@ -1361,6 +1377,11 @@ def test_publish_release_crates_skips_duplicate_after_rate_limit_retry(
         "scripts.crates_publish.time.sleep", lambda _secs: None
     )
 
+    monkeypatch.setattr(
+        "scripts.crates_publish.published_crate_matches_local",
+        lambda _crate, _version, _root: True,
+    )
+
     errors = publish_release_crates(repo_root, version="0.9.1")
     assert errors == []
     assert attempts["count"] == 2
@@ -1400,3 +1421,234 @@ def test_publish_release_crates_fails_when_wait_exceeds_cap(
     assert "status 429" in errors[0]
     out = capsys.readouterr().out
     assert "exceeds 3600s cap" in out
+
+
+def test_publish_fails_when_registry_lookup_fails(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "scripts.crates_publish.publish_order",
+        lambda _manifests: ["vlz-db"],
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.crate_already_on_registry",
+        lambda *_a, **_k: (_ for _ in ()).throw(
+            RuntimeError("crates.io lookup failed")
+        ),
+    )
+    errors = publish_release_crates(repo_root, version="0.9.1")
+    assert len(errors) == 1
+    assert "crates.io lookup failed" in errors[0]
+
+
+def test_publish_skips_only_when_checksum_matches(
+    repo_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(
+        "scripts.crates_publish.publish_order",
+        lambda _manifests: ["vlz-db"],
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.crate_already_on_registry",
+        lambda *_a, **_k: True,
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.published_crate_matches_local",
+        lambda *_a, **_k: True,
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.run_cargo_publish",
+        lambda *_a, **_k: (_ for _ in ()).throw(
+            AssertionError("must not republish a matching crate")
+        ),
+    )
+    errors = publish_release_crates(repo_root, version="0.9.1")
+    assert errors == []
+    assert "skip vlz-db 0.9.1 (already published)" in capsys.readouterr().out
+
+
+def test_publish_fails_when_published_checksum_differs(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "scripts.crates_publish.publish_order",
+        lambda _manifests: ["vlz-db"],
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.crate_already_on_registry",
+        lambda *_a, **_k: True,
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.published_crate_matches_local",
+        lambda *_a, **_k: False,
+    )
+    errors = publish_release_crates(repo_root, version="0.9.1")
+    assert len(errors) == 1
+    assert "checksum" in errors[0]
+
+
+def test_checksum_helpers_compare_registry_and_local_package(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive = tmp_path / "target" / "package" / "vlz-db-0.9.1.crate"
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b"crate-bytes")
+    digest = hashlib.sha256(b"crate-bytes").hexdigest()
+    monkeypatch.setattr(
+        "scripts.crates_publish.urllib.request.urlopen",
+        lambda _request, timeout=30: io.BytesIO(
+            b'{"version":{"checksum":"' + digest.encode() + b'"}}'
+        ),
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.run_cargo_package",
+        lambda _crate, _root: subprocess.CompletedProcess(
+            ["cargo"], 0, "", ""
+        ),
+    )
+    assert crates_io_checksum("vlz-db", "0.9.1") == digest
+    assert local_crate_checksum("vlz-db", "0.9.1", tmp_path) == digest
+    assert published_crate_matches_local("vlz-db", "0.9.1", tmp_path) is True
+
+
+def test_crates_io_checksum_fails_closed_on_lookup_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def boom(_request: object, timeout: int = 30) -> object:
+        raise urllib.error.URLError("offline")
+
+    monkeypatch.setattr(
+        "scripts.crates_publish.urllib.request.urlopen", boom
+    )
+    with pytest.raises(RuntimeError, match="crates.io checksum lookup failed"):
+        crates_io_checksum("vlz-db", "0.9.1")
+
+
+def test_crates_io_checksum_requires_version_object(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "scripts.crates_publish.urllib.request.urlopen",
+        lambda _request, timeout=30: io.BytesIO(b'{"crate":{}}'),
+    )
+    with pytest.raises(RuntimeError, match="checksum lookup failed"):
+        crates_io_checksum("vlz-db", "0.9.1")
+
+
+def test_crates_io_checksum_requires_checksum_field(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "scripts.crates_publish.urllib.request.urlopen",
+        lambda _request, timeout=30: io.BytesIO(b'{"version":{}}'),
+    )
+    with pytest.raises(RuntimeError, match="checksum missing"):
+        crates_io_checksum("vlz-db", "0.9.1")
+
+
+def test_local_crate_checksum_fails_when_package_or_archive_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "scripts.crates_publish.run_cargo_package",
+        lambda _crate, _root: subprocess.CompletedProcess(
+            ["cargo"], 1, "", "package boom"
+        ),
+    )
+    with pytest.raises(RuntimeError, match="cargo package"):
+        local_crate_checksum("vlz-db", "0.9.1", tmp_path)
+
+    monkeypatch.setattr(
+        "scripts.crates_publish.run_cargo_package",
+        lambda _crate, _root: subprocess.CompletedProcess(
+            ["cargo"], 0, "", ""
+        ),
+    )
+    with pytest.raises(RuntimeError, match="missing packaged crate"):
+        local_crate_checksum("vlz-db", "0.9.1", tmp_path)
+
+
+def test_publish_fails_when_checksum_lookup_fails(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "scripts.crates_publish.publish_order",
+        lambda _manifests: ["vlz-db"],
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.crate_already_on_registry",
+        lambda *_a, **_k: True,
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.published_crate_matches_local",
+        lambda *_a, **_k: (_ for _ in ()).throw(
+            RuntimeError("crates.io checksum lookup failed")
+        ),
+    )
+    errors = publish_release_crates(repo_root, version="0.9.1")
+    assert len(errors) == 1
+    assert "checksum lookup failed" in errors[0]
+
+
+def test_publish_stops_after_first_crate_failure(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    published: list[str] = []
+
+    def fake_publish(
+        crate: str, _root: Path
+    ) -> subprocess.CompletedProcess[str]:
+        published.append(crate)
+        return subprocess.CompletedProcess(
+            args=["cargo", "publish"],
+            returncode=1,
+            stdout="",
+            stderr="error: failed to verify compressed package",
+        )
+
+    monkeypatch.setattr(
+        "scripts.crates_publish.publish_order",
+        lambda _manifests: ["vlz-db", "vlz"],
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.crate_already_on_registry",
+        lambda *_a, **_k: False,
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.run_cargo_publish", fake_publish
+    )
+    errors = publish_release_crates(repo_root, version="0.9.1")
+    assert published == ["vlz-db"]
+    assert len(errors) == 1
+    assert "vlz-db" in errors[0]
+
+
+def test_duplicate_upload_requires_matching_checksum(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "scripts.crates_publish.publish_order",
+        lambda _manifests: ["vlz-db"],
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.crate_already_on_registry",
+        lambda *_a, **_k: False,
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.run_cargo_publish",
+        lambda *_a, **_k: subprocess.CompletedProcess(
+            args=["cargo", "publish"],
+            returncode=1,
+            stdout="",
+            stderr="error: crate version is already uploaded",
+        ),
+    )
+    monkeypatch.setattr(
+        "scripts.crates_publish.published_crate_matches_local",
+        lambda *_a, **_k: False,
+    )
+    errors = publish_release_crates(repo_root, version="0.9.1")
+    assert len(errors) == 1
+    assert "checksum" in errors[0]

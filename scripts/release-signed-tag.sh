@@ -142,8 +142,27 @@ create_and_push() {
   git push origin "${TAG}"
 }
 
+refuse_if_channel_published() {
+  local checker rc=0
+  if [[ "${MODE}" != "move" ]]; then
+    return 0
+  fi
+  checker="${VLZ_RELEASE_CHANNEL_STATE:-${script_dir}/release_channel_state.py}"
+  if [[ "${checker}" == *.py ]]; then
+    PYTHONPATH="${script_dir}/.." python3 "${checker}" --tag "${TAG}" || rc=$?
+  else
+    "${checker}" --tag "${TAG}" || rc=$?
+  fi
+  if [[ "${rc}" -eq 0 ]]; then
+    return 0
+  fi
+  echo "error: refuse to move ${TAG}; a release channel is already published or still in progress." >&2
+  exit 1
+}
+
 state="$(classify_github_release)"
 refuse_if_published "${state}"
+refuse_if_channel_published
 
 if [[ "${MODE}" == "push" ]]; then
   create_and_push

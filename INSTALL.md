@@ -437,7 +437,9 @@ Run inside Alpine (container or chroot) as documented for your distro.
 
 ### Container image
 
-You can pull the published GHCR image for tagged releases, or build locally:
+You can pull the published GHCR image after the GitHub Release is public.
+The release workflow pushes the version tag, and `:latest` for a stable
+release, only after that publish. You can also build locally:
 
 ```bash
 make docker
