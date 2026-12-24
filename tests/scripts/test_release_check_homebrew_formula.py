@@ -35,6 +35,14 @@ case "$1" in
     fi
     tap_dir="${FAKE_TAP_ROOT}/verilyze/tap"
     cp "${tap_dir}/Formula/vlz.rb" "${FAKE_BREW_FORMULA_COPY}"
+    while IFS= read -r line; do
+      if [[ "${line}" =~ url\ \"file://([^\"]+)\" ]]; then
+        if [[ ! -s "${BASH_REMATCH[1]}" ]]; then
+          echo "missing rewritten archive ${BASH_REMATCH[1]}" >&2
+          exit 1
+        fi
+      fi
+    done < "${tap_dir}/Formula/vlz.rb"
     ;;
 esac
 """
@@ -83,8 +91,19 @@ def test_checks_formula_against_local_archives(tmp_path: Path) -> None:
     assert proc.returncode == 0, proc.stderr
     checked = Path(env["FAKE_BREW_FORMULA_COPY"]).read_text(encoding="utf-8")
     assert _DOWNLOADS not in checked
-    for name in _ARCHIVES:
-        assert f'url "file://{archive_dir.resolve()}/{name}"' in checked
+    rewritten_urls = [
+        line.split('url "', 1)[1].rstrip('"')
+        for line in checked.splitlines()
+        if 'url "file://' in line
+    ]
+    assert len(rewritten_urls) == len(_ARCHIVES)
+    for name, url in zip(_ARCHIVES, rewritten_urls, strict=True):
+        local_name = Path(url.removeprefix("file://")).name
+        # Homebrew Version.detect reads a trailing arch token such as
+        # aarch64 as version 64 once the GitHub download path is gone.
+        stem = local_name.removesuffix(".tar.gz")
+        assert not stem[-1].isdigit()
+        assert name.removesuffix(".tar.gz") in stem
     log = Path(env["FAKE_BREW_LOG"]).read_text(encoding="utf-8")
     assert "style verilyze/tap/vlz" in log
     assert "audit --strict verilyze/tap/vlz" in log
