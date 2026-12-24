@@ -446,7 +446,8 @@ package-level reachability only.
 Use `--reachability-mode tier-b` only for cheaper package-level scans.
 Evidence appears only when the CVE provider lists advisory symbols (mostly
 OSV-shaped data) and your first-party source references them. Findings stay
-listed even when `reachable` is `false`.
+listed even when `reachable` is `false`. When reachability is unknown, JSON
+omits `reachable` rather than writing `null`.
 
 ### What does `symbol_usage: not_found` mean?
 
@@ -1047,10 +1048,11 @@ contribute packages to the CVE lookup phase even when other manifests fail.
 (`scanned_transitive`, `scanned_direct_only`, `failed_parse`,
 `failed_resolution`), and error detail when applicable.
 
-**Exit code 2:** If any manifest requires transitive resolution and cannot be
-satisfied (or cannot be parsed), the scan exits **2** after rendering the report
-for manifests that succeeded. A consolidated summary on stderr lists all failed
-manifests at the end of the run (easy to find in CI logs).
+**Exit code 4:** If any manifest requires transitive resolution and cannot be
+satisfied (or cannot be parsed), the scan exits **4** after rendering the report
+for manifests that succeeded. FR-010 precedence is `4 > 5 > 6 > 86 > 0`. A
+consolidated summary on stderr lists all failed manifests at the end of the
+run (easy to find in CI logs).
 
 **`--fail-fast`:** Stops manifest processing on the first blocking parse or
 resolution failure and skips CVE lookup. Applies only to manifest

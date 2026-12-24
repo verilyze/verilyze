@@ -68,6 +68,7 @@ CARGO_FOR_CLEAN ?= cargo +stable
 .PHONY: cli-contract
 
 .PHONY: benchmark-gate
+.PHONY: check-public-repo-pins public-repo-benchmark
 .PHONY: check-reproducible-build
 .PHONY: check-report-schema
 .PHONY: deb rpm aur apk docker
@@ -141,6 +142,8 @@ help:
 	@echo "    make check-pylock-dev  - Offline validate committed pylock.dev.toml"
 
 	@echo "    make check-report-schema - Validate JSON report schema (DOC-005)"
+	@echo "    make check-public-repo-pins - Offline W5-4 public-repo pin file check"
+	@echo "    make public-repo-benchmark - W5-4 live public-repo proof (nightly/manual)"
 	@echo "    make check-reproducible-build - Two clean release builds; SHA-256 match (NFR-006)"
 	@echo "    make fmt-check      - Verify Rust formatting (cargo fmt --check)"
 	@echo "    make fmt           - Auto-format Rust code (cargo fmt)"
@@ -619,6 +622,17 @@ check-report-schema: debug venv-test-ready
 benchmark-gate: release setup
 	@$(MAKE_RUN_LEAF) benchmark-gate -- "$(SCRIPTS_DIR)/benchmark-gate.sh"
 
+# check-public-repo-pins: offline W5-4 pin-file shape check (no clone).
+check-public-repo-pins: venv-test-ready
+	@$(MAKE_RUN_LEAF) check-public-repo-pins -- \
+	  "$(SCRIPTS_DIR)/public-repo-benchmark.sh" --check-pins
+
+# public-repo-benchmark: W5-4 live proof on pinned public repos.
+# Not in check-fast/check-parallel. Nightly + manual.
+public-repo-benchmark: release setup
+	@$(MAKE_RUN_LEAF) public-repo-benchmark -- \
+	  env VLZ_BIN="$(VLZ_RELEASE)" "$(SCRIPTS_DIR)/public-repo-benchmark.sh"
+
 # check-reproducible-build: NFR-006 / HC-6 -- two clean release builds must match.
 # Not in check-fast/check-parallel (two full release compiles). Nightly + release CI.
 check-reproducible-build: setup
@@ -713,6 +727,7 @@ check-fast-parallel: check-doc-diagrams \
             check-github-action-pin-comments \
             check-renovate-rust-constraint \
             check-fuzz-target-parity \
+            check-public-repo-pins \
             deny-check \
             cargo-check fmt-check \
             clippy \
@@ -738,6 +753,7 @@ check-parallel: check-doc-diagrams \
        check-license-config \
        check-renovate-rust-constraint \
        check-fuzz-target-parity \
+       check-public-repo-pins \
        deny-check \
        check-third-party-licenses \
        check-sbom \

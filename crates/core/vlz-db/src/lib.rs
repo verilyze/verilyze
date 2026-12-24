@@ -535,11 +535,15 @@ pub struct AffectedRange {
 pub struct CveRecord {
     pub id: String,
     /// Primary CVSS score (latest version available; FR-034).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cvss_score: Option<f32>,
     /// CVSS version used for cvss_score.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cvss_version: Option<CvssVersion>,
     pub description: String,
-    pub reachable: Option<bool>, // filled later by reachability analysis
+    /// Reachability flag (FR-032). None means unknown; omit on the wire.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reachable: Option<bool>,
     /// OSV advisory symbol hints when present (Tier C, best-available).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub advisory_symbols: Vec<String>,
@@ -996,6 +1000,39 @@ mod tests {
         let json = serde_json::to_string(&d).unwrap();
         assert!(!json.contains("in_kev"));
         assert!(!json.contains("epss"));
+    }
+
+    #[test]
+    fn cve_record_omits_unknown_reachable_and_cvss() {
+        let c = CveRecord {
+            id: "CVE-2023-1234".to_string(),
+            cvss_score: None,
+            cvss_version: None,
+            description: "desc".to_string(),
+            reachable: None,
+            advisory_symbols: Vec::new(),
+            evidence: Vec::new(),
+            symbol_usage: None,
+            affected_ranges: Vec::new(),
+            in_kev: None,
+            epss: None,
+            epss_percentile: None,
+            match_explain: None,
+        };
+        let value = serde_json::to_value(&c).unwrap();
+        let obj = value.as_object().unwrap();
+        assert!(!obj.contains_key("reachable"));
+        assert!(!obj.contains_key("cvss_score"));
+        assert!(!obj.contains_key("cvss_version"));
+        let loaded: CveRecord = serde_json::from_value(value).unwrap();
+        assert!(loaded.reachable.is_none());
+        assert!(loaded.cvss_score.is_none());
+        assert!(loaded.cvss_version.is_none());
+        let from_null: CveRecord = serde_json::from_str(
+            r#"{"id":"CVE-2023-1234","description":"desc","reachable":null}"#,
+        )
+        .unwrap();
+        assert!(from_null.reachable.is_none());
     }
 
     #[test]

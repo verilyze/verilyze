@@ -70,6 +70,8 @@ pair it with a dedicated tool for those.
 | OpenSSF `MAL-*` malicious package findings | Yes |
 | Baseline gate (new findings only) | Yes |
 | Markdown and GitLab dependency scanning reports | Yes |
+| Homebrew, Scoop, winget, cargo-binstall, pre-commit | Yes |
+| Public-repo proof harness (findings, coverage, time) | Yes |
 | Dependency paths and dev / prod scope | Planned (W6-1) |
 | SBOM dependency graph | Planned (W6-2) |
 | Maven resolution without a lock file | Planned (W6-3) |
@@ -79,3 +81,34 @@ pair it with a dedicated tool for those.
 | License policy | Later (HC-1) |
 | Container, IaC, secret scanning | Non-goal |
 | Hosted dashboard or auto pull request bot | Non-goal |
+
+## Measured proof (W5-4)
+
+Default `vlz scan --format json` on SHA-pinned public repositories.
+This is not the NFR-001 `--benchmark` fixture gate, which always reports
+zero CVEs. Pins live in
+[`tests/benchmark/public-repos.toml`](../tests/benchmark/public-repos.toml).
+Re-run with `make public-repo-benchmark` (nightly workflow
+`public-repo-benchmark-nightly.yml`; not part of default CI). Offline pin
+shape is `make check-public-repo-pins`.
+
+Finding counts follow the OSV corpus at scan time. Scan times are wall
+clock for the isolated JSON scan on the measurement host.
+
+Measured 2026-12-24 with `vlz 0.16.0` plus the omit-unknown JSON fix.
+Lock-first pins require exit 0 or 86 and `scanned_transitive` coverage.
+The express pin is lock-less JavaScript and must exit 4 with
+`failed_resolution`.
+
+| Pin | Coverage | Exit | Findings | CVEs | Scan ms |
+|-----|----------|------|----------|------|---------|
+| [sharkdp/fd](https://github.com/sharkdp/fd) `d5e53849` | lock-first | 0 | 0 | 0 | 1625 |
+| [Kludex/starlette](https://github.com/Kludex/starlette) `a82d6354` | lock-first | 86 | 4 | 11 | 3042 |
+| [tj/commander.js](https://github.com/tj/commander.js) `6d7d1143` | lock-first | 86 | 1 | 1 | 5379 |
+| [spf13/cobra](https://github.com/spf13/cobra) `7e347144` | lock-first | 0 | 0 | 0 | 406 |
+| [symfony/demo](https://github.com/symfony/demo) `2057831c` | lock-first | 0 | 0 | 0 | 2440 |
+| [expressjs/express](https://github.com/expressjs/express) `43fca52d` | lock-less fail-closed | 4 | 0 | 0 | 7 |
+
+This host had no `go` on `PATH`, so the cobra scan recorded `go_sum`.
+When `go` is available, a default Go scan uses `go list -m all` and the
+harness records `go_list`.

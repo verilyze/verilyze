@@ -19,7 +19,9 @@ or that describe data already implied by v1 (for example `match`, W3-1) are
 added to the current version. Every other addition requires a new path.
 Objects use `additionalProperties: false`, so a validator pinned to an older
 copy of v1 rejects reports that carry a newer optional field; validate
-against the published schema at the release you run.
+against the published schema at the release you run. Unknown `reachable`,
+`cvss_score`, and `cvss_version` values are omitted; a missing field means
+unknown.
 
 Validate locally:
 
