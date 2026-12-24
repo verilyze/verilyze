@@ -13,6 +13,11 @@ set -euo pipefail
 readonly TAP_NAME="verilyze/tap"
 readonly FORMULA_NAME="${TAP_NAME}/vlz"
 readonly RELEASE_URL_PREFIX="https://github.com/verilyze/verilyze/releases/download/"
+# Homebrew Version.detect reads a trailing arch token such as aarch64 as
+# version 64 once the GitHub releases/download path is rewritten to file://.
+# Keep the published archive name, and point the draft check at a local
+# basename whose stem ends with this tag instead of a digit.
+readonly HOMEBREW_CHECK_ARCHIVE_TAG="bin"
 # GitHub-hosted Ubuntu runners install Homebrew here and leave it off PATH.
 readonly DEFAULT_LINUXBREW_PREFIX="/home/linuxbrew/.linuxbrew"
 
@@ -78,9 +83,11 @@ cleanup() {
 trap cleanup EXIT
 
 tap_work="${work}/tap"
-mkdir -p "${tap_work}/Formula"
+archive_work="${work}/archives"
+mkdir -p "${tap_work}/Formula" "${archive_work}"
 
-# Rewrite every release archive URL to the matching local archive.
+# Rewrite every release archive URL to a local archive whose stem does not
+# end in a digit, so brew test sees the release version on macOS.
 while IFS= read -r line; do
   if [[ "${line}" =~ url\ \"${RELEASE_URL_PREFIX}[^\"]+/([^\"]+)\" ]]; then
     archive="${BASH_REMATCH[1]}"
@@ -88,7 +95,13 @@ while IFS= read -r line; do
       echo "error: missing archive ${archive} in ${archive_dir}" >&2
       exit 1
     fi
-    line="${line%%url \"*}url \"file://${archive_dir}/${archive}\""
+    if [[ "${archive}" != *.tar.gz ]]; then
+      echo "error: Homebrew archive is not a .tar.gz: ${archive}" >&2
+      exit 1
+    fi
+    local_archive="${archive%.tar.gz}-${HOMEBREW_CHECK_ARCHIVE_TAG}.tar.gz"
+    ln -s "${archive_dir}/${archive}" "${archive_work}/${local_archive}"
+    line="${line%%url \"*}url \"file://${archive_work}/${local_archive}\""
   fi
   printf '%s\n' "${line}"
 done < "${formula}" > "${tap_work}/Formula/vlz.rb"
