@@ -15,3 +15,10 @@ The duration ceiling is `BENCHMARK_MAX_MS` in
 
 Gate logs stay quiet by default (no FR-022a path dump or fixture `Wrote`
 line). Set `VLZ_CHECK_VERBOSE=1` to stream that chatter.
+
+## Public-repo proof pins (W5-4)
+
+SHA-pinned public repositories for findings, coverage honesty, and scan
+time live in [`../public-repos.toml`](../public-repos.toml). Validate the
+pin file with `make check-public-repo-pins`. The live clone and scan is
+`make public-repo-benchmark` (nightly or manual, not default CI).

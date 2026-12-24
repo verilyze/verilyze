@@ -1917,7 +1917,13 @@ release if scan or remediator paths change substantially.
   silence those). With `VLZ_CHECK_VERBOSE=1` (including the
   `benchmark-nightly` workflow when debug logging is enabled) it streams
   that chatter. Keep one-line `duration_ms` / pass status for direct
-  `make benchmark-gate` runs. Debugging a specific
+  `make benchmark-gate` runs. The W5-4 public-repo proof harness is
+  `make public-repo-benchmark` (nightly or manual, not default CI). Offline
+  pin-file shape is `make check-public-repo-pins` and is part of
+  `check-fast`. The live target clones SHA-pinned public repos from
+  [`tests/benchmark/public-repos.toml`](tests/benchmark/public-repos.toml)
+  and records findings, coverage honesty, and scan time. It refuses to run
+  as root or when `/etc/verilyze.conf` is present. Debugging a specific
   test: `RUST_LOG=info cargo test -p vlz --features vlz/testing -- --show-output`.
   Comments show **current** coverage for the PR head, not a diff versus
   `main`.

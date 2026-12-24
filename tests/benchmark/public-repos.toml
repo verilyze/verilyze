@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Travis Post <post.travis@gmail.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# SHA-pinned public repositories for the W5-4 proof harness.
+# Lock-first pins must keep a usable lock file at the pinned commit.
+# The express pin is lock-less JavaScript and must fail closed.
+
+[[repos]]
+name = "fd"
+url = "https://github.com/sharkdp/fd"
+sha = "d5e53849ce96ee1dd8a9a8daa50942bc820d7811"
+coverage = "lock-first"
+license = "MIT OR Apache-2.0"
+notes = "Rust crate with Cargo.toml and Cargo.lock"
+
+[[repos]]
+name = "starlette"
+url = "https://github.com/Kludex/starlette"
+sha = "a82d6354056b4a4e6454d95868677077b7fbb60d"
+coverage = "lock-first"
+license = "BSD-3-Clause"
+notes = "Python app with pyproject.toml and uv.lock"
+
+[[repos]]
+name = "commander.js"
+url = "https://github.com/tj/commander.js"
+sha = "6d7d1143f1a681dae2116f216cf255212a6208f8"
+coverage = "lock-first"
+license = "MIT"
+notes = "JavaScript CLI with package.json and package-lock.json"
+
+[[repos]]
+name = "cobra"
+url = "https://github.com/spf13/cobra"
+sha = "7e347144575b042e329f09a3d14110197f6d293a"
+coverage = "lock-first"
+license = "Apache-2.0"
+notes = "Go module with go.mod and go.sum"
+
+[[repos]]
+name = "symfony-demo"
+url = "https://github.com/symfony/demo"
+sha = "2057831c670e25acfd093d3bf07ed4646f0f37fd"
+coverage = "lock-first"
+license = "MIT"
+notes = "PHP app with composer.json and composer.lock"
+
+[[repos]]
+name = "express"
+url = "https://github.com/expressjs/express"
+sha = "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+coverage = "lock-less-fail-closed"
+license = "MIT"
+notes = "Lock-less JavaScript honesty pin; default scan must exit 4"

@@ -210,6 +210,7 @@ Cloud Agents use [`.cursor/environment.json`](.cursor/environment.json):
 | Ship PR pipeline | [`.cursor/skills/verilyze-ship-pr/SKILL.md`](.cursor/skills/verilyze-ship-pr/SKILL.md) (explicit user request only) |
 | crates.io publish | CONTRIBUTING "crates.io" and "Adding a new production crate"; [scripts/crates_publish.py](scripts/crates_publish.py) auto-discovers publishable crates (no manual allowlist); `make check-crates-publish` |
 | CI gate quiet / verbose | This file "CI gate quietness"; CONTRIBUTING "CI check debug output"; [`scripts/lib/check-quiet-env.sh`](scripts/lib/check-quiet-env.sh); `benchmark-gate` reference |
+| Public-repo proof (W5-4) | `make check-public-repo-pins`; live `make public-repo-benchmark` (nightly/manual); [`docs/why-verilyze.md`](docs/why-verilyze.md) |
 | AI learnings (`ai-learnings` / type `Learning`) | [ai-learnings.md](.cursor/skills/pre-merge-check/ai-learnings.md) |
 | Rust toolchain / MSRV | CONTRIBUTING "Rust toolchain and MSRV policy"; PRD NFR-027; [`packaging/obs/distro-rust.toml`](packaging/obs/distro-rust.toml); `make check-distro-rust` |
 | Roadmap              | [docs/ROADMAP.md](docs/ROADMAP.md); this file "Roadmap and product boundaries" |

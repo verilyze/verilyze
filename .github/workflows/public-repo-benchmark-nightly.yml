@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 Travis Post <post.travis@gmail.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+---
+# Nightly W5-4 public-repo proof harness. Not part of default CI.
+
+name: Public repo benchmark nightly
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  public-repo-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+
+      - name: Cache Python venvs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .venv-test
+          key: >-
+            ${{ format('{0}-python-{1}-venvs-test-{2}', runner.os,
+            steps.python.outputs.python-version, hashFiles('Makefile',
+            'pyproject.toml')) }}
+          restore-keys: |
+            ${{ runner.os }}-python-${{ steps.python.outputs.python-version }}-venvs-test-
+
+      - name: Install Rust (rust-toolchain.toml)
+        run: |
+          set -euo pipefail
+          rustc -vV
+          cargo -V
+
+      - name: Install gitleaks
+        run: ./scripts/ci-install-gitleaks.sh
+
+      - name: Bootstrap test venv
+        run: make setup
+
+      - name: Build vlz release
+        run: make release
+
+      - name: Run public-repo proof harness (W5-4)
+        env:
+          VLZ_CHECK_VERBOSE: ${{ runner.debug == '1' && '1' || '' }}
+        run: make public-repo-benchmark
+
+      - name: Upload public-repo proof reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-repo-benchmark
+          path: reports/public-repo-benchmark/
+          retention-days: 90
+          if-no-files-found: warn

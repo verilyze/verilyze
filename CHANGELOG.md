@@ -10,11 +10,27 @@ Human-readable release notes for each version.
 
 ## [Unreleased]
 
+### Added
+
+- **Public-repo proof harness (roadmap W5-4):** `make public-repo-benchmark`
+  clones SHA-pinned public repositories and records findings, coverage
+  honesty, and scan time. Offline pin-file shape is
+  `make check-public-repo-pins`. Nightly results upload from
+  `public-repo-benchmark-nightly.yml`. This is separate from the NFR-001
+  `--benchmark` fixture gate.
+
 ### Changed
 
 - GHCR version tags, and `:latest` for a stable release, now appear only
   after the GitHub Release is public. `cargo install vlz` still publishes
   before that GitHub Release.
+
+### Fixed
+
+- JSON CVE records omit `reachable`, `cvss_score`, and `cvss_version` when
+  the value is unknown, matching `schemas/v1/report.json`. A missing field
+  still loads as unknown. Reports that previously wrote JSON `null` for
+  those fields now validate against the schema.
 
 ## [0.16.0] - 2026-12-23
 
