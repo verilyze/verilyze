@@ -53,7 +53,8 @@ never suppresses findings by default.
 - **SBOM / VEX:** Scan export supports CycloneDX 1.6, SPDX 3.0, and OpenVEX.
   Inventory-only export (no CVE matching) uses `vlz export-sbom`. Import via
   `--from-sbom` or discovered allowlisted names. VEX consume uses `--from-vex`
-  (see FAQ).
+  (see FAQ). Scheduled GitHub and GitLab recipes re-scan a released SBOM
+  and VEX (W5-5; see [examples/](../examples/)).
 - **PR reports:** `--format markdown` writes a step-summary or merge-request
   comment body. `--format gitlab` writes a GitLab dependency scanning
   report (FR-051). Both list every finding, including baseline-known CVEs.

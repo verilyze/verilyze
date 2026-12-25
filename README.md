@@ -98,8 +98,10 @@ vlz fix --dry-run /path/to/python-project
 ```
 
 CI samples: [examples/github-action-vlz-scan.yml](examples/github-action-vlz-scan.yml),
-[examples/gitlab-ci-vlz-scan.yml](examples/gitlab-ci-vlz-scan.yml), and the
-composite action under `.github/actions/vlz-scan`.
+[examples/gitlab-ci-vlz-scan.yml](examples/gitlab-ci-vlz-scan.yml),
+[examples/github-action-vlz-sbom-monitor.yml](examples/github-action-vlz-sbom-monitor.yml),
+[examples/gitlab-ci-vlz-sbom-monitor.yml](examples/gitlab-ci-vlz-sbom-monitor.yml),
+and the composite action under `.github/actions/vlz-scan`.
 
 ## How it works
 
