@@ -1,0 +1,247 @@
+# SPDX-FileCopyrightText: 2026 Travis Post <post.travis@gmail.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Example: scheduled re-scan of a released SBOM (roadmap W5-5).
+# Copy into .github/workflows/ and remove `if: false` when ready.
+#
+# Scan an empty directory and pass absolute --from-sbom / --from-vex paths.
+# A scan of the checkout would also discover locks and allowlisted SBOMs.
+# Relative --from-sbom paths join the scan root; --from-vex is opened as given.
+#
+# The composite action .github/actions/vlz-scan scans the checkout and cannot
+# pass --from-sbom or --from-vex. Use this recipe to monitor a released
+# inventory. Repeat the job for each supported release SBOM/VEX pair.
+#
+# Scheduled workflows run from the default branch only.
+# Do not restore ~/.cache/verilyze. Default CVE TTL is 5 days and KEV/EPSS
+# snapshot TTL is 1 day. --cache-ttl-secs only affects new cache writes.
+#
+# VEX consume filters on --vex-product-id (or [vex].product_id). --project-id
+# does not enable that filter. Set VEX_PRODUCT_ID to the product id written
+# in the released VEX.
+#
+# Optional, commented in the scan step:
+# - Omit --from-vex only when that release published no VEX. A configured
+#   missing VEX path exits 2.
+# - Signed VEX: --allow-unsigned-vex false and a sibling {vex}.sigstore.json.
+#   Pass the explicit value false; a bare --allow-unsigned-vex means true.
+# - --exit-on-kev. A baseline does not hide a KEV finding (FR-050).
+# - --offline after vlz db import. Exit 6 fails the job.
+# - --baseline with the previous JSON report for this same released SBOM.
+#   Finding identity ignores version and path, so do not reuse one baseline
+#   across releases. The first run has no baseline. A missing baseline exits 2.
+
+name: vlz released SBOM monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  monitor-released-sbom:
+    if: false # enable when ready
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VLZ_VERSION: "0.17.0"
+      # Committed inventory from the default-branch checkout.
+      RELEASED_SBOM: releases/current/inventory.cdx.json
+      RELEASED_VEX: releases/current/inventory.openvex.json
+      VEX_PRODUCT_ID: pkg:generic/app@1.0.0
+      PROJECT_ID: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download, verify, and extract vlz
+        id: install-vlz
+        env:
+          VERSION: ${{ env.VLZ_VERSION }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "invalid VLZ_VERSION: ${VERSION}" >&2
+            exit 1
+          fi
+          case "${RUNNER_OS}" in
+            Linux)
+              case "${RUNNER_ARCH}" in
+                X64) platform="linux-x86_64" ;;
+                ARM64) platform="linux-aarch64" ;;
+                *)
+                  echo "unsupported Linux runner architecture: ${RUNNER_ARCH}" >&2
+                  exit 1
+                  ;;
+              esac
+              archive="vlz-${VERSION}-${platform}.tar.gz"
+              ;;
+            *)
+              echo "this sample installs the Linux release archive" >&2
+              exit 1
+              ;;
+          esac
+          base="https://github.com/verilyze/verilyze/releases/download/v${VERSION}"
+          work="${RUNNER_TEMP}/vlz-install"
+          mkdir -p "${work}"
+          cd "${work}"
+          curl -fsSL -O "${base}/SHA256SUMS"
+          curl -fsSL -O "${base}/${archive}"
+          curl -fsSL -O "${base}/${archive}.sigstore.json"
+          curl -fsSL -O "${base}/${archive}.intoto.jsonl"
+          line="$(awk -v name="${archive}" '$2 == name { print; found = 1 }
+            END { if (!found) exit 1 }' SHA256SUMS)" || {
+            echo "missing SHA256SUMS entry for ${archive}" >&2
+            exit 1
+          }
+          printf '%s\n' "${line}" | sha256sum -c --status
+          # INSTALL.md: verify the archive before extraction.
+          cosign verify-blob \
+            --bundle "${archive}.sigstore.json" \
+            --certificate-identity-regexp 'https://github.com/.*/.github/workflows/release.yml@.*' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "${archive}"
+          cosign verify-blob-attestation \
+            --bundle "${archive}.intoto.jsonl" \
+            --new-bundle-format \
+            --type slsaprovenance \
+            --certificate-identity-regexp 'https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@.*' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "${archive}"
+          tar -xzf "${archive}"
+          chmod +x "vlz-${VERSION}-${platform}/bin/vlz"
+          echo "vlz_bin=${work}/vlz-${VERSION}-${platform}/bin/vlz" >> "${GITHUB_OUTPUT}"
+
+      - name: Check released inventory paths
+        run: |
+          set -euo pipefail
+          if [[ ! -f "${RELEASED_SBOM}" ]]; then
+            echo "released SBOM not found: ${RELEASED_SBOM}" >&2
+            exit 1
+          fi
+          if [[ ! -f "${RELEASED_VEX}" ]]; then
+            echo "released VEX not found: ${RELEASED_VEX}" >&2
+            exit 1
+          fi
+          # Optional: download inventory published with a release, then
+          # verify that publisher's checksums before scanning.
+          # gh release download "v1.2.3" --pattern 'inventory.cdx.json' \
+          #   --pattern 'inventory.cdx.json.sha256'
+          # sha256sum -c inventory.cdx.json.sha256
+
+      - name: Scan released SBOM
+        id: vlz-scan
+        continue-on-error: true
+        env:
+          VLZ_BIN: ${{ steps.install-vlz.outputs.vlz_bin }}
+          REPORT_JSON: ${{ runner.temp }}/vlz-monitor.json
+          REPORT_SARIF: ${{ runner.temp }}/vlz-monitor.sarif
+          REPORT_MD: ${{ runner.temp }}/vlz-monitor.md
+        run: |
+          set -uo pipefail
+          sbom_abs="$(realpath "${RELEASED_SBOM}")"
+          vex_abs="$(realpath "${RELEASED_VEX}")"
+          monitor_dir="$(mktemp -d)"
+          scan_exit=0
+          # Optional baseline (FR-050), same released SBOM only:
+          # restore the previous vlz-monitor.json, fail if that restore
+          # fails after the first run, then add --baseline previous.json.
+          "${VLZ_BIN}" scan "${monitor_dir}" \
+            --from-sbom "${sbom_abs}" \
+            --from-vex "${vex_abs}" \
+            --vex-product-id "${VEX_PRODUCT_ID}" \
+            --project-id "${PROJECT_ID}" \
+            --format json \
+            --output "${REPORT_JSON}" \
+            --report "sarif:${REPORT_SARIF}" \
+            --report "markdown:${REPORT_MD}" || scan_exit=$?
+          # Optional gates: --exit-on-kev, --offline, --allow-unsigned-vex false
+          echo "scan_exit=${scan_exit}" >> "${GITHUB_OUTPUT}"
+          echo "sbom_abs=${sbom_abs}" >> "${GITHUB_OUTPUT}"
+          exit "${scan_exit}"
+
+      - name: Write markdown step summary
+        if: always() && steps.vlz-scan.outcome != 'cancelled'
+        env:
+          REPORT_MD: ${{ runner.temp }}/vlz-monitor.md
+        run: |
+          set -euo pipefail
+          if [[ -s "${REPORT_MD}" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            cat "${REPORT_MD}" >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+      - name: Upload monitor reports
+        if: always() && steps.vlz-scan.outcome != 'cancelled'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: vlz-sbom-monitor
+          path: |
+            ${{ runner.temp }}/vlz-monitor.json
+            ${{ runner.temp }}/vlz-monitor.sarif
+            ${{ runner.temp }}/vlz-monitor.md
+          if-no-files-found: warn
+
+      - name: Require SBOM coverage and enforce scan exit
+        if: always() && steps.vlz-scan.outcome != 'cancelled'
+        env:
+          SCAN_EXIT: ${{ steps.vlz-scan.outputs.scan_exit }}
+          REPORT_JSON: ${{ runner.temp }}/vlz-monitor.json
+          SBOM_ABS: ${{ steps.vlz-scan.outputs.sbom_abs }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SCAN_EXIT}" ]]; then
+            echo "scan exit code was not recorded" >&2
+            exit 1
+          fi
+          if [[ ! -s "${REPORT_JSON}" ]]; then
+            echo "monitor JSON report is missing" >&2
+            if [[ "${SCAN_EXIT}" != "0" ]]; then
+              exit "${SCAN_EXIT}"
+            fi
+            exit 1
+          fi
+          python3 - "${REPORT_JSON}" "${SBOM_ABS}" <<'PY'
+          import json
+          import os
+          import sys
+
+          report_path, sbom_path = sys.argv[1], sys.argv[2]
+          want = os.path.realpath(sbom_path)
+          with open(report_path, encoding="utf-8") as handle:
+              report = json.load(handle)
+          entries = report.get("manifest_coverage") or []
+          matched = False
+          for entry in entries:
+              path = entry.get("path") or ""
+              resolved = os.path.realpath(path) if path else ""
+              if resolved != want and path != sbom_path:
+                  print(
+                      f"unexpected manifest in monitor coverage: {path}",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+              if entry.get("status") != "scanned_transitive":
+                  print(
+                      "released SBOM coverage status is "
+                      f"{entry.get('status')}",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+              matched = True
+          if not matched:
+              print(
+                  "released SBOM missing from manifest_coverage",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+          PY
+          exit "${SCAN_EXIT}"

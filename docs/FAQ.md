@@ -19,6 +19,7 @@ matrix.
 - [CLI contract (cross-OS)](#cli-contract-cross-os)
 - [Gate only on new findings (baseline, FR-050)](#gate-only-on-new-findings-baseline-fr-050)
 - [Markdown and GitLab reports (FR-051)](#markdown-and-gitlab-reports-fr-051)
+- [Scheduled SBOM monitor (W5-5)](#scheduled-sbom-monitor-w5-5)
 - [Docker](#docker)
 - [Commit signing](#commit-signing)
 
@@ -63,7 +64,10 @@ CI samples (NFR-014): GitHub -- [examples/github-action-vlz-scan.yml](../example
 and `.github/actions/vlz-scan`; GitLab -- [examples/gitlab-ci-vlz-scan.yml](../examples/gitlab-ci-vlz-scan.yml)
 (build from source or a release binary, SARIF/JSON artifacts, GitLab
 dependency scanning report, FR-010 via `scripts/ci-enforce-scan-exit.sh`
-when present). The `gitlab` and `markdown` report types need a vlz that
+when present). Scheduled re-scan of a released SBOM:
+[examples/github-action-vlz-sbom-monitor.yml](../examples/github-action-vlz-sbom-monitor.yml)
+and [examples/gitlab-ci-vlz-sbom-monitor.yml](../examples/gitlab-ci-vlz-sbom-monitor.yml)
+(W5-5). The `gitlab` and `markdown` report types need a vlz that
 includes FR-051; releases through 0.15.0 do not. Prefer JSON
 (DOC-005) for custom Code Quality wrappers. Markdown and GitLab reports
 are FR-051.
@@ -223,6 +227,53 @@ findings only after a successful job. See
 That sample builds vlz from the checkout. Its release-binary job stays
 off until `VLZ_VERSION` is a release that includes FR-051, and it fails
 if the installed binary does not support `--report gitlab:`.
+
+## Scheduled SBOM monitor (W5-5)
+
+### How do I re-scan a released SBOM on a schedule?
+
+Copy [examples/github-action-vlz-sbom-monitor.yml](../examples/github-action-vlz-sbom-monitor.yml)
+or [examples/gitlab-ci-vlz-sbom-monitor.yml](../examples/gitlab-ci-vlz-sbom-monitor.yml)
+and enable the job. The recipes install `vlz` 0.17.0, verify the archive
+checksum and Cosign bundles, then scan an empty directory with absolute
+`--from-sbom` and `--from-vex` paths. Scanning the checkout would also
+discover locks and allowlisted SBOM names. Relative `--from-sbom` paths
+join the scan root. The composite action scans the checkout and cannot
+pass these flags.
+
+```sh
+monitor_dir="$(mktemp -d)"
+vlz scan "${monitor_dir}" \
+  --from-sbom /abs/path/to/released.cdx.json \
+  --from-vex /abs/path/to/released.openvex.json \
+  --vex-product-id "pkg:generic/app@1.0.0" \
+  --format json --output vlz-monitor.json
+```
+
+Set `--vex-product-id` to the product id written in the released VEX.
+VEX consume filters on that id (or `[vex].product_id`). `--project-id`
+does not enable the consume filter. Omit `--from-vex` only when that
+release published no VEX. A configured missing VEX path exits 2.
+
+The job fails when the released SBOM path is missing. After the scan it
+requires a JSON `manifest_coverage` entry for that SBOM with status
+`scanned_transitive`, then re-raises the `vlz` exit code. An empty but
+valid SBOM can otherwise exit 0.
+
+Do not restore `~/.cache/verilyze`. Default CVE TTL is 5 days and
+KEV/EPSS snapshot TTL is 1 day, so an ephemeral runner fetches current
+provider data. Airgap consumers import a corpus with `vlz db import` and
+add `--offline`. Exit 6 fails the job. `--exit-on-kev` is an opt-in; a
+baseline does not hide a KEV finding (FR-050).
+
+An optional baseline uses the previous JSON report for this same released
+SBOM. Finding identity ignores version and path, so do not reuse one
+baseline across releases. The first run omits `--baseline`. A missing
+baseline file exits 2. Repeat the job for each supported release.
+
+GitHub runs the sample from a daily schedule and `workflow_dispatch`.
+Scheduled workflows run from the default branch. GitLab, after enablement,
+runs on a schedule pipeline and also allows a manual pipeline.
 
 ## Docker
 

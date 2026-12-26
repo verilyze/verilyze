@@ -10,6 +10,13 @@ Human-readable release notes for each version.
 
 ## [Unreleased]
 
+### Added
+
+- **Released SBOM monitor recipes (roadmap W5-5):** GitHub and GitLab
+  samples re-scan a released SBOM on a schedule with `--from-sbom` and
+  `--from-vex`. The job scans an empty directory so the current checkout
+  stays out of the released inventory.
+
 ## [0.17.0] - 2026-12-24
 
 ### Added

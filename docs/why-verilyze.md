@@ -49,6 +49,8 @@ non-goals).
   hosted account.
 - For pull request automation without a bot, see the `vlz fix --format diff`
   recipes in [examples/](../examples/).
+- To re-scan a released SBOM on a schedule without a hosted monitor, see
+  the W5-5 recipes in [examples/](../examples/).
 
 verilyze does not scan container images, infrastructure as code, or secrets;
 pair it with a dedicated tool for those.
