@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-FROM gcr.io/oss-fuzz-base/base-builder-rust@sha256:51f55e3806c7f4d44e012d9bf054662428f58e68cfbf83c8d819cdef57fe08bd
+FROM gcr.io/oss-fuzz-base/base-builder-rust@sha256:8a0bf96cbd755ae274d9841aa27c7d2f6fa18e5362e50c9cf304e9d6bc0ca92c
 COPY . $SRC/verilyze
 WORKDIR $SRC/verilyze
 COPY .clusterfuzzlite/build.sh $SRC/
