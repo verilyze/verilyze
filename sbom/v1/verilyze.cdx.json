@@ -345,11 +345,11 @@
       "version": "2.0.2"
     },
     {
-      "bom-ref": "pkg:cargo/async-trait@0.1.92",
+      "bom-ref": "pkg:cargo/async-trait@0.1.94",
       "name": "async-trait",
-      "purl": "pkg:cargo/async-trait@0.1.92",
+      "purl": "pkg:cargo/async-trait@0.1.94",
       "type": "library",
-      "version": "0.1.92"
+      "version": "0.1.94"
     },
     {
       "bom-ref": "pkg:cargo/atomic-waker@1.1.2",
@@ -1409,11 +1409,11 @@
       "version": "0.2.1"
     },
     {
-      "bom-ref": "pkg:cargo/proc-macro2@1.0.107",
+      "bom-ref": "pkg:cargo/proc-macro2@1.0.112",
       "name": "proc-macro2",
-      "purl": "pkg:cargo/proc-macro2@1.0.107",
+      "purl": "pkg:cargo/proc-macro2@1.0.112",
       "type": "library",
-      "version": "1.0.107"
+      "version": "1.0.112"
     },
     {
       "bom-ref": "pkg:cargo/quick-xml@0.43.0",
