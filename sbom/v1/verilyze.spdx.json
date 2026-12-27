@@ -358,9 +358,9 @@
     {
       "@type": "Package",
       "name": "async-trait",
-      "packageUrl": "pkg:cargo/async-trait@0.1.94",
-      "spdxId": "urn:spdx.dev:pkg-cargo-async-trait-0-1-94",
-      "versionInfo": "0.1.94"
+      "packageUrl": "pkg:cargo/async-trait@0.1.95",
+      "spdxId": "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
+      "versionInfo": "0.1.95"
     },
     {
       "@type": "Package",
