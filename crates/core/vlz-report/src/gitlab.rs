@@ -256,6 +256,8 @@ mod tests {
                 },
                 severity,
             )],
+            scope: None,
+            dependency_paths: Vec::new(),
         }
     }
 

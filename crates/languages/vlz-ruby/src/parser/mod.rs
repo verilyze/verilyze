@@ -80,10 +80,19 @@ impl Parser for RubyManifestParser {
             }
             _ => (Vec::new(), Vec::new()),
         };
+        let roots = if name == "Gemfile" || name == "gems.rb" {
+            crate::graph::gemfile_roots(&content)
+        } else if name == "Gemfile.lock" || name == "gems.locked" {
+            crate::graph::gemfile_lock_graph(&content).0
+        } else {
+            Vec::new()
+        };
         Ok(DependencyGraph {
             packages,
             parsed_dependencies,
             manifest_path: Some(manifest.to_path_buf()),
+            roots,
+            ..Default::default()
         })
     }
 }

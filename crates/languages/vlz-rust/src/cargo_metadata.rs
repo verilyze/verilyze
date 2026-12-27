@@ -38,10 +38,10 @@ pub fn parse_cargo_metadata_packages(
     Ok(packages)
 }
 
-/// Run `cargo metadata` for the given manifest (absolute path). Uses spawn_blocking.
-pub async fn run_cargo_metadata(
+/// Run `cargo metadata` and return the raw JSON. Uses spawn_blocking.
+pub async fn run_cargo_metadata_json(
     manifest_path: &Path,
-) -> Result<Vec<vlz_db::Package>, ResolverError> {
+) -> Result<String, ResolverError> {
     let manifest_path = manifest_path.to_path_buf();
     let manifest_str = manifest_path.to_str().ok_or_else(|| {
         ResolverError::Resolve(
@@ -79,7 +79,14 @@ pub async fn run_cargo_metadata(
         ));
     }
 
-    let stdout = String::from_utf8_lossy(&output.stdout);
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// Run `cargo metadata` for the given manifest (absolute path). Uses spawn_blocking.
+pub async fn run_cargo_metadata(
+    manifest_path: &Path,
+) -> Result<Vec<vlz_db::Package>, ResolverError> {
+    let stdout = run_cargo_metadata_json(manifest_path).await?;
     parse_cargo_metadata_packages(&stdout)
 }
 

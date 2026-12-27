@@ -63,6 +63,15 @@ never suppresses findings by default.
   count toward the CVSS / EPSS exit; matching uses ecosystem, package name,
   and advisory id or alias, ignoring version and manifest path. KEV exits
   ignore the baseline (FR-050; see FAQ).
+- **Scope and dependency paths (W6-1):** JSON / SARIF / plain / markdown /
+  HTML findings emit `scope` and `dependency_paths` when the lock graph is
+  known. Honesty by format: Cargo.lock and cargo metadata edges; npm /
+  yarn / pnpm / bun.lock maps; poetry / uv / pdm / Pipfile lock tables;
+  composer.lock `require`; Gemfile.lock SPECS; NuGet lock `dependencies`;
+  Dart paths only for directs; Go roots from `go.mod` without `go mod graph`
+  (no transitive paths); Gradle lock configurations for scope only; Maven
+  stays direct-only until W6-3; SBOM omits graph fields until W6-2.
+  `--scope-gate production` is opt-in and never hides listed findings.
 - **Cache integrity:** The RedB CVE cache seals every entry (SHA-256 by
   default, ML-DSA-65 / FIPS 204 with the `integrity-fips204` build feature).
   `vlz db verify` exits 1 on tamper; `vlz db migrate` seals older caches. See

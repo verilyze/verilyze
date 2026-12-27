@@ -127,6 +127,7 @@ pub struct ResolvedLockFiles {
     pub package_declarations:
         HashMap<vlz_db::Package, Vec<vlz_db::PackageDeclarationLocation>>,
     pub lock_paths: Vec<PathBuf>,
+    pub graph: vlz_manifest_parser::ResolvedGraph,
 }
 
 /// Parse and union all applicable lock files for `manifest_path`.
@@ -164,6 +165,7 @@ pub fn resolve_lock_files(
     let mut seen: HashSet<(String, String)> = HashSet::new();
     let mut any_success = false;
     let mut last_err = None;
+    let mut graph = vlz_manifest_parser::ResolvedGraph::default();
 
     for lock_path in &lock_paths {
         match std::fs::read_to_string(lock_path) {
@@ -174,6 +176,27 @@ pub fn resolve_lock_files(
                 ) {
                     Ok((pkgs, parsed)) => {
                         any_success = true;
+                        let (roots, edges, warnings) =
+                            crate::graph::python_lock_graph(
+                                lock_path, &content,
+                            );
+                        let scope_hints = if lock_path
+                            .file_name()
+                            .and_then(|n| n.to_str())
+                            == Some("Pipfile.lock")
+                        {
+                            crate::graph::pipfile_lock_scope_hints(&content)
+                        } else {
+                            Vec::new()
+                        };
+                        graph.merge_from(
+                            &vlz_manifest_parser::ResolvedGraph {
+                                roots,
+                                edges,
+                                warnings,
+                                scope_hints,
+                            },
+                        );
                         let lock_decls =
                             lock_declarations_from_parsed(&parsed);
                         for pkg in pkgs {
@@ -215,6 +238,7 @@ pub fn resolve_lock_files(
         package_source_paths,
         package_declarations,
         lock_paths,
+        graph,
     }))
 }
 

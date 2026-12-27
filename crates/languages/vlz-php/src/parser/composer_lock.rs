@@ -150,7 +150,7 @@ fn is_path_or_vcs_only(entry: &ComposerLockPackage) -> bool {
     false
 }
 
-fn normalize_composer_version(version: &str) -> String {
+pub(crate) fn normalize_composer_version(version: &str) -> String {
     let trimmed = version.trim();
     trimmed
         .strip_prefix('v')

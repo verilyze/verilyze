@@ -6,13 +6,16 @@
 
 mod cargo_metadata;
 mod finder;
+mod graph;
 mod parser;
 mod reachability;
 mod resolver;
 #[cfg(feature = "tier-d")]
 mod tier_d;
 
-pub use cargo_metadata::{parse_cargo_metadata_packages, run_cargo_metadata};
+pub use cargo_metadata::{
+    parse_cargo_metadata_packages, run_cargo_metadata, run_cargo_metadata_json,
+};
 pub use finder::{
     RUST_LOCK_FILE_NAME, RUST_MANIFEST_NAME, RustManifestFinder,
 };

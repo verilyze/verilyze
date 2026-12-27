@@ -127,10 +127,23 @@ fn parse_lock_path(
         parse_gradle_lock_with_declarations(&content, lock_path)
             .map_err(|e| ResolverError::Resolve(e.to_string()))?
     };
+    let scope_hints = if crate::parser::is_verification_metadata(
+        lock_path.file_name().and_then(|n| n.to_str()).unwrap_or(""),
+    ) {
+        Vec::new()
+    } else {
+        crate::graph::gradle_lock_roots(&content)
+    };
     Ok(CachedResolution {
         packages,
         package_declarations: lock_declarations_from_parsed(&parsed),
         package_source_paths: HashMap::new(),
+        graph: vlz_manifest_parser::ResolvedGraph {
+            roots: Vec::new(),
+            edges: Vec::new(),
+            warnings: Vec::new(),
+            scope_hints,
+        },
     })
 }
 
@@ -215,6 +228,7 @@ async fn gated_pm_resolve(
                 packages,
                 package_declarations: HashMap::new(),
                 package_source_paths: HashMap::new(),
+                ..Default::default()
             })
         }
         JavaManifestKind::Gradle | JavaManifestKind::GradleLock => {
@@ -254,6 +268,7 @@ async fn gated_pm_resolve(
                 packages,
                 package_declarations: HashMap::new(),
                 package_source_paths: HashMap::new(),
+                ..Default::default()
             })
         }
     }
@@ -285,6 +300,15 @@ impl Resolver for JavaResolver {
                 direct_only_reason: None,
                 package_declarations,
                 resolved_lock_paths: vec![manifest_path.clone()],
+                graph: vlz_manifest_parser::ResolvedGraph {
+                    roots: Vec::new(),
+                    edges: Vec::new(),
+                    warnings: Vec::new(),
+                    scope_hints: crate::graph::gradle_lock_roots(
+                        &std::fs::read_to_string(manifest_path)
+                            .map_err(ResolverError::Io)?,
+                    ),
+                },
                 ..Default::default()
             });
         }
@@ -295,6 +319,8 @@ impl Resolver for JavaResolver {
             let mut all_packages = Vec::new();
             let mut all_declarations = HashMap::new();
             let mut seen_packages = HashSet::new();
+            let mut merged_graph =
+                vlz_manifest_parser::ResolvedGraph::default();
             for lock_path in &lock_paths {
                 let cache_key = lock_path.to_string_lossy().to_string();
                 let resolution = {
@@ -319,6 +345,7 @@ impl Resolver for JavaResolver {
                     }
                 }
                 all_declarations.extend(resolution.package_declarations);
+                merged_graph.merge_from(&resolution.graph);
             }
             if !all_packages.is_empty() {
                 let package_declarations = resolve_declarations_for_packages(
@@ -332,6 +359,7 @@ impl Resolver for JavaResolver {
                     direct_only_reason: None,
                     package_declarations,
                     resolved_lock_paths: lock_paths,
+                    graph: merged_graph,
                     ..Default::default()
                 });
             }
@@ -596,6 +624,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: Some(root.join("pom.xml")),
+            ..Default::default()
         };
         let resolver = JavaResolver::new();
         let ctx = ResolveContext {
@@ -644,6 +673,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: Some(root.join("build.gradle")),
+            ..Default::default()
         };
         let resolver = JavaResolver::new();
         let ctx = ResolveContext {
@@ -678,6 +708,7 @@ mod tests {
             packages: Vec::new(),
             parsed_dependencies: Vec::new(),
             manifest_path: Some(PathBuf::from("pom.xml")),
+            ..Default::default()
         };
         let result = resolver
             .resolve(&graph, &ResolveContext::default())
@@ -698,6 +729,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: None,
+            ..Default::default()
         };
         assert!(
             resolver
@@ -721,6 +753,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: Some(lock.clone()),
+            ..Default::default()
         };
         let resolver = JavaResolver::new();
         let result = resolver
@@ -729,6 +762,26 @@ mod tests {
             .unwrap();
         assert_eq!(result.packages.len(), 1);
         assert_eq!(result.resolved_lock_paths, vec![lock]);
+        assert!(
+            result.graph.roots.is_empty(),
+            "gradle.lockfile entries are not path roots: {:?}",
+            result.graph.roots
+        );
+        assert!(
+            result
+                .graph
+                .scope_hints
+                .iter()
+                .any(|h| h.package.name == "com.a:b"),
+            "gradle.lockfile scopes must be retained as hints: {:?}",
+            result.graph.scope_hints
+        );
+        let view = result.graph.view_for(&result.packages[0]);
+        assert!(
+            view.dependency_paths.is_empty(),
+            "gradle.lockfile must not invent one-hop paths: {:?}",
+            view.dependency_paths
+        );
     }
 
     #[tokio::test]
@@ -749,6 +802,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: Some(pom),
+            ..Default::default()
         };
         let resolver = JavaResolver::new();
         let ctx = ResolveContext {
@@ -778,6 +832,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: Some(root.join("build.gradle")),
+            ..Default::default()
         };
         let resolver = JavaResolver::new();
         let ctx = ResolveContext {
@@ -810,6 +865,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: Some(root.join("build.gradle")),
+            ..Default::default()
         };
         let resolver = JavaResolver::new();
         let ctx = ResolveContext {
@@ -838,6 +894,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: Some(root.join("build.gradle")),
+            ..Default::default()
         };
         let resolver = JavaResolver::new();
         let ctx = ResolveContext {
@@ -901,6 +958,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: Some(root.join("build.gradle")),
+            ..Default::default()
         };
         let resolver = JavaResolver::new();
         let ctx = ResolveContext {
@@ -931,6 +989,7 @@ mod tests {
             }],
             parsed_dependencies: vec![],
             manifest_path: Some(pom),
+            ..Default::default()
         };
         let resolver = JavaResolver::new();
         let ctx = ResolveContext::default();

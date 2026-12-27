@@ -38,6 +38,7 @@ serde = "1.0"
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(tmp.join("Cargo.toml")),
+        ..Default::default()
     };
     let resolver = CargoResolver::new();
     let ctx = ResolveContext::default();
@@ -82,6 +83,7 @@ serde = "1.0"
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(tmp.join("Cargo.toml")),
+        ..Default::default()
     };
     let resolver = CargoResolver::new();
     let ctx = ResolveContext {
@@ -128,6 +130,7 @@ edition = "2021"
         packages: vec![],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(tmp.join("Cargo.toml")),
+        ..Default::default()
     };
     let resolver = CargoResolver::new();
     let result = resolver

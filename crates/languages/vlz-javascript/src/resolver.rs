@@ -105,10 +105,18 @@ fn parse_lock_path(
         }
     };
     let lock_declarations = lock_declarations_from_parsed(&parsed);
+    let (roots, edges, warnings) =
+        crate::graph::lock_graph_for(name, &content);
     Ok(CachedResolution {
         packages,
         package_declarations: lock_declarations,
         package_source_paths: HashMap::new(),
+        graph: vlz_manifest_parser::ResolvedGraph {
+            roots,
+            edges,
+            warnings,
+            ..Default::default()
+        },
     })
 }
 
@@ -351,6 +359,7 @@ impl Resolver for JsResolver {
                     direct_only_reason: None,
                     package_declarations,
                     resolved_lock_paths: vec![lock_path],
+                    graph: resolution.graph,
                     ..Default::default()
                 };
                 if all_names.len() > 1 {
@@ -400,6 +409,7 @@ impl Resolver for JsResolver {
                     depth: ResolutionDepth::Transitive,
                     direct_only_reason: None,
                     package_declarations,
+                    graph: resolution.graph,
                     ..Default::default()
                 })
             }
@@ -543,6 +553,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("package.json")),
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         let result = resolver
@@ -576,6 +587,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("package.json")),
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         let err = resolver
@@ -607,6 +619,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("package.json")),
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         let ctx = ResolveContext {
@@ -650,6 +663,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("package.json")),
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         let ctx = ResolveContext {
@@ -696,6 +710,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("package.json")),
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         let ctx = ResolveContext {
@@ -731,6 +746,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("package.json")),
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         let ctx = ResolveContext {
@@ -823,6 +839,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("package.json")),
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         let yarn = resolver
@@ -891,6 +908,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("package.json")),
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         let result = resolver
@@ -911,6 +929,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: None,
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         let err = resolver
@@ -965,7 +984,6 @@ mod tests {
     }
 
     #[cfg(unix)]
-    #[cfg(unix)]
     #[allow(clippy::await_holding_lock)] // intentional: serialize temp_env PATH
     async fn resolve_with_fake_pm_path(
         bin_dir: &std::path::Path,
@@ -1008,6 +1026,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(proj.path().join("package.json")),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             allow_dependency_code_execution: true,
@@ -1100,6 +1119,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("package.json")),
+            ..Default::default()
         };
         let resolver = JsResolver::new();
         resolver.poison_lock_cache_for_test();
@@ -1132,6 +1152,7 @@ mod tests {
             packages: Vec::new(),
             parsed_dependencies: Vec::new(),
             manifest_path: Some(proj.path().join("package.json")),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             allow_dependency_code_execution: true,
@@ -1172,6 +1193,7 @@ mod tests {
                 }],
                 parsed_dependencies: Vec::new(),
                 manifest_path: Some(proj.path().join("package.json")),
+                ..Default::default()
             };
             let ctx = ResolveContext {
                 allow_dependency_code_execution: true,
@@ -1185,6 +1207,11 @@ mod tests {
             assert!(
                 result.packages.iter().any(|p| p.name == "lodash"),
                 "pm={pm} packages={:?}",
+                result.packages
+            );
+            assert!(
+                result.packages.iter().any(|p| p.name == "lodash"),
+                "ephemeral {pm} resolve must keep packages: {:?}",
                 result.packages
             );
         }
@@ -1207,6 +1234,68 @@ mod tests {
             r#"{"packages":{"lodash":["lodash@4.17.21",{},"h"]}}"#,
         )
         .await;
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn ephemeral_npm_resolve_keeps_lock_graph() {
+        let bin_dir = tempfile::tempdir().unwrap();
+        install_fake_pm_lock_writer(
+            bin_dir.path(),
+            "npm",
+            "package-lock.json",
+            r#"{
+              "lockfileVersion": 3,
+              "packages": {
+                "": {"dependencies": {"foo": "1.0.0"}},
+                "node_modules/foo": {
+                  "version": "1.0.0",
+                  "dependencies": {"bar": "2.0.0"}
+                },
+                "node_modules/bar": {"version": "2.0.0"}
+              }
+            }"#,
+        );
+        let proj = tempfile::tempdir().unwrap();
+        std::fs::write(
+            proj.path().join("package.json"),
+            r#"{"name":"a","packageManager":"npm@10","dependencies":{"foo":"1.0.0"}}"#,
+        )
+        .unwrap();
+        let graph = DependencyGraph {
+            packages: vec![Package {
+                name: "foo".into(),
+                version: "1.0.0".into(),
+                ecosystem: Some(NPM_ECOSYSTEM.into()),
+                ..Default::default()
+            }],
+            parsed_dependencies: Vec::new(),
+            manifest_path: Some(proj.path().join("package.json")),
+            roots: vec![vlz_manifest_parser::GraphRoot {
+                package: Package {
+                    name: "foo".into(),
+                    version: "1.0.0".into(),
+                    ecosystem: Some(NPM_ECOSYSTEM.into()),
+                    ..Default::default()
+                },
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            }],
+            ..Default::default()
+        };
+        let ctx = ResolveContext {
+            allow_dependency_code_execution: true,
+            ..Default::default()
+        };
+        let result = resolve_with_fake_pm_path(bin_dir.path(), &graph, &ctx)
+            .await
+            .unwrap();
+        assert!(
+            result.graph.edges.iter().any(|edge| {
+                edge.from.name == "foo" && edge.to.name == "bar"
+            }),
+            "ephemeral npm lock edges must be retained: {:?}",
+            result.graph
+        );
     }
 
     #[cfg(unix)]
@@ -1234,6 +1323,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(proj.path().join("package.json")),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             allow_dependency_code_execution: true,

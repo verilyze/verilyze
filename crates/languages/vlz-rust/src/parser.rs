@@ -7,6 +7,7 @@ use std::path::Path;
 use vlz_db::{CRATES_IO_ECOSYSTEM, DeclarationKind};
 
 use crate::finder::RUST_LOCK_FILE_NAME;
+use crate::graph::cargo_toml_roots;
 use vlz_manifest_parser::{
     DependencyGraph, ParsedDependency, Parser, ParserError,
     scan_toml_section_deps,
@@ -200,6 +201,7 @@ impl Parser for CargoTomlParser {
                 packages: Vec::new(),
                 parsed_dependencies: Vec::new(),
                 manifest_path: Some(manifest.to_path_buf()),
+                ..Default::default()
             });
         }
         let content = tokio::fs::read_to_string(manifest).await?;
@@ -207,6 +209,7 @@ impl Parser for CargoTomlParser {
             ParserError::Parse(format!("Cargo.toml parse error: {}", e))
         })?;
 
+        let mut roots = cargo_toml_roots(&content)?;
         let mut parsed_dependencies =
             parse_cargo_toml_with_declarations(&content, manifest)?;
 
@@ -222,6 +225,9 @@ impl Parser for CargoTomlParser {
                 if let Ok(c) =
                     tokio::fs::read_to_string(&member_manifest).await
                 {
+                    if let Ok(member_roots) = cargo_toml_roots(&c) {
+                        roots.extend(member_roots);
+                    }
                     let member_parsed = parse_cargo_toml_with_declarations(
                         &c,
                         &member_manifest,
@@ -247,6 +253,8 @@ impl Parser for CargoTomlParser {
             packages,
             parsed_dependencies,
             manifest_path: Some(manifest.to_path_buf()),
+            roots,
+            ..Default::default()
         })
     }
 }

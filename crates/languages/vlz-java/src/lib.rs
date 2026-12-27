@@ -8,6 +8,7 @@ mod coordinate;
 mod finder;
 mod gradle_cli;
 mod gradle_root;
+mod graph;
 mod lock_names;
 mod maven_cli;
 mod parser;

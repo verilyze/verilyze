@@ -28,6 +28,7 @@ fn go_mod_without_go_exits_fr022_error() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(tmp.join("go.mod")),
+        ..Default::default()
     };
     let resolver = GoResolver::new();
     let ctx = ResolveContext::default();
@@ -63,6 +64,7 @@ fn go_mod_without_go_fallback_direct_only() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(tmp.join("go.mod")),
+        ..Default::default()
     };
     let resolver = GoResolver::new();
     let ctx = ResolveContext {
@@ -102,6 +104,7 @@ async fn go_mod_offline_direct_only() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(tmp.join("go.mod")),
+        ..Default::default()
     };
     let resolver = GoResolver::new();
     let ctx = ResolveContext {
@@ -125,6 +128,7 @@ async fn go_mod_empty_requires_transitive_not_fr022_when_go_available() {
         packages: vec![],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(tmp.join("go.mod")),
+        ..Default::default()
     };
     let resolver = GoResolver::new();
     let result = resolver

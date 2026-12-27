@@ -31,6 +31,7 @@ pub fn graph_from_packages(
         packages,
         parsed_dependencies,
         manifest_path,
+        ..Default::default()
     }
 }
 

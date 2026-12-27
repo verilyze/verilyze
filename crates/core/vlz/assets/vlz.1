@@ -229,6 +229,22 @@ Only CVEs with
 .Cm reachable: true
 count toward exit 86 and SARIF results (FR-032).
 Plain and JSON keep the full finding list. Default off.
+.It Fl -scope-gate Ar gate
+Count finding scopes toward exit 86:
+.Cm all
+(default) or
+.Cm production
+(FR-052).
+.Cm production
+still counts
+.Cm production ,
+.Cm optional ,
+and
+.Cm unknown
+scopes.
+Development-only findings stay listed.
+KEV exits ignore this gate.
+Invalid values exit 2.
 .It Fl -baseline Ar path
 Prior
 .Cm vlz scan --format json
@@ -565,6 +581,12 @@ Accepted false values:
 .Cm no ,
 .Cm off .
 Plain and JSON keep the full finding list.
+.It Ev VLZ_SCOPE_GATE
+.Cm all
+(default) or
+.Cm production
+(FR-052).
+Invalid values exit 2.
 .It Ev VLZ_BASELINE
 Prior JSON report for the baseline gate (FR-050; see
 .Fl -baseline ) .

@@ -14,6 +14,7 @@ pub use composer_json::{
     is_packagist_package_name, parse_composer_json,
     parse_composer_json_with_declarations,
 };
+pub(crate) use composer_lock::normalize_composer_version;
 pub use composer_lock::{
     parse_composer_lock, parse_composer_lock_with_declarations,
 };
@@ -79,10 +80,21 @@ impl Parser for PhpManifestParser {
             }
             _ => (Vec::new(), Vec::new()),
         };
+        let roots = if name == "composer.json" {
+            crate::graph::composer_json_roots(&content).unwrap_or_default()
+        } else if name == "composer.lock" {
+            crate::graph::composer_lock_graph(&content)
+                .map(|g| g.0)
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        };
         Ok(DependencyGraph {
             packages,
             parsed_dependencies,
             manifest_path: Some(manifest.to_path_buf()),
+            roots,
+            ..Default::default()
         })
     }
 }

@@ -173,6 +173,8 @@ pub fn graph_with_central_package_versions(
         packages,
         parsed_dependencies,
         manifest_path: graph.manifest_path.clone(),
+        roots: graph.roots.clone(),
+        edges: graph.edges.clone(),
     }
 }
 
@@ -275,6 +277,7 @@ mod tests {
             ],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(nested.join("App.csproj")),
+            ..Default::default()
         };
         let filled = graph_with_central_package_versions(&graph, Some(&scan));
         assert_eq!(filled.packages[0].version, "1.0.0");

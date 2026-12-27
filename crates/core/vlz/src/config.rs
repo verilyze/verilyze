@@ -31,6 +31,12 @@ fn user_relative_path(path: &Path) -> String {
 /// Maximum allowed parallel queries (FR-012).
 pub const MAX_PARALLEL_QUERIES: usize = 50;
 
+/// Default `--scope-gate` value: count every finding (W6-1).
+pub const DEFAULT_SCOPE_GATE: &str = "all";
+
+/// `--scope-gate production`: development-only findings stay listed (W6-1).
+pub const SCOPE_GATE_PRODUCTION: &str = "production";
+
 /// Maximum allowed concurrent manifest resolutions (FR-012a).
 pub const MAX_PARALLEL_RESOLUTIONS: usize = 32;
 
@@ -185,6 +191,8 @@ pub struct EffectiveConfig {
     /// When true, only `reachable: true` CVEs count toward exit 86 and SARIF
     /// results (FR-032). Plain/JSON keep the full finding list. Default false.
     pub exit_on_reachable: bool,
+    /// `all` (default) or `production`. Production counts production, optional, and unknown.
+    pub scope_gate: String,
     /// Prior JSON report for the baseline gate (FR-050). Relative paths
     /// resolve against the current working directory.
     pub baseline: Option<PathBuf>,
@@ -240,6 +248,7 @@ impl Default for EffectiveConfig {
             severity: vlz_report::SeverityConfig::default(),
             reachability_mode: DEFAULT_REACHABILITY_MODE,
             exit_on_reachable: false,
+            scope_gate: DEFAULT_SCOPE_GATE.to_string(),
             baseline: None,
             vex: vlz_report::VexConfig::default(),
             no_vex: false,
@@ -292,6 +301,8 @@ struct FileConfig {
     reachability_mode: Option<String>,
     #[serde(rename = "exit_on_reachable")]
     exit_on_reachable: Option<bool>,
+    #[serde(rename = "scope_gate")]
+    scope_gate: Option<String>,
     #[serde(rename = "baseline")]
     baseline: Option<String>,
     #[serde(rename = "keep_ephemeral_venv")]
@@ -336,6 +347,11 @@ pub enum ConfigError {
     #[error("Invalid reachability mode '{value}' (from {origin})")]
     InvalidReachabilityMode { value: String, origin: String },
 
+    #[error(
+        "Invalid scope gate '{value}' (from {origin}); expected all or production"
+    )]
+    InvalidScopeGate { value: String, origin: String },
+
     #[error("Invalid exploitability setting: {message}")]
     InvalidExploitability { message: String },
 
@@ -374,6 +390,7 @@ const KNOWN_FILE_CONFIG_KEYS: &[&str] = &[
     "providers",
     "reachability_mode",
     "exit_on_reachable",
+    "scope_gate",
     "baseline",
     "keep_ephemeral_venv",
     "allow_dependency_code_execution",
@@ -481,6 +498,9 @@ fn apply_file_config_inner(
     }
     if let Some(v) = parsed.exit_on_reachable {
         cfg.exit_on_reachable = v;
+    }
+    if let Some(gate) = parsed.scope_gate {
+        cfg.scope_gate = parse_scope_gate(&gate, source)?;
     }
     if let Some(p) = parsed.baseline {
         cfg.baseline = nonempty_path(&p);
@@ -829,6 +849,21 @@ fn apply_toml_severity_table(
         if let Some(v) = tbl.get("low_min").and_then(|v| v.as_float()) {
             thresholds.low_min = v as f32;
         }
+    }
+}
+
+/// Parse `scope_gate` (`all` or `production`).
+pub fn parse_scope_gate(
+    value: &str,
+    origin: &str,
+) -> Result<String, ConfigError> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "all" => Ok(DEFAULT_SCOPE_GATE.to_string()),
+        "production" => Ok(SCOPE_GATE_PRODUCTION.to_string()),
+        _ => Err(ConfigError::InvalidScopeGate {
+            value: value.to_string(),
+            origin: origin.to_string(),
+        }),
     }
 }
 
@@ -1353,6 +1388,9 @@ pub fn load_with_reachability_overrides(
     if let Some(v) = env_exit_on_reachable() {
         cfg.exit_on_reachable = v;
     }
+    if let Some(gate) = env_scope_gate()? {
+        cfg.scope_gate = gate;
+    }
     if let Some(p) = env_baseline() {
         cfg.baseline = Some(p);
     }
@@ -1752,6 +1790,17 @@ pub fn env_exit_on_reachable() -> Option<bool> {
     } else {
         None
     }
+}
+
+/// `VLZ_SCOPE_GATE` (`all` or `production`). Invalid values fail closed.
+pub fn env_scope_gate() -> Result<Option<String>, ConfigError> {
+    let Ok(v) = std::env::var("VLZ_SCOPE_GATE") else {
+        return Ok(None);
+    };
+    if v.trim().is_empty() {
+        return Ok(None);
+    }
+    parse_scope_gate(&v, "VLZ_SCOPE_GATE").map(Some)
 }
 
 /// `Some(path)` unless `raw` is empty or whitespace (FR-050 `baseline`).
@@ -4140,6 +4189,72 @@ ttl_secs = 3600
         });
         temp_env::with_var("VLZ_EXIT_ON_REACHABLE", Some("maybe"), || {
             assert_eq!(env_exit_on_reachable(), None);
+        });
+    }
+
+    #[test]
+    fn scope_gate_default_is_all() {
+        temp_env::with_var_unset("VLZ_SCOPE_GATE", || {
+            let cfg = load_with_reachability(None, None, None, None);
+            assert_eq!(cfg.scope_gate, DEFAULT_SCOPE_GATE);
+        });
+    }
+
+    #[test]
+    fn scope_gate_from_config_file() {
+        let dir = test_tempdir();
+        let config_path = dir.path().join("verilyze.conf");
+        std::fs::write(&config_path, "scope_gate = \"production\"\n")
+            .expect("write config");
+        let cfg = load_with_reachability(
+            Some(config_path.to_str().expect("path utf-8")),
+            None,
+            None,
+            None,
+        );
+        assert_eq!(cfg.scope_gate, SCOPE_GATE_PRODUCTION);
+    }
+
+    #[test]
+    fn scope_gate_env_overrides_config_file() {
+        let dir = test_tempdir();
+        let config_path = dir.path().join("verilyze.conf");
+        std::fs::write(&config_path, "scope_gate = \"all\"\n")
+            .expect("write config");
+        temp_env::with_var("VLZ_SCOPE_GATE", Some("production"), || {
+            let cfg = load_with_reachability(
+                Some(config_path.to_str().expect("path utf-8")),
+                None,
+                None,
+                None,
+            );
+            assert_eq!(cfg.scope_gate, SCOPE_GATE_PRODUCTION);
+        });
+    }
+
+    #[test]
+    fn scope_gate_invalid_file_value_returns_error() {
+        let dir = test_tempdir();
+        let config_path = dir.path().join("verilyze.conf");
+        std::fs::write(&config_path, "scope_gate = \"dev\"\n")
+            .expect("write config");
+        let result = load_parallel_test(
+            Some(config_path.to_str().expect("path utf-8")),
+            None,
+            None,
+            None,
+            None,
+        );
+        assert!(matches!(result, Err(ConfigError::InvalidScopeGate { .. })));
+    }
+
+    #[test]
+    fn env_scope_gate_invalid_returns_error() {
+        temp_env::with_var("VLZ_SCOPE_GATE", Some("dev"), || {
+            assert!(matches!(
+                env_scope_gate(),
+                Err(ConfigError::InvalidScopeGate { .. })
+            ));
         });
     }
 

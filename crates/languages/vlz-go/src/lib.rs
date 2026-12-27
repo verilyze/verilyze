@@ -5,6 +5,7 @@
 #![deny(unsafe_code)]
 
 mod finder;
+mod graph;
 mod parser;
 mod reachability;
 mod resolver;

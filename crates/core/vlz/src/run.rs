@@ -770,6 +770,7 @@ pub async fn run(args: Cli) -> Result<i32> {
             tls_crl_bundle: cli_tls_crl_bundle_scan,
             reachability_mode: _cli_reachability_mode_scan,
             exit_on_reachable,
+            scope_gate: cli_scope_gate,
             scan_exclude_dir: cli_scan_exclude_dir_scan,
             lock_file: cli_lock_files_scan,
             from_sbom: cli_from_sbom_scan,
@@ -938,6 +939,15 @@ pub async fn run(args: Cli) -> Result<i32> {
             }
             if exit_on_reachable {
                 effective.exit_on_reachable = true;
+            }
+            if let Some(gate) = cli_scope_gate {
+                match crate::config::parse_scope_gate(&gate, "--scope-gate") {
+                    Ok(parsed) => effective.scope_gate = parsed,
+                    Err(err) => {
+                        error!("{err}");
+                        return Ok(EXIT_MISCONFIGURATION);
+                    }
+                }
             }
             if let Some(path) = cli_baseline {
                 effective.baseline = Some(std::path::PathBuf::from(path));
@@ -1230,6 +1240,7 @@ pub async fn run(args: Cli) -> Result<i32> {
                     "exit_on_reachable = {}\n",
                     cfg.exit_on_reachable
                 ));
+                write_stdout(&format!("scope_gate = {}\n", cfg.scope_gate));
                 write_stdout(&format!(
                     "baseline = {}\n",
                     cfg.baseline
@@ -2470,6 +2481,69 @@ async fn run_lsp(
     Ok(EXIT_SUCCESS)
 }
 
+fn report_graph_fields(
+    graph: &vlz_manifest_parser::ResolvedGraph,
+    pkg: &vlz_db::Package,
+) -> (Option<String>, Vec<Vec<vlz_report::DependencyPathHop>>) {
+    let view = graph.view_for(pkg);
+    let scope = match view.scope {
+        vlz_manifest_parser::DependencyScope::Unknown => None,
+        other => Some(other.as_str().to_string()),
+    };
+    let dependency_paths = view
+        .dependency_paths
+        .into_iter()
+        .map(|path| {
+            path.into_iter()
+                .map(|hop| vlz_report::DependencyPathHop {
+                    name: hop.name,
+                    version: hop.version,
+                    ecosystem: hop.ecosystem,
+                })
+                .collect()
+        })
+        .collect();
+    (scope, dependency_paths)
+}
+
+fn apply_graph_dependency_kind(
+    graph: &vlz_manifest_parser::ResolvedGraph,
+    pkg: &vlz_db::Package,
+    plan: &mut vlz_remediate::UpgradePlan,
+) {
+    if graph.roots.is_empty() {
+        return;
+    }
+    let is_root = graph.roots.iter().any(|root| {
+        vlz_manifest_parser::packages_equivalent(&root.package, pkg)
+    });
+    if is_root {
+        plan.dependency_kind = vlz_remediate::DependencyKind::Direct;
+        return;
+    }
+    let view = graph.view_for(pkg);
+    if view.dependency_paths.iter().any(|path| path.len() > 1) {
+        plan.dependency_kind = vlz_remediate::DependencyKind::Transitive;
+    }
+}
+
+fn findings_meeting_scope_gate(
+    findings: &[(vlz_db::Package, Vec<vlz_db::CveRecord>)],
+    graph: &vlz_manifest_parser::ResolvedGraph,
+    scope_gate: &str,
+) -> Vec<(vlz_db::Package, Vec<vlz_db::CveRecord>)> {
+    if scope_gate != crate::config::SCOPE_GATE_PRODUCTION {
+        return findings.to_vec();
+    }
+    findings
+        .iter()
+        .filter(|(pkg, _)| {
+            graph.view_for(pkg).scope.counts_toward_production_gate()
+        })
+        .cloned()
+        .collect()
+}
+
 /// Runs the scan pipeline; returns the exit code to use (0, 1, 3, 4, 86, etc.).
 #[allow(clippy::too_many_arguments)]
 async fn run_scan(
@@ -2508,6 +2582,7 @@ async fn run_scan(
     let packages_to_check = resolved.packages_to_check;
     let manifest_coverage = resolved.manifest_coverage;
     let skip_cve_phase = resolved.skip_cve_phase;
+    let resolved_graph = resolved.resolved_graph;
 
     let reporter: Box<dyn vlz_report::Reporter> =
         if format.eq_ignore_ascii_case("json") {
@@ -2780,14 +2855,19 @@ async fn run_scan(
         let new_cves: usize = exit_findings.iter().map(|(_, r)| r.len()).sum();
         (new_cves, marks.known_count())
     });
+    let gated_exit_findings = findings_meeting_scope_gate(
+        &exit_findings,
+        &resolved_graph,
+        &effective.scope_gate,
+    );
     let meeting_threshold: usize =
         crate::exploitability::count_threshold_union_meeting_gated(
-            &exit_findings,
+            &gated_exit_findings,
             effective.min_score,
             effective.exploitability.min_epss,
             effective.exit_on_reachable,
         );
-    let epss_matching: usize = exit_findings
+    let epss_matching: usize = gated_exit_findings
         .iter()
         .flat_map(|(_, recs)| recs.iter())
         .filter(|cve| {
@@ -2843,11 +2923,18 @@ async fn run_scan(
                     .unwrap_or_else(|_| decl.path.clone());
             }
             vlz_db::dedupe_sort_declarations(&mut declarations);
-            let upgrade_plan = vlz_remediate::plan_upgrade_for_finding(
+            let mut upgrade_plan = vlz_remediate::plan_upgrade_for_finding(
                 &pkg,
                 &declarations,
                 &recs,
             );
+            apply_graph_dependency_kind(
+                &resolved_graph,
+                &pkg,
+                &mut upgrade_plan,
+            );
+            let (scope, dependency_paths) =
+                report_graph_fields(&resolved_graph, &pkg);
             let with_severity: Vec<_> = recs
                 .into_iter()
                 .map(|cve| {
@@ -2865,6 +2952,8 @@ async fn run_scan(
                 declarations,
                 upgrade_plan,
                 cves: with_severity,
+                scope,
+                dependency_paths,
             }
         })
         .collect();
@@ -2900,11 +2989,18 @@ async fn run_scan(
                     .unwrap_or_else(|_| decl.path.clone());
             }
             vlz_db::dedupe_sort_declarations(&mut declarations);
-            let upgrade_plan = vlz_remediate::plan_upgrade_for_finding(
+            let mut upgrade_plan = vlz_remediate::plan_upgrade_for_finding(
                 &pkg,
                 &declarations,
                 &recs,
             );
+            apply_graph_dependency_kind(
+                &resolved_graph,
+                &pkg,
+                &mut upgrade_plan,
+            );
+            let (scope, dependency_paths) =
+                report_graph_fields(&resolved_graph, &pkg);
             let with_severity: Vec<_> = recs
                 .into_iter()
                 .map(|cve| {
@@ -2922,6 +3018,8 @@ async fn run_scan(
                 declarations,
                 upgrade_plan,
                 cves: with_severity,
+                scope,
+                dependency_paths,
             }
         })
         .collect();
@@ -3129,6 +3227,7 @@ struct ScanFixOutcome {
     sbom_only_packages: std::collections::HashSet<vlz_db::Package>,
     findings: Vec<(vlz_db::Package, Vec<vlz_db::CveRecord>)>,
     exit_code: i32,
+    resolved_graph: vlz_manifest_parser::ResolvedGraph,
 }
 
 /// Packages whose only discovery language is SBOM (FR-041 never-apply).
@@ -3180,6 +3279,7 @@ async fn scan_findings_for_fix(
             sbom_only_packages: Default::default(),
             findings: vec![],
             exit_code: EXIT_MISSING_PACKAGE_MANAGER,
+            resolved_graph: Default::default(),
         });
     }
 
@@ -3188,6 +3288,7 @@ async fn scan_findings_for_fix(
     let pkg_declarations = resolved.pkg_declarations;
     let pkg_contexts = resolved.pkg_contexts;
     let packages_to_check = resolved.packages_to_check;
+    let resolved_graph = resolved.resolved_graph;
     let manifest_coverage = resolved.manifest_coverage;
     let skip_cve_phase = resolved.skip_cve_phase;
     let sbom_only_packages =
@@ -3247,6 +3348,7 @@ async fn scan_findings_for_fix(
                         sbom_only_packages,
                         findings: vec![],
                         exit_code: EXIT_MISCONFIGURATION,
+                        resolved_graph: Default::default(),
                     });
                 }
             },
@@ -3258,6 +3360,7 @@ async fn scan_findings_for_fix(
                     sbom_only_packages,
                     findings: vec![],
                     exit_code: EXIT_MISCONFIGURATION,
+                    resolved_graph: Default::default(),
                 });
             }
         };
@@ -3312,6 +3415,7 @@ async fn scan_findings_for_fix(
                         sbom_only_packages,
                         findings: vec![],
                         exit_code: EXIT_MISCONFIGURATION,
+                        resolved_graph: Default::default(),
                     });
                 }
             }
@@ -3370,9 +3474,14 @@ async fn scan_findings_for_fix(
     let real_cve_count: usize = findings.iter().map(|(_, r)| r.len()).sum();
 
     // Apply threshold logic (FR-014, FR-010, FR-032) and decide scan exit code.
+    let gated_findings = findings_meeting_scope_gate(
+        &findings,
+        &resolved_graph,
+        &effective.scope_gate,
+    );
     let meeting_threshold: usize =
         crate::exploitability::count_threshold_union_meeting_gated(
-            &findings,
+            &gated_findings,
             effective.min_score,
             effective.exploitability.min_epss,
             effective.exit_on_reachable,
@@ -3402,6 +3511,7 @@ async fn scan_findings_for_fix(
         sbom_only_packages,
         findings,
         exit_code,
+        resolved_graph,
     })
 }
 
@@ -3436,6 +3546,7 @@ async fn run_fix(
         sbom_only_packages,
         findings,
         exit_code: first_exit_code,
+        resolved_graph,
     } = first_scan;
 
     // Compute upgrade plans for output and apply (planner owns apply_strategy).
@@ -3466,6 +3577,11 @@ async fn run_fix(
                 &pkg,
                 &declarations,
                 &recs,
+            );
+            apply_graph_dependency_kind(
+                &resolved_graph,
+                &pkg,
+                &mut upgrade_plan,
             );
             let sbom_only = sbom_only_packages.contains(&pkg);
             if sbom_only {

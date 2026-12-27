@@ -77,6 +77,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: None,
+            ..Default::default()
         };
         let result = SbomResolver::new()
             .resolve(&graph, &ResolveContext::default())

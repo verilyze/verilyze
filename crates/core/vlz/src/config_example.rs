@@ -206,6 +206,7 @@ pub fn generate_example(cfg: &crate::config::EffectiveConfig) -> String {
                 .unwrap_or_default(),
         ),
         ("exit_on_reachable", cfg.exit_on_reachable.to_string()),
+        ("scope_gate", cfg.scope_gate.clone()),
         (
             "baseline",
             cfg.baseline

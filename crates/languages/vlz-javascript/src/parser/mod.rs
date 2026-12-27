@@ -13,6 +13,7 @@ use std::path::Path;
 
 use vlz_manifest_parser::{DependencyGraph, Parser, ParserError};
 
+pub(crate) use bun_lock::strip_jsonc as strip_jsonc_for_graph;
 pub use bun_lock::{parse_bun_lock, parse_bun_lock_with_declarations};
 pub use npm_lock::{parse_npm_lock, parse_npm_lock_with_declarations};
 pub use package_json::{
@@ -62,10 +63,17 @@ impl Parser for JsManifestParser {
                 &content, manifest,
             )?,
         };
+        let roots = if basename == "package.json" {
+            crate::graph::package_json_roots(&content).unwrap_or_default()
+        } else {
+            Vec::new()
+        };
         Ok(DependencyGraph {
             packages,
             parsed_dependencies: parsed,
             manifest_path: Some(manifest.to_path_buf()),
+            roots,
+            ..Default::default()
         })
     }
 }

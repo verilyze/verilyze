@@ -88,10 +88,17 @@ impl Parser for JavaManifestParser {
             .filter(|d| !d.package.version.is_empty())
             .map(|d| d.package.clone())
             .collect();
+        let roots = if is_pom(manifest) {
+            crate::graph::pom_xml_roots(&content)
+        } else {
+            Vec::new()
+        };
         Ok(DependencyGraph {
             packages,
             parsed_dependencies: parsed,
             manifest_path: Some(manifest.to_path_buf()),
+            roots,
+            ..Default::default()
         })
     }
 }

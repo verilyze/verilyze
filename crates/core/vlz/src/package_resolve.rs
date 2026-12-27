@@ -12,7 +12,9 @@ use log::{error, info, warn};
 use tokio::sync::Semaphore;
 use vlz_db::Package;
 use vlz_manifest_finder::ManifestFinder;
-use vlz_manifest_parser::{Parser, ResolveContext, Resolver};
+use vlz_manifest_parser::{
+    Parser, ResolveContext, Resolver, with_resolved_graph,
+};
 use vlz_reachability::PackageContext;
 use vlz_report::ManifestCoverageEntry;
 
@@ -296,6 +298,8 @@ pub struct ResolvePackagesOutput {
     pub manifest_coverage: Vec<ManifestCoverageEntry>,
     pub skip_cve_phase: bool,
     pub package_manager_missing: bool,
+    /// Merged lock graph across resolved manifests (W6-1).
+    pub resolved_graph: vlz_manifest_parser::ResolvedGraph,
 }
 
 /// Whether cross-language resolution may run concurrently.
@@ -334,6 +338,7 @@ fn package_manager_missing_output(
         manifest_coverage: Vec::new(),
         skip_cve_phase: false,
         package_manager_missing: true,
+        resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
     }
 }
 
@@ -364,11 +369,19 @@ async fn resolve_language_manifests(
                     Ok(graph) => {
                         let _permit = resolution_sem.acquire().await;
                         match resolver.resolve(&graph, &ctx).await {
-                            Ok(resolved) => ManifestTaskOutcome::Success {
-                                resolved,
-                                manifest_path: mf,
-                                language,
-                            },
+                            Ok(resolved) => {
+                                let resolved = with_resolved_graph(
+                                    resolved,
+                                    &graph,
+                                    Vec::new(),
+                                    Vec::new(),
+                                );
+                                ManifestTaskOutcome::Success {
+                                    resolved: Box::new(resolved),
+                                    manifest_path: mf,
+                                    language,
+                                }
+                            }
                             Err(error) => ManifestTaskOutcome::ResolveFailed {
                                 manifest_path: mf,
                                 language,
@@ -517,17 +530,28 @@ async fn run_language_phase(
     // excluding lock files from the progress signal. Lock files can still be
     // included in `manifests` for dependency resolution (e.g. lock-only
     // projects), but they should not affect the user-facing progress count.
-    let resolving_manifest_count = if language == "rust" {
-        manifests
-            .iter()
-            .filter(|p| {
-                p.file_name().is_some_and(|name| {
-                    name == std::ffi::OsStr::new(vlz_rust::RUST_MANIFEST_NAME)
-                })
-            })
-            .count()
-    } else {
-        manifest_count
+    let resolving_manifest_count = {
+        #[cfg(feature = "rust")]
+        {
+            if language == "rust" {
+                manifests
+                    .iter()
+                    .filter(|p| {
+                        p.file_name().is_some_and(|name| {
+                            name == std::ffi::OsStr::new(
+                                vlz_rust::RUST_MANIFEST_NAME,
+                            )
+                        })
+                    })
+                    .count()
+            } else {
+                manifest_count
+            }
+        }
+        #[cfg(not(feature = "rust"))]
+        {
+            manifest_count
+        }
     };
     if resolving_manifest_count > 1 {
         info!(
@@ -578,6 +602,7 @@ async fn run_language_phase(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn finish_resolve_output(
     root_path: PathBuf,
     exclude_dirs: HashSet<String>,
@@ -588,6 +613,7 @@ fn finish_resolve_output(
     >,
     manifest_coverage: Vec<ManifestCoverageEntry>,
     skip_cve_phase: bool,
+    resolved_graph: vlz_manifest_parser::ResolvedGraph,
     discovery_started_at: Instant,
 ) -> ResolvePackagesOutput {
     info!(
@@ -625,6 +651,7 @@ fn finish_resolve_output(
         manifest_coverage,
         skip_cve_phase,
         package_manager_missing: false,
+        resolved_graph,
     }
 }
 
@@ -636,6 +663,8 @@ struct OutcomeSink<'a> {
         &'a mut HashMap<Package, Vec<vlz_db::PackageDeclarationLocation>>,
     multi_lock_warned: &'a mut HashSet<PathBuf>,
     manifest_coverage: &'a mut Vec<ManifestCoverageEntry>,
+    resolved_graph: &'a mut vlz_manifest_parser::ResolvedGraph,
+    graph_warned: &'a mut HashSet<String>,
 }
 
 /// Fold outcomes into coverage / packages; returns true if fail_fast tripped.
@@ -651,6 +680,7 @@ fn apply_language_outcomes(
                 manifest_path,
                 language,
             } => {
+                let resolved = *resolved;
                 sink.manifest_coverage.push(
                     crate::scan::coverage_entry_success(
                         manifest_path.clone(),
@@ -683,6 +713,12 @@ fn apply_language_outcomes(
                     sink.pkg_declarations,
                     resolved.package_declarations,
                 );
+                for warning in &resolved.graph.warnings {
+                    if sink.graph_warned.insert(warning.clone()) {
+                        eprintln!("vlz warning: {warning}");
+                    }
+                }
+                sink.resolved_graph.merge_from(&resolved.graph);
                 for pkg in resolved.packages {
                     if let Some(sources) =
                         resolved.package_source_paths.get(&pkg)
@@ -1165,6 +1201,8 @@ pub(crate) async fn resolve_packages_with_plugins(
     > = HashMap::new();
     let mut multi_lock_warned: HashSet<PathBuf> = HashSet::new();
     let mut manifest_coverage: Vec<ManifestCoverageEntry> = Vec::new();
+    let mut resolved_graph = vlz_manifest_parser::ResolvedGraph::default();
+    let mut graph_warned: HashSet<String> = HashSet::new();
     let mut skip_cve_phase = false;
     let resolve_ctx = ResolveContext {
         keep_ephemeral_venv: effective.keep_ephemeral_venv,
@@ -1270,6 +1308,8 @@ pub(crate) async fn resolve_packages_with_plugins(
             pkg_declarations: &mut pkg_declarations,
             multi_lock_warned: &mut multi_lock_warned,
             manifest_coverage: &mut manifest_coverage,
+            resolved_graph: &mut resolved_graph,
+            graph_warned: &mut graph_warned,
         };
 
         if parallel_languages {
@@ -1355,6 +1395,7 @@ pub(crate) async fn resolve_packages_with_plugins(
         pkg_declarations,
         manifest_coverage,
         skip_cve_phase,
+        resolved_graph,
         discovery_started_at,
     ))
 }
@@ -1665,6 +1706,7 @@ mod tests {
                 }],
                 parsed_dependencies: Vec::new(),
                 manifest_path: Some(manifest.to_path_buf()),
+                ..Default::default()
             })
         }
     }
@@ -2262,6 +2304,7 @@ mod tests {
                     }],
                     parsed_dependencies: Vec::new(),
                     manifest_path: Some(manifest.to_path_buf()),
+                    ..Default::default()
                 })
             }
         }

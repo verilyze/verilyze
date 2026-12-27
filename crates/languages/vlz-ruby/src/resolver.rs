@@ -58,10 +58,17 @@ fn parse_lock_path(path: &Path) -> Result<CachedResolution, ResolverError> {
     let (packages, parsed) =
         parse_gemfile_lock_with_declarations(&content, path)
             .map_err(|error| ResolverError::Resolve(error.to_string()))?;
+    let (roots, edges, warnings) = crate::graph::gemfile_lock_graph(&content);
     Ok(CachedResolution {
         packages,
         package_declarations: lock_declarations_from_parsed(&parsed),
         package_source_paths: HashMap::new(),
+        graph: vlz_manifest_parser::ResolvedGraph {
+            roots,
+            edges,
+            warnings,
+            ..Default::default()
+        },
     })
 }
 
@@ -219,6 +226,7 @@ impl Resolver for RubyResolver {
                     packages: resolution.packages,
                     depth: ResolutionDepth::Transitive,
                     resolved_lock_paths: vec![lock_path],
+                    graph: resolution.graph,
                     ..Default::default()
                 });
             }
@@ -243,6 +251,7 @@ impl Resolver for RubyResolver {
                 ),
                 packages: resolution.packages,
                 depth: ResolutionDepth::Transitive,
+                graph: resolution.graph,
                 ..Default::default()
             }),
             Err(error) => {
@@ -321,6 +330,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(gemfile),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -350,6 +360,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(gemfile),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -377,6 +388,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(gemfile),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -402,6 +414,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(gemfile),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -486,6 +499,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(gemfile),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -514,6 +528,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(gemfile),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -537,8 +552,8 @@ mod tests {
             "#!/bin/sh\n\
              if [ \"$1\" = \"--version\" ]; then exit 0; fi\n\
              if [ \"$1\" = \"lock\" ]; then\n\
-               printf 'GEM\\n  specs:\\n    rack (2.2.8)\\n' > Gemfile.lock\n\
-               printf 'GEM\\n  specs:\\n    rack (2.2.8)\\n' > gems.locked\n\
+               printf 'GEM\\n  specs:\\n    rack (2.2.8)\\n\\nDEPENDENCIES\\n  rack\\n' > Gemfile.lock\n\
+               printf 'GEM\\n  specs:\\n    rack (2.2.8)\\n\\nDEPENDENCIES\\n  rack\\n' > gems.locked\n\
                exit 0\n\
              fi\n\
              echo \"unexpected: $*\" >&2\n\
@@ -571,6 +586,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(gemfile),
+            ..Default::default()
         };
         let path = format!(
             "{}:{}",
@@ -591,6 +607,15 @@ mod tests {
                     .packages
                     .iter()
                     .any(|p| p.name == "rack" && p.version == "2.2.8")
+            );
+            assert!(
+                result
+                    .graph
+                    .roots
+                    .iter()
+                    .any(|root| root.package.name == "rack"),
+                "ephemeral Gemfile.lock graph must be retained: {:?}",
+                result.graph
             );
         })
         .await;
@@ -619,6 +644,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(gemspec),
+            ..Default::default()
         };
         let path = format!(
             "{}:{}",
@@ -654,6 +680,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(gemfile),
+            ..Default::default()
         };
         temp_env::async_with_vars([("PATH", Some(""))], async {
             let ctx = ResolveContext {

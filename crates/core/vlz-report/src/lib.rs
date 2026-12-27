@@ -527,6 +527,53 @@ pub struct Finding {
     /// Finding-level upgrade plan (FR-040).
     pub upgrade_plan: vlz_remediate::UpgradePlan,
     pub cves: Vec<(CveRecord, Severity)>,
+    /// Production / optional / development / unknown when graph data exists (W6-1).
+    pub scope: Option<String>,
+    /// Shortest dependency paths from a direct root (W6-1).
+    pub dependency_paths: Vec<Vec<DependencyPathHop>>,
+}
+
+/// One hop on a reported dependency path (W6-1).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DependencyPathHop {
+    /// Package name.
+    pub name: String,
+    /// Package version.
+    pub version: String,
+    /// Ecosystem when known.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ecosystem: Option<String>,
+}
+
+fn sanitize_path_token(raw: &str) -> String {
+    raw.chars()
+        .map(|c| match c {
+            '\n' | '\r' | ';' | '>' | '|' => '_',
+            other => other,
+        })
+        .collect()
+}
+
+/// Compact single-line path summary for plain / markdown / HTML (W6-1).
+pub fn format_dependency_paths_compact(
+    paths: &[Vec<DependencyPathHop>],
+) -> String {
+    paths
+        .iter()
+        .map(|path| {
+            path.iter()
+                .map(|hop| {
+                    format!(
+                        "{}@{}",
+                        sanitize_path_token(&hop.name),
+                        sanitize_path_token(&hop.version)
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(">")
+        })
+        .collect::<Vec<_>>()
+        .join(";")
 }
 
 /// Manifest scan outcome for multi-manifest resilience (FR-037).
@@ -747,6 +794,16 @@ impl Reporter for DefaultReporter {
                 manifests_display =
                     format!("{manifests_display}; decl: {decl_display}");
             }
+            if let Some(scope) = finding.scope.as_deref() {
+                manifests_display =
+                    format!("{manifests_display}; SCOPE={scope}");
+            }
+            if !finding.dependency_paths.is_empty() {
+                let paths =
+                    format_dependency_paths_compact(&finding.dependency_paths);
+                manifests_display =
+                    format!("{manifests_display}; PATH={paths}");
+            }
             for (idx, (cve, severity)) in finding.cves.iter().enumerate() {
                 let severity_display = severity.as_str();
                 let ranges_display = format_affected_ranges_compact(cve);
@@ -827,6 +884,10 @@ struct JsonFinding<'a> {
     )]
     declarations: &'a [PackageDeclarationLocation],
     upgrade_plan: &'a UpgradePlan,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scope: Option<&'a str>,
+    #[serde(skip_serializing_if = "<[Vec<DependencyPathHop>]>::is_empty")]
+    dependency_paths: &'a [Vec<DependencyPathHop>],
     cves: Vec<JsonCveWithSeverity<'a>>,
 }
 
@@ -889,6 +950,8 @@ impl Reporter for JsonReporter {
                     manifest_paths: &f.manifest_paths,
                     declarations: &f.declarations,
                     upgrade_plan: &f.upgrade_plan,
+                    scope: f.scope.as_deref(),
+                    dependency_paths: &f.dependency_paths,
                     cves: f
                         .cves
                         .iter()
@@ -979,10 +1042,21 @@ impl Reporter for HtmlReporter {
                 "<table border=\"1\"><thead><tr><th>Package</th><th>Version</th><th>CVE ID</th><th>Severity</th><th>Manifest(s)</th><th>Ranges</th><th>Description</th></tr></thead><tbody>"
             )?;
             for finding in &data.findings {
-                let manifests_display = format_manifest_paths(
+                let mut manifests_display = format_manifest_paths(
                     &finding.manifest_paths,
                     data.root_path.as_deref(),
                 );
+                if let Some(scope) = finding.scope.as_deref() {
+                    manifests_display =
+                        format!("{manifests_display}; SCOPE={scope}");
+                }
+                if !finding.dependency_paths.is_empty() {
+                    let paths = format_dependency_paths_compact(
+                        &finding.dependency_paths,
+                    );
+                    manifests_display =
+                        format!("{manifests_display}; PATH={paths}");
+                }
                 for (cve, severity) in &finding.cves {
                     let desc_escaped = html_escape(&cve.description);
                     let ranges_display = format_affected_ranges_compact(cve);
@@ -1113,6 +1187,14 @@ impl Reporter for SarifReporter {
                     });
                     result["properties"]["upgrade_plan"] =
                         serde_json::json!(finding.upgrade_plan);
+                    if let Some(scope) = finding.scope.as_deref() {
+                        result["properties"]["scope"] =
+                            serde_json::json!(scope);
+                    }
+                    if !finding.dependency_paths.is_empty() {
+                        result["properties"]["dependency_paths"] =
+                            serde_json::json!(finding.dependency_paths);
+                    }
                     if let Some(reachable) = cve.reachable {
                         result["properties"]["reachable"] =
                             serde_json::json!(reachable);
@@ -2277,6 +2359,8 @@ mod tests {
                     confidence: vlz_remediate::UpgradePlanConfidence::Unknown,
                 },
                 cves: vec![(cve, Severity::High)],
+                scope: None,
+                dependency_paths: Vec::new(),
             }],
             suppressed_findings: vec![],
             fp_entries: std::collections::HashMap::new(),
@@ -2369,6 +2453,8 @@ mod tests {
                     confidence: vlz_remediate::UpgradePlanConfidence::Unknown,
                 },
                 cves: vec![(cve, Severity::High)],
+                scope: None,
+                dependency_paths: Vec::new(),
             }],
             suppressed_findings: vec![],
             fp_entries: std::collections::HashMap::new(),
@@ -2715,6 +2801,64 @@ mod tests {
         assert_eq!(manifest_paths.len(), 1);
         assert_eq!(manifest_paths[0], "Cargo.toml");
         assert_eq!(cves[0].get("finding_class").unwrap(), "vulnerability");
+        assert!(findings[0].get("scope").is_none());
+        assert!(findings[0].get("dependency_paths").is_none());
+    }
+
+    #[tokio::test]
+    async fn json_reporter_emits_scope_and_dependency_paths() {
+        let mut data = sample_report_data_one_finding();
+        data.findings[0].scope = Some("production".to_string());
+        data.findings[0].dependency_paths = vec![vec![
+            DependencyPathHop {
+                name: "serde".to_string(),
+                version: "1.0.0".to_string(),
+                ecosystem: Some("crates.io".to_string()),
+            },
+            DependencyPathHop {
+                name: "foo".to_string(),
+                version: "1.0".to_string(),
+                ecosystem: Some("crates.io".to_string()),
+            },
+        ]];
+        let mut buf = Vec::new();
+        JsonReporter::new()
+            .render_to_writer(&data, &mut buf)
+            .await
+            .unwrap();
+        let parsed: serde_json::Value =
+            serde_json::from_str(String::from_utf8(buf).unwrap().trim())
+                .unwrap();
+        let finding = &parsed["findings"][0];
+        assert_eq!(finding["scope"], "production");
+        assert_eq!(finding["dependency_paths"][0][0]["name"], "serde");
+        assert_eq!(finding["dependency_paths"][0][1]["version"], "1.0");
+    }
+
+    #[tokio::test]
+    async fn reporters_emit_scope_and_compact_paths() {
+        let mut data = sample_report_data_one_finding();
+        data.findings[0].scope = Some("development".to_string());
+        data.findings[0].dependency_paths = vec![vec![DependencyPathHop {
+            name: "foo;bar".to_string(),
+            version: "1.0".to_string(),
+            ecosystem: None,
+        }]];
+        let plain = render_plain(&data).await;
+        assert!(plain.contains("SCOPE=development"));
+        assert!(plain.contains("PATH=foo_bar@1.0"));
+        let sarif = render_sarif(&data).await;
+        let props = &sarif["runs"][0]["results"][0]["properties"];
+        assert_eq!(props["scope"], "development");
+        assert_eq!(props["dependency_paths"][0][0]["name"], "foo;bar");
+        let mut html = Vec::new();
+        HtmlReporter::new()
+            .render_to_writer(&data, &mut html)
+            .await
+            .unwrap();
+        let html = String::from_utf8(html).unwrap();
+        assert!(html.contains("SCOPE=development"));
+        assert!(html.contains("PATH=foo_bar@1.0"));
     }
 
     #[tokio::test]
@@ -2924,6 +3068,8 @@ mod tests {
                     confidence: vlz_remediate::UpgradePlanConfidence::Unknown,
                 },
                 cves: vec![(cve, Severity::Medium)],
+                scope: None,
+                dependency_paths: Vec::new(),
             }],
             suppressed_findings: vec![],
             fp_entries: std::collections::HashMap::new(),
@@ -3003,6 +3149,8 @@ mod tests {
                     confidence: vlz_remediate::UpgradePlanConfidence::Unknown,
                 },
                 cves: vec![(cve, Severity::Medium)],
+                scope: None,
+                dependency_paths: Vec::new(),
             }],
             suppressed_findings: vec![],
             fp_entries: std::collections::HashMap::new(),
@@ -3089,6 +3237,8 @@ mod tests {
                     confidence: vlz_remediate::UpgradePlanConfidence::Unknown,
                 },
                 cves: vec![(cve, Severity::High)],
+                scope: None,
+                dependency_paths: Vec::new(),
             }],
             suppressed_findings: vec![],
             fp_entries: std::collections::HashMap::new(),
@@ -3172,6 +3322,8 @@ mod tests {
                     confidence: vlz_remediate::UpgradePlanConfidence::Unknown,
                 },
                 cves: vec![(cve, Severity::High)],
+                scope: None,
+                dependency_paths: Vec::new(),
             }],
             suppressed_findings: vec![],
             fp_entries: std::collections::HashMap::new(),

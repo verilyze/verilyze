@@ -238,6 +238,7 @@ impl Parser for SbomParser {
             packages,
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest.to_path_buf()),
+            ..Default::default()
         })
     }
 }

@@ -14,7 +14,7 @@ flowchart TD
     %% Scanning phases
     Find["ManifestFinder::find(root) or SBOM --from-sbom / discover"]
     Parse["Parser::parse(manifest or SBOM)"]
-    Resolve["Resolver::resolve(dep-graph; SBOM identity)"]
+    Resolve["Resolver::resolve(dep-graph + roots/edges; SBOM identity)"]
     Reachability["Reachability analysis (optional / phased, FR-032)"]
 
     %% Cache handling
@@ -26,7 +26,7 @@ flowchart TD
     %% Post‑lookup processing
     FPFilter["Apply false‑positive DB"]
     Severity["Map CVSS → severity"]
-    Threshold["Count & compare to min‑score / min‑count"]
+    Threshold["Count & compare to min‑score / min‑count / scope‑gate"]
 
     %% Exit‑code logic
     ExitDecision{"Determine exit code"}

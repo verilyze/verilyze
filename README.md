@@ -176,7 +176,9 @@ Options resolve in this order (each overrides the ones below):
 4. **System config** (`/etc/verilyze.conf`)
 
 Full key table: [docs/configuration.md](docs/configuration.md). Effective
-values: `vlz config --list`.
+values: `vlz config --list`. Opt-in `--scope-gate production` counts only
+production, optional, and unknown findings toward exit 86; development
+findings stay listed (FR-052).
 
 ## CLI summary
 

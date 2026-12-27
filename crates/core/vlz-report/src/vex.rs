@@ -441,6 +441,8 @@ mod tests {
             declarations: vec![],
             upgrade_plan: empty_upgrade_plan(),
             cves: vec![(cve, Severity::High)],
+            scope: None,
+            dependency_paths: Vec::new(),
         }
     }
 

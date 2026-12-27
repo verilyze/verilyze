@@ -53,7 +53,7 @@ impl Parser for DartManifestParser {
             .file_name()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let (packages, parsed_dependencies) = match name {
+        let (packages, parsed_dependencies, roots) = match name {
             PUBSPEC_MANIFEST_FILE_NAME => {
                 let content = read_capped(
                     manifest,
@@ -61,7 +61,11 @@ impl Parser for DartManifestParser {
                     DART_FILE_LABEL,
                 )
                 .await?;
-                parse_pubspec_yaml_with_declarations(&content, manifest)?
+                let parsed =
+                    parse_pubspec_yaml_with_declarations(&content, manifest)?;
+                let roots = crate::graph::pubspec_yaml_roots(&content)
+                    .unwrap_or_default();
+                (parsed.0, parsed.1, roots)
             }
             PUBSPEC_LOCK_FILE_NAME => {
                 let content = read_capped(
@@ -70,14 +74,20 @@ impl Parser for DartManifestParser {
                     DART_FILE_LABEL,
                 )
                 .await?;
-                parse_pubspec_lock_with_declarations(&content, manifest)?
+                let parsed =
+                    parse_pubspec_lock_with_declarations(&content, manifest)?;
+                let roots = crate::graph::pubspec_lock_roots(&content)
+                    .unwrap_or_default();
+                (parsed.0, parsed.1, roots)
             }
-            _ => (Vec::new(), Vec::new()),
+            _ => (Vec::new(), Vec::new(), Vec::new()),
         };
         Ok(DependencyGraph {
             packages,
             parsed_dependencies,
             manifest_path: Some(manifest.to_path_buf()),
+            roots,
+            ..Default::default()
         })
     }
 }

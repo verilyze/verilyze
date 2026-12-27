@@ -15,7 +15,7 @@ use vlz_report::{ManifestCoverageEntry, ManifestScanStatus};
 /// Outcome of parsing and resolving a single manifest (FR-037).
 pub enum ManifestTaskOutcome {
     Success {
-        resolved: ResolveResult,
+        resolved: Box<ResolveResult>,
         manifest_path: PathBuf,
         language: String,
     },
@@ -590,7 +590,7 @@ mod tests {
     fn manifest_task_outcome_manifest_path_all_variants() {
         let path = PathBuf::from("/proj/requirements.txt");
         let success = ManifestTaskOutcome::Success {
-            resolved: ResolveResult::default(),
+            resolved: Box::new(ResolveResult::default()),
             manifest_path: path.clone(),
             language: "python".to_string(),
         };
