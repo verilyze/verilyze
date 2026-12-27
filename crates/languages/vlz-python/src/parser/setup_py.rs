@@ -13,19 +13,22 @@ use ruff_python_ast::{
     Expr, ExprAttribute, ExprBinOp, ExprCall, ExprList, ExprName,
     ExprStringLiteral, Operator, Stmt, StmtAssign,
 };
-use ruff_python_parser::{ParseError, parse_module};
+use ruff_python_parser::ParseError;
 use std::path::Path;
 use vlz_db::DeclarationKind;
 use vlz_manifest_parser::{ParsedDependency, ParserError};
 
 use super::pep508::parse_pep508_dependency;
+use super::recursion::{GuardedParseError, parse_guarded_module};
 
 /// Maximum `setup.py` file size accepted before parsing (1 MiB).
 pub const SETUP_PY_MAX_BYTES: usize = 1024 * 1024;
 
-/// Maximum delimiter nesting depth before rejecting input.
-/// Maximum delimiter nesting depth accepted before parsing.
-/// Kept below `ruff_python_parser`'s default `max_recursion_depth` (202).
+/// Maximum Python recursion depth accepted before parsing.
+///
+/// This bounds delimiters, prefix runs, lambda chains, if-expression
+/// tails, binary chains, and nested blocks so Ruff cannot overflow the
+/// native stack (SEC-017).
 pub const SETUP_PY_MAX_NESTING: usize = 200;
 
 const DEP_KEY_INSTALL_REQUIRES: &str = "install_requires";
@@ -38,7 +41,7 @@ pub fn parse_setup_py_with_declarations(
     path: &Path,
 ) -> Result<Vec<ParsedDependency>, ParserError> {
     check_setup_py_resource_limits(content)?;
-    let parsed = parse_module(content).map_err(map_parse_error)?;
+    let parsed = parse_setup_module(content)?;
     let module = parsed.syntax();
     let const_map = build_const_map(&module.body);
     let mut packages = Vec::new();
@@ -72,12 +75,24 @@ pub fn parse_setup_py(
     content: &str,
 ) -> Result<Vec<vlz_db::Package>, ParserError> {
     check_setup_py_resource_limits(content)?;
-    let parsed = parse_module(content).map_err(map_parse_error)?;
+    let parsed = parse_setup_module(content)?;
     let module = parsed.syntax();
     let const_map = build_const_map(&module.body);
     let mut packages = Vec::new();
     collect_from_body(&module.body, &const_map, &mut packages);
     Ok(packages)
+}
+
+fn parse_setup_module(
+    content: &str,
+) -> Result<ruff_python_parser::Parsed<ruff_python_ast::ModModule>, ParserError>
+{
+    parse_guarded_module(content).map_err(|err| match err {
+        GuardedParseError::OverLimit => ParserError::Parse(format!(
+            "setup.py exceeds maximum nesting depth of {SETUP_PY_MAX_NESTING}"
+        )),
+        GuardedParseError::Parse(err) => map_parse_error(err),
+    })
 }
 
 fn map_parse_error(err: ParseError) -> ParserError {
@@ -90,94 +105,7 @@ fn check_setup_py_resource_limits(content: &str) -> Result<(), ParserError> {
             "setup.py exceeds maximum size of {SETUP_PY_MAX_BYTES} bytes"
         )));
     }
-    if delimiter_nesting_depth(content) > SETUP_PY_MAX_NESTING {
-        return Err(ParserError::Parse(format!(
-            "setup.py exceeds maximum delimiter nesting depth of {SETUP_PY_MAX_NESTING}"
-        )));
-    }
     Ok(())
-}
-
-/// Count max nesting of `()`, `[]`, and `{}` outside of string literals and comments.
-fn delimiter_nesting_depth(content: &str) -> usize {
-    let mut max_depth = 0usize;
-    let mut depth = 0usize;
-    let mut in_single = false;
-    let mut in_double = false;
-    let mut in_triple_single = false;
-    let mut in_triple_double = false;
-    let mut in_comment = false;
-    let mut chars = content.chars().peekable();
-
-    while let Some(ch) = chars.next() {
-        if in_comment {
-            if ch == '\n' {
-                in_comment = false;
-            }
-            continue;
-        }
-
-        if !in_single
-            && !in_double
-            && !in_triple_single
-            && !in_triple_double
-            && ch == '#'
-        {
-            in_comment = true;
-            continue;
-        }
-
-        if !in_double && !in_triple_double && ch == '\'' {
-            if in_single {
-                in_single = false;
-            } else if chars.peek() == Some(&'\'') {
-                let _ = chars.next();
-                if chars.peek() == Some(&'\'') {
-                    let _ = chars.next();
-                    in_triple_single = !in_triple_single;
-                } else {
-                    in_single = true;
-                }
-            } else {
-                in_single = !in_single;
-            }
-            continue;
-        }
-
-        if !in_single && !in_triple_single && ch == '"' {
-            if in_double {
-                in_double = false;
-            } else if chars.peek() == Some(&'"') {
-                let _ = chars.next();
-                if chars.peek() == Some(&'"') {
-                    let _ = chars.next();
-                    in_triple_double = !in_triple_double;
-                } else {
-                    in_double = true;
-                }
-            } else {
-                in_double = !in_double;
-            }
-            continue;
-        }
-
-        if in_single || in_double || in_triple_single || in_triple_double {
-            continue;
-        }
-
-        match ch {
-            '(' | '[' | '{' => {
-                depth += 1;
-                max_depth = max_depth.max(depth);
-            }
-            ')' | ']' | '}' => {
-                depth = depth.saturating_sub(1);
-            }
-            _ => {}
-        }
-    }
-
-    max_depth
 }
 
 fn build_const_map(body: &[Stmt]) -> HashMap<String, Vec<String>> {
@@ -372,25 +300,31 @@ fn extract_string_list(
     expr: &Expr,
     const_map: &HashMap<String, Vec<String>>,
 ) -> Vec<String> {
-    match expr {
-        Expr::List(ExprList { elts, .. }) => {
-            elts.iter().filter_map(expr_to_string).collect()
+    let mut out = Vec::new();
+    let mut stack = vec![expr];
+    while let Some(current) = stack.pop() {
+        match current {
+            Expr::List(ExprList { elts, .. }) => {
+                out.extend(elts.iter().filter_map(expr_to_string));
+            }
+            Expr::BinOp(ExprBinOp {
+                left,
+                op: Operator::Add,
+                right,
+                ..
+            }) => {
+                stack.push(right);
+                stack.push(left);
+            }
+            Expr::Name(ExprName { id, .. }) => {
+                if let Some(values) = const_map.get(id.as_str()) {
+                    out.extend(values.iter().cloned());
+                }
+            }
+            _ => {}
         }
-        Expr::BinOp(ExprBinOp {
-            left,
-            op: Operator::Add,
-            right,
-            ..
-        }) => {
-            let mut out = extract_string_list(left, const_map);
-            out.extend(extract_string_list(right, const_map));
-            out
-        }
-        Expr::Name(ExprName { id, .. }) => {
-            const_map.get(id.as_str()).cloned().unwrap_or_default()
-        }
-        _ => Vec::new(),
     }
+    out
 }
 
 fn expr_to_string(expr: &Expr) -> Option<String> {

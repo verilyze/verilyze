@@ -28,6 +28,10 @@ Human-readable release notes for each version.
 - CI installs the host-architecture gitleaks binary so the ARM
   reproducible-build nightly can run.
 
+- ClusterFuzzLite `fuzz_setup_py` no longer aborts on nested `setup.py`
+  input. Parsing now applies a shared recursion budget before Ruff and
+  skips over-limit trees in Tier D (SEC-017).
+
 ## [0.17.0] - 2026-12-24
 
 ### Added

@@ -8,9 +8,13 @@ pub(crate) mod pep508;
 pub(crate) use pep508::parse_pep508_dependency;
 mod pipfile;
 mod pyproject;
+mod recursion;
 mod requirements;
 mod setup_cfg;
 pub(crate) mod setup_py;
+
+#[cfg(feature = "tier-d")]
+pub(crate) use recursion::parse_guarded_module;
 
 use async_trait::async_trait;
 

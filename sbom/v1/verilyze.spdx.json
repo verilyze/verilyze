@@ -322,6 +322,13 @@
     },
     {
       "@type": "Package",
+      "name": "ar_archive_writer",
+      "packageUrl": "pkg:cargo/ar_archive_writer@0.5.5",
+      "spdxId": "urn:spdx.dev:pkg-cargo-ar-archive-writer-0-5-5",
+      "versionInfo": "0.5.5"
+    },
+    {
+      "@type": "Package",
       "name": "arrayvec",
       "packageUrl": "pkg:cargo/arrayvec@0.7.9",
       "spdxId": "urn:spdx.dev:pkg-cargo-arrayvec-0-7-9",
@@ -1288,6 +1295,13 @@
     },
     {
       "@type": "Package",
+      "name": "object",
+      "packageUrl": "pkg:cargo/object@0.39.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-object-0-39-1",
+      "versionInfo": "0.39.1"
+    },
+    {
+      "@type": "Package",
       "name": "oid-registry",
       "packageUrl": "pkg:cargo/oid-registry@0.8.1",
       "spdxId": "urn:spdx.dev:pkg-cargo-oid-registry-0-8-1",
@@ -1425,6 +1439,13 @@
       "packageUrl": "pkg:cargo/proc-macro2@1.0.112",
       "spdxId": "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-112",
       "versionInfo": "1.0.112"
+    },
+    {
+      "@type": "Package",
+      "name": "psm",
+      "packageUrl": "pkg:cargo/psm@0.1.32",
+      "spdxId": "urn:spdx.dev:pkg-cargo-psm-0-1-32",
+      "versionInfo": "0.1.32"
     },
     {
       "@type": "Package",
@@ -1845,6 +1866,13 @@
       "packageUrl": "pkg:cargo/stable_deref_trait@1.2.1",
       "spdxId": "urn:spdx.dev:pkg-cargo-stable-deref-trait-1-2-1",
       "versionInfo": "1.2.1"
+    },
+    {
+      "@type": "Package",
+      "name": "stacker",
+      "packageUrl": "pkg:cargo/stacker@0.1.25",
+      "spdxId": "urn:spdx.dev:pkg-cargo-stacker-0-1-25",
+      "versionInfo": "0.1.25"
     },
     {
       "@type": "Package",

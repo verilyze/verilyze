@@ -4,18 +4,18 @@
 
 //! Python Tier D reachability refinement using AST name/load nodes (FR-032 stretch).
 
+use crate::parser::parse_guarded_module;
 use ruff_python_ast::{
     Expr, ExprAttribute, ExprCall, ExprName, Stmt, StmtAssign, StmtExpr,
     StmtFunctionDef, StmtIf, StmtReturn, StmtWhile,
 };
-use ruff_python_parser::parse_module;
 
 /// True when parsed source references `symbol` in a name or attribute node.
 pub fn file_references_symbol(content: &str, symbol: &str) -> bool {
     if symbol.is_empty() {
         return false;
     }
-    let Ok(parsed) = parse_module(content) else {
+    let Ok(parsed) = parse_guarded_module(content) else {
         return false;
     };
     let mut found = false;

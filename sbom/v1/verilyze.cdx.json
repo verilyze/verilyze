@@ -310,6 +310,13 @@
       "version": "1.0.105"
     },
     {
+      "bom-ref": "pkg:cargo/ar_archive_writer@0.5.5",
+      "name": "ar_archive_writer",
+      "purl": "pkg:cargo/ar_archive_writer@0.5.5",
+      "type": "library",
+      "version": "0.5.5"
+    },
+    {
       "bom-ref": "pkg:cargo/arrayvec@0.7.9",
       "name": "arrayvec",
       "purl": "pkg:cargo/arrayvec@0.7.9",
@@ -1276,6 +1283,13 @@
       "version": "1.17.0"
     },
     {
+      "bom-ref": "pkg:cargo/object@0.39.1",
+      "name": "object",
+      "purl": "pkg:cargo/object@0.39.1",
+      "type": "library",
+      "version": "0.39.1"
+    },
+    {
       "bom-ref": "pkg:cargo/oid-registry@0.8.1",
       "name": "oid-registry",
       "purl": "pkg:cargo/oid-registry@0.8.1",
@@ -1414,6 +1428,13 @@
       "purl": "pkg:cargo/proc-macro2@1.0.112",
       "type": "library",
       "version": "1.0.112"
+    },
+    {
+      "bom-ref": "pkg:cargo/psm@0.1.32",
+      "name": "psm",
+      "purl": "pkg:cargo/psm@0.1.32",
+      "type": "library",
+      "version": "0.1.32"
     },
     {
       "bom-ref": "pkg:cargo/quick-xml@0.43.0",
@@ -1834,6 +1855,13 @@
       "purl": "pkg:cargo/stable_deref_trait@1.2.1",
       "type": "library",
       "version": "1.2.1"
+    },
+    {
+      "bom-ref": "pkg:cargo/stacker@0.1.25",
+      "name": "stacker",
+      "purl": "pkg:cargo/stacker@0.1.25",
+      "type": "library",
+      "version": "0.1.25"
     },
     {
       "bom-ref": "pkg:cargo/static_assertions@1.1.0",
