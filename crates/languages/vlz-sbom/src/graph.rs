@@ -617,3 +617,346 @@ pub fn warn_graph_issues(warnings: &[String]) {
         eprintln!("vlz warning: {warning}");
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vlz_db::CRATES_IO_ECOSYSTEM;
+
+    fn pkg(name: &str, version: &str) -> Package {
+        Package {
+            name: name.to_string(),
+            version: version.to_string(),
+            ecosystem: Some(CRATES_IO_ECOSYSTEM.to_string()),
+            ..Default::default()
+        }
+    }
+
+    fn cdx_meta<'a>(
+        packages: &'a [Package],
+        components: &'a [serde_json::Value],
+    ) -> Vec<(Package, &'a serde_json::Value)> {
+        packages.iter().cloned().zip(components.iter()).collect()
+    }
+
+    #[test]
+    fn helpers_cover_scope_refs_and_string_lists() {
+        assert_eq!(
+            parse_scope_token(" optional "),
+            Some(DependencyScope::Optional)
+        );
+        assert_eq!(parse_scope_token("nope"), None);
+        let annotated = serde_json::json!({
+            "annotation": [{ "comment": "note vlz:scope=development" }]
+        });
+        assert_eq!(spdx_scope(&annotated), Some(DependencyScope::Development));
+        assert_eq!(
+            json_string_list(Some(&serde_json::json!("solo"))),
+            vec!["solo".to_string()]
+        );
+        assert!(json_string_list(Some(&serde_json::json!(1))).is_empty());
+        let hashed = pkg("serde", "1.0.2");
+        let mut index = RefIndex::default();
+        index_package(&mut index, &hashed, &["pkg:cargo/serde@1.0.2#src"]);
+        assert!(index.lookup("pkg:cargo/serde@1.0.2").is_ok());
+        index.insert("", &hashed);
+        let jar = Package {
+            name: "commons-lang3".to_string(),
+            version: "3.12.0".to_string(),
+            ecosystem: Some("Maven".to_string()),
+            purl_qualifiers: Some(
+                [("type".to_string(), "jar".to_string())]
+                    .into_iter()
+                    .collect(),
+            ),
+            ..Default::default()
+        };
+        let sources = Package {
+            name: "commons-lang3".to_string(),
+            version: "3.12.0".to_string(),
+            ecosystem: Some("Maven".to_string()),
+            purl_qualifiers: Some(
+                [("classifier".to_string(), "sources".to_string())]
+                    .into_iter()
+                    .collect(),
+            ),
+            ..Default::default()
+        };
+        index_package(&mut index, &jar, &[]);
+        index_package(&mut index, &sources, &[]);
+        let mut warnings = Vec::new();
+        assert!(
+            resolve_or_warn(
+                &index,
+                "pkg:maven/commons-lang3@3.12.0",
+                &mut warnings
+            )
+            .is_none()
+        );
+        assert!(
+            warnings.iter().any(|w| w.contains("ambiguous")),
+            "warnings={warnings:?}"
+        );
+        for i in 0..12 {
+            push_warning(&mut warnings, format!("extra {i}"));
+        }
+        assert_eq!(warnings.len(), MAX_SBOM_GRAPH_WARNINGS);
+        warn_graph_issues(&[]);
+        warn_graph_issues(&warnings);
+    }
+
+    #[test]
+    fn cyclonedx_skips_malformed_self_and_subject_children() {
+        let serde = pkg("serde", "1.0.2");
+        let libc = pkg("libc", "0.2.0");
+        let packages = vec![serde.clone(), libc.clone()];
+        let components = vec![
+            serde_json::json!({
+                "bom-ref": "serde",
+                "purl": "pkg:cargo/serde@1.0.2"
+            }),
+            serde_json::json!({
+                "bom-ref": "libc",
+                "purl": "pkg:cargo/libc@0.2.0"
+            }),
+        ];
+        let meta_packages = packages.clone();
+        let meta = cdx_meta(&meta_packages, &components);
+        let json = serde_json::json!({
+            "metadata": { "component": { "bom-ref": "app" } },
+            "dependencies": [
+                { "dependsOn": ["serde"] },
+                { "ref": "serde", "dependsOn": "libc" },
+                { "ref": "serde" },
+                { "ref": "serde", "dependsOn": ["serde"] },
+                { "ref": "app", "dependsOn": ["missing-root"] },
+                { "ref": "libc", "dependsOn": ["app"] },
+                { "ref": "unknown-parent", "dependsOn": ["libc"] }
+            ]
+        });
+        let inv = parse_cyclonedx_graph(&json, packages, &meta);
+        assert!(
+            inv.warnings.iter().any(|w| w.contains("missing ref")),
+            "warnings={:?}",
+            inv.warnings
+        );
+        assert!(
+            inv.warnings
+                .iter()
+                .any(|w| w.contains("dependsOn") && w.contains("not an array")),
+            "warnings={:?}",
+            inv.warnings
+        );
+        assert!(
+            inv.warnings.iter().any(|w| w.contains("self-edge")),
+            "warnings={:?}",
+            inv.warnings
+        );
+        assert!(inv.edges.is_empty(), "edges={:?}", inv.edges);
+    }
+
+    #[test]
+    fn cyclonedx_expanded_depends_on_over_cap_keeps_pins() {
+        let serde = pkg("serde", "1.0.2");
+        let packages = vec![serde.clone()];
+        let components = vec![serde_json::json!({
+            "bom-ref": "serde",
+            "purl": "pkg:cargo/serde@1.0.2",
+            "properties": [{ "name": "vlz:scope", "value": "development" }]
+        })];
+        let meta_packages = packages.clone();
+        let meta = cdx_meta(&meta_packages, &components);
+        let targets = vec!["serde"; MAX_SBOM_GRAPH_EDGES + 1];
+        let json = serde_json::json!({
+            "dependencies": [{ "ref": "serde", "dependsOn": targets }]
+        });
+        let inv = parse_cyclonedx_graph(&json, packages, &meta);
+        assert!(inv.edges.is_empty());
+        assert!(inv.roots.is_empty());
+        assert_eq!(inv.scope_hints.len(), 1);
+        assert!(
+            inv.warnings
+                .iter()
+                .any(|w| w.contains("MAX_SBOM_GRAPH_EDGES")),
+            "warnings={:?}",
+            inv.warnings
+        );
+    }
+
+    #[test]
+    fn spdx_depends_skips_subject_and_unmapped_ends() {
+        let serde = pkg("serde", "1.0.2");
+        let libc = pkg("libc", "0.2.0");
+        let packages = vec![serde.clone(), libc.clone()];
+        let meta_owned = [
+            (
+                serde.clone(),
+                serde_json::json!({
+                    "SPDXID": "SPDXRef-serde",
+                    "externalRefs": [{
+                        "referenceType": "purl",
+                        "referenceLocator": "pkg:cargo/serde@1.0.2"
+                    }]
+                }),
+            ),
+            (
+                libc.clone(),
+                serde_json::json!({
+                    "SPDXID": "SPDXRef-libc",
+                    "externalRefs": [{
+                        "referenceType": "OTHER",
+                        "referenceLocator": "ignored"
+                    }, {
+                        "referenceType": "purl",
+                        "referenceLocator": "pkg:cargo/libc@0.2.0"
+                    }]
+                }),
+            ),
+        ];
+        let meta: Vec<(Package, &serde_json::Value)> = meta_owned
+            .iter()
+            .map(|(pkg, value)| (pkg.clone(), value))
+            .collect();
+        let subjects = ["SPDXRef-App".to_string()].into_iter().collect();
+        let json = serde_json::json!({
+            "relationships": [
+                {
+                    "spdxElementId": "SPDXRef-serde",
+                    "relationshipType": "DEPENDS_ON",
+                    "relatedSpdxElement": "SPDXRef-App"
+                },
+                {
+                    "spdxElementId": "",
+                    "relationshipType": "DEPENDS_ON",
+                    "relatedSpdxElement": "SPDXRef-libc"
+                },
+                {
+                    "spdxElementId": "SPDXRef-missing",
+                    "relationshipType": "DEPENDS_ON",
+                    "relatedSpdxElement": "SPDXRef-libc"
+                },
+                {
+                    "spdxElementId": "SPDXRef-serde",
+                    "relationshipType": "DEPENDS_ON",
+                    "relatedSpdxElement": "SPDXRef-missing"
+                },
+                {
+                    "spdxElementId": "SPDXRef-serde",
+                    "relationshipType": "DEPENDS_ON",
+                    "relatedSpdxElement": "SPDXRef-libc"
+                }
+            ]
+        });
+        let inv = parse_spdx2_graph(&json, packages, &meta, &subjects);
+        assert_eq!(inv.edges.len(), 1);
+        assert_eq!(inv.edges[0].from.name, "serde");
+        assert_eq!(inv.edges[0].to.name, "libc");
+        assert!(!inv.warnings.is_empty());
+    }
+
+    #[test]
+    fn spdx3_collects_describes_and_skips_empty_from() {
+        let serde = pkg("serde", "1.0.2");
+        let packages = vec![serde.clone()];
+        let element = serde_json::json!({
+            "spdxId": "urn:spdx.dev:pkg-serde",
+            "packageUrl": "pkg:cargo/serde@1.0.2",
+            "comment": "vlz:scope=production"
+        });
+        let meta = vec![(serde, &element)];
+        let json = serde_json::json!({
+            "relationship": [
+                {
+                    "relationshipType": "describes",
+                    "to": "urn:spdx.dev:pkg-app"
+                },
+                {
+                    "relationshipType": "dependsOn",
+                    "from": "",
+                    "to": ["urn:spdx.dev:pkg-serde"]
+                },
+                {
+                    "relationshipType": "dependsOn",
+                    "from": "urn:spdx.dev:pkg-app",
+                    "to": ["urn:spdx.dev:pkg-serde"]
+                }
+            ]
+        });
+        let subjects = spdx_subject_ids(&json, true);
+        assert!(subjects.contains("urn:spdx.dev:pkg-app"));
+        let inv = parse_spdx3_graph(&json, packages, &meta, &subjects);
+        assert_eq!(inv.roots.len(), 1);
+        assert_eq!(inv.roots[0].package.name, "serde");
+        assert_eq!(inv.roots[0].scope, DependencyScope::Production);
+    }
+
+    #[test]
+    fn spdx3_relationship_count_over_cap_keeps_pins() {
+        let serde = pkg("serde", "1.0.2");
+        let packages = vec![serde.clone()];
+        let element = serde_json::json!({
+            "spdxId": "urn:spdx.dev:pkg-serde",
+            "packageUrl": "pkg:cargo/serde@1.0.2",
+            "comment": "vlz:scope=optional"
+        });
+        let meta = vec![(serde, &element)];
+        let rels: Vec<serde_json::Value> = (0..=MAX_SBOM_GRAPH_EDGES)
+            .map(|_| {
+                serde_json::json!({
+                    "relationshipType": "describes",
+                    "to": ["urn:spdx.dev:pkg-vlz-subject"]
+                })
+            })
+            .collect();
+        let json = serde_json::json!({ "relationship": rels });
+        let subjects = spdx_subject_ids(&json, true);
+        let inv = parse_spdx3_graph(&json, packages, &meta, &subjects);
+        assert!(inv.roots.is_empty());
+        assert_eq!(inv.scope_hints.len(), 1);
+        assert!(
+            inv.warnings
+                .iter()
+                .any(|w| w.contains("MAX_SBOM_GRAPH_EDGES")),
+            "warnings={:?}",
+            inv.warnings
+        );
+    }
+
+    #[test]
+    fn spdx_graphs_without_relationships_keep_scope_hints() {
+        let serde = pkg("serde", "1.0.2");
+        let spdx2 = serde_json::json!({
+            "SPDXID": "SPDXRef-serde",
+            "comment": "vlz:scope=optional",
+            "externalRefs": [{
+                "referenceType": "purl",
+                "referenceLocator": "pkg:cargo/serde@1.0.2"
+            }]
+        });
+        let packages = vec![serde.clone()];
+        let meta = vec![(serde.clone(), &spdx2)];
+        let subjects = HashSet::new();
+        let inv = parse_spdx2_graph(
+            &serde_json::json!({}),
+            packages,
+            &meta,
+            &subjects,
+        );
+        assert_eq!(inv.scope_hints.len(), 1);
+
+        let spdx3 = serde_json::json!({
+            "spdxId": "urn:spdx.dev:pkg-serde",
+            "packageUrl": "pkg:cargo/serde@1.0.2",
+            "comment": "vlz:scope=optional"
+        });
+        let packages = vec![serde.clone()];
+        let meta = vec![(serde, &spdx3)];
+        let inv = parse_spdx3_graph(
+            &serde_json::json!({}),
+            packages,
+            &meta,
+            &subjects,
+        );
+        assert_eq!(inv.scope_hints.len(), 1);
+    }
+}

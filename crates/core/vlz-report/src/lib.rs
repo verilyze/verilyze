@@ -4345,4 +4345,84 @@ mod tests {
                 .any(|r| r == "pkg:cargo/serde@1.0.2")
         );
     }
+
+    #[test]
+    fn sbom_subject_name_falls_back_to_root_basename_or_scan() {
+        let mut data = sample_report_data_empty();
+        data.project_id = Some("   ".to_string());
+        data.root_path = Some(std::path::PathBuf::from("/tmp/demo-app"));
+        assert_eq!(crate::sbom_graph::sbom_subject_name(&data), "demo-app");
+        data.root_path = None;
+        assert_eq!(crate::sbom_graph::sbom_subject_name(&data), "scan");
+    }
+
+    #[test]
+    fn sbom_graph_skips_ambiguous_self_and_missing_endpoints() {
+        let serde = graph_pkg("serde", "1.0.2");
+        let libc = graph_pkg("libc", "0.2.0");
+        let missing = graph_pkg("ghost", "0.0.1");
+        let packages = [&serde, &serde, &libc];
+        let mut data = sample_report_data_empty();
+        data.project_id = Some("demo".to_string());
+        data.resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: missing.clone(),
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            });
+        data.resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: libc.clone(),
+                scope: vlz_manifest_parser::DependencyScope::Unknown,
+            });
+        data.resolved_graph
+            .edges
+            .push(vlz_manifest_parser::DependencyEdge {
+                from: serde.clone(),
+                to: serde.clone(),
+            });
+        data.resolved_graph
+            .edges
+            .push(vlz_manifest_parser::DependencyEdge {
+                from: missing,
+                to: libc.clone(),
+            });
+        data.resolved_graph
+            .edges
+            .push(vlz_manifest_parser::DependencyEdge {
+                from: libc.clone(),
+                to: libc.clone(),
+            });
+        let emit = crate::sbom_graph::build_sbom_graph_emit(&data, &packages);
+        assert!(emit.emit);
+        assert!(
+            emit.library_depends_on
+                .get("pkg:cargo/libc@0.2.0")
+                .is_some_and(|deps| deps.is_empty()),
+            "self-edge parent stays a known leaf: {:?}",
+            emit.library_depends_on
+        );
+        assert!(
+            !emit
+                .library_depends_on
+                .contains_key("pkg:cargo/serde@1.0.2"),
+            "ambiguous inventory refs must not emit: {:?}",
+            emit.library_depends_on
+        );
+
+        let mut empty = sample_report_data_empty();
+        empty
+            .resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: graph_pkg("gone", "1.0.0"),
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            });
+        let skipped = crate::sbom_graph::build_sbom_graph_emit(
+            &empty,
+            &[&graph_pkg("solo", "1.0.0")],
+        );
+        assert!(!skipped.emit);
+    }
 }
