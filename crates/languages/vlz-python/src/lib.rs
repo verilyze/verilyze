@@ -7,7 +7,7 @@
 mod finder;
 mod graph;
 mod lock_names;
-mod parser;
+pub(crate) mod parser;
 mod reachability;
 mod resolver;
 #[cfg(feature = "tier-d")]

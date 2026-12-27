@@ -4,18 +4,18 @@
 
 //! Python Tier D reachability refinement using AST name/load nodes (FR-032 stretch).
 
+use crate::parser::parse_guarded_module;
 use ruff_python_ast::{
     Expr, ExprAttribute, ExprCall, ExprName, Stmt, StmtAssign, StmtExpr,
     StmtFunctionDef, StmtIf, StmtReturn, StmtWhile,
 };
-use ruff_python_parser::parse_module;
 
 /// True when parsed source references `symbol` in a name or attribute node.
 pub fn file_references_symbol(content: &str, symbol: &str) -> bool {
     if symbol.is_empty() {
         return false;
     }
-    let Ok(parsed) = parse_module(content) else {
+    let Ok(parsed) = parse_guarded_module(content) else {
         return false;
     };
     let mut found = false;
@@ -225,5 +225,21 @@ mod tests {
     fn ast_detects_symbol_in_chained_compare_middle_operand() {
         let src = "from pkg import vuln_fn\nif 0 < vuln_fn < 10:\n    pass\n";
         assert!(file_references_symbol(src, "vuln_fn"));
+    }
+
+    #[test]
+    fn over_limit_source_is_skipped() {
+        let depth = crate::parser::setup_py::SETUP_PY_MAX_NESTING + 1;
+        let src = format!("{}vuln_fn()\n", "-".repeat(depth));
+        assert!(!file_references_symbol(&src, "vuln_fn"));
+    }
+
+    #[test]
+    fn deep_attribute_chain_is_skipped() {
+        let src = format!(
+            "x=a{}\n",
+            ".b".repeat(crate::parser::setup_py::DEEP_ATTRIBUTE_CHAIN)
+        );
+        assert!(!file_references_symbol(&src, "b"));
     }
 }

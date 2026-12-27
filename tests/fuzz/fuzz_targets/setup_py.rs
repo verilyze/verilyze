@@ -4,10 +4,8 @@
 
 //! Fuzz harness for `setup.py` AST parsing (NFR-020, SEC-017).
 //!
-//! Calls `parse_setup_py`, which applies a pre-parse resource guard before Ruff.
-//! Residual risk: pathological input below the guard thresholds may still exhaust
-//! the native stack inside `ruff_python_parser` (recursive descent), which aborts
-//! the process rather than returning `Err`.
+//! Calls `parse_setup_py`, which applies a shared recursion budget before
+//! Ruff and drops over-limit trees on a grown stack (SEC-017).
 
 fn main() {
     afl::fuzz(true, |data: &[u8]| {
