@@ -3057,7 +3057,7 @@
       "version": "2.0.119"
     },
     {
-      "bom-ref": "pkg:cargo/syn@3.0.10",
+      "bom-ref": "pkg:cargo/syn@3.0.11",
       "name": "syn",
       "properties": [
         {
@@ -3065,9 +3065,9 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/syn@3.0.10",
+      "purl": "pkg:cargo/syn@3.0.11",
       "type": "library",
-      "version": "3.0.10"
+      "version": "3.0.11"
     },
     {
       "bom-ref": "pkg:cargo/sync_wrapper@1.0.3",
@@ -4913,7 +4913,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/async-trait@0.1.95"
     },
@@ -5053,7 +5053,7 @@
         "pkg:cargo/heck@0.5.0",
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/clap_derive@4.6.9"
     },
@@ -5199,7 +5199,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/displaydoc@0.2.7"
     },
@@ -5305,7 +5305,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/futures-macro@0.3.34"
     },
@@ -5347,7 +5347,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/get-size-derive2@0.12.1"
     },
@@ -5632,7 +5632,7 @@
         "pkg:cargo/jiff-core@1.1.1",
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/jiff-static@1.1.1"
     },
@@ -5653,7 +5653,7 @@
         "pkg:cargo/quote@1.0.47",
         "pkg:cargo/rustc_version@0.4.1",
         "pkg:cargo/simd_cesu8@1.2.1",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/jni-macros@0.22.5"
     },
@@ -6293,7 +6293,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/serde_derive@1.0.230"
     },
@@ -6321,7 +6321,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/serde_repr@0.1.21"
     },
@@ -6456,7 +6456,7 @@
         "pkg:cargo/quote@1.0.47",
         "pkg:cargo/unicode-ident@1.0.27"
       ],
-      "ref": "pkg:cargo/syn@3.0.10"
+      "ref": "pkg:cargo/syn@3.0.11"
     },
     {
       "dependsOn": [
@@ -6476,7 +6476,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/synstructure@0.14.0"
     },
@@ -6520,7 +6520,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/thiserror-impl@2.0.24"
     },
@@ -6567,7 +6567,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/tokio-macros@2.7.2"
     },
@@ -7005,7 +7005,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/vlz-plugin-macro@0.17.0"
     },
@@ -7098,7 +7098,7 @@
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_json@1.0.157",
-        "pkg:cargo/syn@3.0.10",
+        "pkg:cargo/syn@3.0.11",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.24",
@@ -7195,7 +7195,7 @@
         "pkg:cargo/bumpalo@3.20.4",
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10",
+        "pkg:cargo/syn@3.0.11",
         "pkg:cargo/wasm-bindgen-shared@0.2.131"
       ],
       "ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.131"
@@ -7388,7 +7388,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10",
+        "pkg:cargo/syn@3.0.11",
         "pkg:cargo/synstructure@0.14.0"
       ],
       "ref": "pkg:cargo/yoke-derive@0.8.4"
@@ -7405,7 +7405,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10",
+        "pkg:cargo/syn@3.0.11",
         "pkg:cargo/synstructure@0.14.0"
       ],
       "ref": "pkg:cargo/zerofrom-derive@0.1.8"
@@ -7432,7 +7432,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.10"
+        "pkg:cargo/syn@3.0.11"
       ],
       "ref": "pkg:cargo/zerovec-derive@0.11.7"
     },
@@ -7513,7 +7513,7 @@
         "pkg:cargo/serde_norway@0.9.42",
         "pkg:cargo/sha2@0.11.3",
         "pkg:cargo/stacker@0.1.25",
-        "pkg:cargo/syn@3.0.10",
+        "pkg:cargo/syn@3.0.11",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.24",
