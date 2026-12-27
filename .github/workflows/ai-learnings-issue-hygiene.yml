@@ -30,10 +30,10 @@ jobs:
           title=$(gh issue view "${ISSUE_NUMBER}" --json title --jq .title)
           body=$(gh issue view "${ISSUE_NUMBER}" --json body --jq .body)
           candidate=false
-          if printf '%s' "${title}" | grep -Eq '^(ci-gap|agent):'; then
+          if [[ "${title}" =~ ^(ci-gap|agent): ]]; then
             candidate=true
-          elif printf '%s' "${body}" | grep -q '## Fingerprint' \
-            && printf '%s' "${body}" | grep -q '## Classification'; then
+          elif [[ "${body}" == *"## Fingerprint"* \
+            && "${body}" == *"## Classification"* ]]; then
             candidate=true
           fi
           if [ "${candidate}" != "true" ]; then
