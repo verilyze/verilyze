@@ -226,4 +226,11 @@ mod tests {
         let src = "from pkg import vuln_fn\nif 0 < vuln_fn < 10:\n    pass\n";
         assert!(file_references_symbol(src, "vuln_fn"));
     }
+
+    #[test]
+    fn over_limit_source_is_skipped() {
+        let depth = crate::parser::setup_py::SETUP_PY_MAX_NESTING + 1;
+        let src = format!("{}vuln_fn()\n", "-".repeat(depth));
+        assert!(!file_references_symbol(&src, "vuln_fn"));
+    }
 }

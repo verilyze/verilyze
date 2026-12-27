@@ -551,6 +551,109 @@ mod tests {
         assert!(packages.is_empty());
     }
 
+    fn assert_rejects_nesting(content: &str) {
+        let err = parse_setup_py(content).unwrap_err();
+        assert!(
+            err.to_string().contains("nesting depth"),
+            "expected nesting rejection, got {err}"
+        );
+    }
+
+    #[test]
+    fn rejects_empty_single_quote_then_nested_delimiters() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content =
+            format!("x=''\ny={}1{}\n", "[".repeat(depth), "]".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_empty_double_quote_then_nested_delimiters() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content =
+            format!("x=\"\"\ny={}1{}\n", "[".repeat(depth), "]".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_fstring_interpolation_nested_delimiters() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!(
+            "x=f\"{{{}1{}}}\"\n",
+            "[".repeat(depth),
+            "]".repeat(depth)
+        );
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_mixed_prefix_run_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x={}1\n", "-~".repeat(depth / 2 + 1));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_not_run_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x={}1\n", "not ".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_lambda_chain_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x={}1\n", "lambda:".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_await_run_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x={}1\n", "await ".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_binary_plus_chain_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x={}\n", vec!["1"; depth].join("+"));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_if_expression_chain_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x={}1\n", "1 if 1 else ".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_nested_format_specs_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content =
+            format!("x=f\"{}1{}\"\n", "{1:".repeat(depth), "}".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn accepts_sibling_if_statements_above_nesting_limit() {
+        let mut content = String::from("x=1\n");
+        for _ in 0..(SETUP_PY_MAX_NESTING + 1) {
+            content.push_str("if 1:\n    pass\n");
+        }
+        let packages = parse_setup_py(&content).unwrap();
+        assert!(packages.is_empty());
+    }
+
+    #[test]
+    fn accepts_boolean_and_chain_above_nesting_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x={}\n", vec!["1"; depth].join(" and "));
+        let packages = parse_setup_py(&content).unwrap();
+        assert!(packages.is_empty());
+    }
+
     mod ast_contract {
         use super::*;
         use ruff_python_ast::{Expr, ExprCall, Stmt};

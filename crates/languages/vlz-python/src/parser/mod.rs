@@ -10,7 +10,7 @@ mod pipfile;
 mod pyproject;
 mod requirements;
 mod setup_cfg;
-mod setup_py;
+pub(crate) mod setup_py;
 
 use async_trait::async_trait;
 
