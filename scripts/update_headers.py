@@ -20,6 +20,7 @@ import re
 import subprocess  # nosec B404
 import sys
 import tomllib
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
@@ -495,8 +496,8 @@ def parse_spdx_copyright_entry(entry: str) -> tuple[str, str]:
     """
     Split an SPDX copyright notice into canonical year and holder.
 
-    Year may be a single year, ASCII range, reversed range, or comma list.
-    Yearless notices return ("", holder).
+    Year may be a single year, ASCII range, reversed range, comma list,
+    or a mix of those forms. Yearless notices return ("", holder).
     """
     text = entry.strip()
     if not text:
@@ -567,13 +568,17 @@ def _header_path(repo_root: Path, file_path: str) -> Path:
     return full_path
 
 
-def normalize_file_copyright_years(repo_root: Path, file_path: str) -> None:
-    """Rewrite SPDX copyright years to canonical YYYY or YYYY-YYYY."""
+def _rewrite_spdx_copyright_notices(
+    repo_root: Path,
+    file_path: str,
+    rewrite_notice: Callable[[str], str | None],
+) -> bool:
+    """Rewrite SPDX copyright notices. Return True if the file changed."""
     header_file = _header_path(repo_root, file_path)
     try:
         text = header_file.read_text(encoding="utf-8")
     except OSError:
-        return
+        return False
     changed = False
     out_lines: list[str] = []
     for line in text.splitlines(keepends=True):
@@ -583,17 +588,57 @@ def normalize_file_copyright_years(repo_root: Path, file_path: str) -> None:
         if not match:
             out_lines.append(line)
             continue
-        year, ident = parse_spdx_copyright_entry(match.group(2).strip())
-        if not ident:
+        content = match.group(2).strip()
+        rewritten = rewrite_notice(content)
+        if rewritten is None or rewritten == content:
             out_lines.append(line)
             continue
-        canon = f"{year} {ident}" if year else ident
-        if canon != match.group(2).strip():
-            raw = raw[: match.start(2)] + canon
-            changed = True
+        raw = raw[: match.start(2)] + rewritten
+        changed = True
         out_lines.append(raw + ending)
     if changed:
         header_file.write_text("".join(out_lines), encoding="utf-8")
+    return changed
+
+
+def _canonical_notice(content: str) -> str | None:
+    """Return canonical notice text, or None when the line has no holder."""
+    year, ident = parse_spdx_copyright_entry(content)
+    if not ident:
+        return None
+    return f"{year} {ident}" if year else ident
+
+
+def normalize_file_copyright_years(repo_root: Path, file_path: str) -> bool:
+    """Rewrite SPDX copyright years to canonical YYYY or YYYY-YYYY."""
+    return _rewrite_spdx_copyright_notices(
+        repo_root, file_path, _canonical_notice
+    )
+
+
+def apply_expected_copyright_years(
+    repo_root: Path,
+    file_path: str,
+    authors: list[str],
+) -> bool:
+    """Set expected holders to the git-derived year span."""
+    expected: dict[str, str] = {}
+    for entry in authors:
+        year, ident = parse_spdx_copyright_entry(entry)
+        if ident and year:
+            expected[ident] = year
+    if not expected:
+        return False
+
+    def rewrite_notice(content: str) -> str | None:
+        _year, ident = parse_spdx_copyright_entry(content)
+        if ident not in expected:
+            return None
+        return f"{expected[ident]} {ident}"
+
+    return _rewrite_spdx_copyright_notices(
+        repo_root, file_path, rewrite_notice
+    )
 
 
 def headers_match(
@@ -674,6 +719,7 @@ def annotate_file(
         annotated = True
     if annotated:
         normalize_file_copyright_years(repo_root, file_path)
+        apply_expected_copyright_years(repo_root, file_path, authors)
     return True
 
 
@@ -706,6 +752,8 @@ def process_one_file(
             config,
         )
     if headers_match(repo_root, file_path, effective_authors, config):
+        if normalize_file_copyright_years(repo_root, file_path):
+            return f"Annotated: {file_path}"
         return None
     if annotate_file(repo_root, file_path, effective_authors, config):
         return f"Annotated: {file_path}"

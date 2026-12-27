@@ -1319,13 +1319,14 @@ the *nontrivial change* threshold (~15 lines per author per file). See
 [docs/NONTRIVIAL-CHANGE.md](docs/NONTRIVIAL-CHANGE.md) for the definition.
 
 Copyright years follow the same Git author dates (author timezone). Canonical
-ranges use `YYYY-YYYY`. `make headers` refreshes years on covered files when
-a holder later contributes in a new year. Files with no later-year author
-history keep the old year. The pre-commit hook stamps new files with the
-machine-local calendar year. `REUSE.toml` annotation years are manual.
-DOC-012 does not require a New Year bump. Generated
-`crates/core/vlz/build-metadata.toml` uses the project default holder and
-the same Git year range as `make headers`.
+ranges use `YYYY-YYYY`. Mixed reuse year lists are rewritten to that span.
+`make headers` refreshes years on covered files when a holder later
+contributes in a new year, and it replaces a stored year outside the Git
+span. Files with no later-year author history keep the old year. The
+pre-commit hook stamps new files with the machine-local calendar year.
+`REUSE.toml` annotation years are manual. DOC-012 does not require a New
+Year bump. Generated `crates/core/vlz/build-metadata.toml` uses the
+project default holder and the same Git year range as `make headers`.
 
 **.mailmap:** Contributors who use multiple email addresses should add a
 `.mailmap` entry at the repository root to map alternate identities to a

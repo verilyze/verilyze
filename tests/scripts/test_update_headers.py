@@ -74,14 +74,18 @@ class TestExtractIdentifier:
         assert _extract_identifier("2022-2024 Bob <bob@x>") == "Bob <bob@x>"
 
     def test_comma_separated_years(self) -> None:
+        assert _extract_identifier("2026, 2027 Alice <a@x>") == "Alice <a@x>"
+
+    def test_mixed_comma_and_range_years(self) -> None:
         assert (
-            _extract_identifier("2026, 2027 Alice <a@x>") == "Alice <a@x>"
+            _extract_identifier("2024, 2026-2027 Alice <a@x>") == "Alice <a@x>"
+        )
+        assert (
+            _extract_identifier("2023-2025, 2028 Alice <a@x>") == "Alice <a@x>"
         )
 
     def test_reversed_year_range(self) -> None:
-        assert (
-            _extract_identifier("2027-2026 Alice <a@x>") == "Alice <a@x>"
-        )
+        assert _extract_identifier("2027-2026 Alice <a@x>") == "Alice <a@x>"
 
     def test_yearless_holder(self) -> None:
         assert _extract_identifier("Alice <a@x>") == "Alice <a@x>"
@@ -176,15 +180,14 @@ class TestParseGitLogNumstat:
         assert result == ["2026-2027 Carol <carol@x>"]
 
     def test_multiple_authors(self) -> None:
-        log = (
-            "Alice <a@x>\n2024\n25\t0\tx.py\n"
-            "Bob <b@x>\n2024\n30\t0\ty.py"
-        )
+        log = "Alice <a@x>\n2024\n25\t0\tx.py\n" "Bob <b@x>\n2024\n30\t0\ty.py"
         result = _parse_git_log_numstat(log, 15, project_bot_email_markers())
         assert set(result) == {"2024 Alice <a@x>", "2024 Bob <b@x>"}
 
     def test_empty_log(self) -> None:
-        assert _parse_git_log_numstat("", 15, project_bot_email_markers()) == []
+        assert (
+            _parse_git_log_numstat("", 15, project_bot_email_markers()) == []
+        )
 
     def test_bot_above_threshold_excluded(self) -> None:
         m = _primary_bot_marker()
@@ -235,6 +238,11 @@ class TestExtractFileIdentifiers:
 
     def test_comma_separated_years_in_copyright(self) -> None:
         header = "SPDX-FileCopyrightText: 2026, 2027 Alice <a@x>"
+        result = _extract_file_identifiers(header)
+        assert result == {"Alice <a@x>"}
+
+    def test_mixed_comma_and_range_years_in_copyright(self) -> None:
+        header = "SPDX-FileCopyrightText: 2023-2025, 2028 Alice <a@x>"
         result = _extract_file_identifiers(header)
         assert result == {"Alice <a@x>"}
 
@@ -356,6 +364,33 @@ class TestHeadersMatch:
                 config,
             )
             is False
+        )
+
+    def test_mixed_years_match_canonical_range(self, tmp_path: Path) -> None:
+        f = tmp_path / "test.py"
+        f.write_text(
+            "# SPDX-FileCopyrightText: 2024, 2026-2027 Alice <alice@x>\n"
+            "# SPDX-License-Identifier: GPL-3.0-or-later\n\n"
+            "pass\n",
+            encoding="utf-8",
+        )
+        config: update_headers.HeadersConfig = {
+            "default_copyright": "x",
+            "default_license": "GPL-3.0-or-later",
+            "nontrivial_lines": 15,
+            "extensions": ("py",),
+            "literal_names": (),
+            "exclude_paths": (),
+            "bot_email_markers": project_bot_email_markers(),
+        }
+        assert (
+            headers_match(
+                tmp_path,
+                "test.py",
+                ["2024-2027 Alice <alice@x>"],
+                config,
+            )
+            is True
         )
 
     def test_comma_years_match_canonical_range(self, tmp_path: Path) -> None:
@@ -518,7 +553,9 @@ class TestGetNontrivialAuthors:
             result = get_nontrivial_authors(tmp_path, "foo.py", None, config)
         assert result == ["2024 Alice <a@x>"]
 
-    def test_excludes_bot_from_nontrivial_authors(self, tmp_path: Path) -> None:
+    def test_excludes_bot_from_nontrivial_authors(
+        self, tmp_path: Path
+    ) -> None:
         config: update_headers.HeadersConfig = {
             "default_copyright": "x",
             "default_license": "GPL-3.0-or-later",
@@ -766,9 +803,7 @@ class TestResolveAuthors:
             "exclude_paths": (),
             "bot_email_markers": project_bot_email_markers(),
         }
-        mock_result = MagicMock(
-            returncode=0, stdout="2024 Human <human@x>"
-        )
+        mock_result = MagicMock(returncode=0, stdout="2024 Human <human@x>")
         with patch("scripts.update_headers.run", return_value=mock_result):
             mx = _primary_bot_marker()
             result = resolve_authors(
@@ -811,10 +846,7 @@ class TestResolveAuthors:
         mk = _primary_bot_marker()
         mock_result = MagicMock(
             returncode=0,
-            stdout=(
-                f"2023 Bot <b{mk}@y>\n"
-                "2024 Human <h@x>\n"
-            ),
+            stdout=(f"2023 Bot <b{mk}@y>\n" "2024 Human <h@x>\n"),
         )
         with patch("scripts.update_headers.run", return_value=mock_result):
             result = resolve_authors(tmp_path, "x.py", [], config)
@@ -835,9 +867,7 @@ class TestResolveAuthors:
         m1 = _primary_bot_marker()
         bot_only = MagicMock(
             returncode=0,
-            stdout=(
-                f"2024 Bot1 <a{m1}@x>\n2023 Bot2 <b{m1}@y>\n"
-            ),
+            stdout=(f"2024 Bot1 <a{m1}@x>\n2023 Bot2 <b{m1}@y>\n"),
         )
         with patch(
             "scripts.update_headers.run",
@@ -1142,9 +1172,42 @@ class TestProcessOneFile:
                 result = process_one_file(tmp_path, "stale.py", None, config)
         assert result == "Annotated: stale.py"
 
-    def test_build_metadata_keeps_default_holder(
+    def test_canonicalizes_mixed_years_when_span_matches(
         self, tmp_path: Path
     ) -> None:
+        f = tmp_path / "mixed.py"
+        f.write_text(
+            "# SPDX-FileCopyrightText: 2023-2025, 2028 Alice <a@x>\n"
+            "# SPDX-License-Identifier: GPL-3.0-or-later\n\n"
+            "pass\n",
+            encoding="utf-8",
+        )
+        config: update_headers.HeadersConfig = {
+            "default_copyright": "x",
+            "default_license": "GPL-3.0-or-later",
+            "nontrivial_lines": 15,
+            "extensions": ("py",),
+            "literal_names": (),
+            "exclude_paths": (),
+            "bot_email_markers": project_bot_email_markers(),
+        }
+        mock_result = MagicMock(
+            returncode=0,
+            stdout=(
+                "Alice <a@x>\n2028\n5\t0\tmixed.py\n"
+                "Alice <a@x>\n2025\n5\t0\tmixed.py\n"
+                "Alice <a@x>\n2024\n5\t0\tmixed.py\n"
+                "Alice <a@x>\n2023\n5\t0\tmixed.py"
+            ),
+        )
+        with patch("scripts.update_headers.run", return_value=mock_result):
+            result = process_one_file(tmp_path, "mixed.py", None, config)
+        text = f.read_text(encoding="utf-8")
+        assert "SPDX-FileCopyrightText: 2023-2028 Alice <a@x>" in text
+        assert "2023-2025, 2028" not in text
+        assert result == "Annotated: mixed.py"
+
+    def test_build_metadata_keeps_default_holder(self, tmp_path: Path) -> None:
         rel = "crates/core/vlz/build-metadata.toml"
         path = tmp_path / rel
         path.parent.mkdir(parents=True)
@@ -1179,9 +1242,7 @@ class TestProcessOneFile:
                     result = process_one_file(tmp_path, rel, None, config)
         assert result is None
         text = path.read_text(encoding="utf-8")
-        assert (
-            "SPDX-FileCopyrightText: 2026 The verilyze contributors" in text
-        )
+        assert "SPDX-FileCopyrightText: 2026 The verilyze contributors" in text
         assert "Travis Post" not in text
 
     def test_returns_annotated_when_reuse_succeeds(
@@ -1595,6 +1656,12 @@ class TestCanonicalCopyrightYears:
 
         assert canonical_copyright_year("2027-2026") == "2026-2027"
 
+    def test_canonical_range_from_mixed_comma_and_range(self) -> None:
+        from scripts.update_headers import canonical_copyright_year
+
+        assert canonical_copyright_year("2024, 2026-2027") == "2024-2027"
+        assert canonical_copyright_year("2023-2025, 2028") == "2023-2028"
+
     def test_file_year_range_from_git_log(self, tmp_path: Path) -> None:
         from scripts.update_headers import file_copyright_year_range
 
@@ -1675,6 +1742,25 @@ class TestAnnotateFileYears:
         text = f.read_text(encoding="utf-8")
         assert "SPDX-FileCopyrightText: 2026-2027 Alice <a@x>" in text
         assert "2026, 2027" not in text
+
+    def test_replaces_out_of_span_year_after_merge(
+        self, tmp_path: Path
+    ) -> None:
+        root = get_repo_root()
+        target = tmp_path / "edge.py"
+        target.write_text(
+            "# SPDX-FileCopyrightText: 2027 Alice <a@x>\n"
+            "# SPDX-License-Identifier: GPL-3.0-or-later\n\n"
+            "print(1)\n",
+            encoding="utf-8",
+        )
+        config = load_config(root)
+        ok = annotate_file(root, str(target), ["2026 Alice <a@x>"], config)
+        assert ok is True
+        text = target.read_text(encoding="utf-8")
+        assert "SPDX-FileCopyrightText: 2026 Alice <a@x>" in text
+        assert "2026-2027" not in text
+        assert "2027 Alice" not in text
 
     def test_reuse_per_holder_distinct_years(self, tmp_path: Path) -> None:
         root = get_repo_root()

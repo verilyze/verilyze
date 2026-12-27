@@ -47,7 +47,9 @@ class TestParseMailmap:
             "Canonical Name <canonical@x.com> Alias <alias@x.com>\n"
         )
         result = parse_mailmap(tmp_path)
-        assert result == {"Alias <alias@x.com>": "Canonical Name <canonical@x.com>"}
+        assert result == {
+            "Alias <alias@x.com>": "Canonical Name <canonical@x.com>"
+        }
 
     def test_canonical_identity_maps_to_self(self, tmp_path: Path) -> None:
         mailmap = tmp_path / ".mailmap"
@@ -89,6 +91,11 @@ class TestExtractCopyrightIdentifiers:
 
     def test_comma_separated_years_in_copyright(self) -> None:
         header = "# SPDX-FileCopyrightText: 2026, 2027 Alice <a@x>\n"
+        result = extract_copyright_identifiers(header)
+        assert result == ["Alice <a@x>"]
+
+    def test_mixed_comma_and_range_years_in_copyright(self) -> None:
+        header = "# SPDX-FileCopyrightText: 2024, 2026-2027 Alice <a@x>\n"
         result = extract_copyright_identifiers(header)
         assert result == ["Alice <a@x>"]
 
@@ -155,7 +162,9 @@ class TestGetFilesWithDuplicates:
             "Jane Doe <jane@personal.com>",
         }
 
-    def test_identical_identifiers_exact_duplicate(self, tmp_path: Path) -> None:
+    def test_identical_identifiers_exact_duplicate(
+        self, tmp_path: Path
+    ) -> None:
         """Exact duplicate line: duplicate."""
         f = tmp_path / "baz.py"
         f.write_text(
@@ -255,7 +264,9 @@ class TestGetFilesWithDuplicates:
         assert len(duplicates) == 1
         assert duplicates[0][0] == "diagram.mmd"
 
-    def test_get_header_content_handles_read_error(self, tmp_path: Path) -> None:
+    def test_get_header_content_handles_read_error(
+        self, tmp_path: Path
+    ) -> None:
         """When read_text raises OSError, treat as empty content."""
         f = tmp_path / "bad.py"
         f.write_text(
@@ -353,5 +364,6 @@ class TestMainModule:
             assert e.code == 0
             return
         pytest.fail("Expected SystemExit from sys.exit(main())")
+
 
 # REUSE-IgnoreEnd
