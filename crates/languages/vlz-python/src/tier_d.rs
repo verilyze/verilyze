@@ -233,4 +233,13 @@ mod tests {
         let src = format!("{}vuln_fn()\n", "-".repeat(depth));
         assert!(!file_references_symbol(&src, "vuln_fn"));
     }
+
+    #[test]
+    fn deep_attribute_chain_is_skipped() {
+        let src = format!(
+            "x=a{}\n",
+            ".b".repeat(crate::parser::setup_py::DEEP_ATTRIBUTE_CHAIN)
+        );
+        assert!(!file_references_symbol(&src, "b"));
+    }
 }

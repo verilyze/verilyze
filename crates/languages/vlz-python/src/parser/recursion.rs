@@ -14,10 +14,14 @@ use ruff_python_parser::{Mode, ParseError, Parsed, parse_module};
 
 use super::setup_py::SETUP_PY_MAX_NESTING;
 
-/// Red zone used when growing the stack for AST drop.
-const STACK_RED_ZONE: usize = 100 * 1024;
 /// Fresh stack segment size used when dropping an over-limit AST.
 const STACK_GROW_SIZE: usize = 1024 * 1024;
+/// Stack bytes reserved per AST level while dropping a rejected tree.
+///
+/// Recursive `Drop` of a postfix chain overflowed an 8 MiB stack near
+/// 180000 levels in release builds. 8 KiB per level leaves margin for
+/// debug and ASan frames.
+const DROP_STACK_PER_LEVEL: usize = 8 * 1024;
 
 /// Failure from [`parse_guarded_module`].
 #[derive(Debug)]
@@ -36,15 +40,21 @@ pub(crate) fn parse_guarded_module(
         return Err(GuardedParseError::OverLimit);
     }
     let parsed = parse_module(content).map_err(GuardedParseError::Parse)?;
-    if ast_recursion_depth(parsed.syntax()) > SETUP_PY_MAX_NESTING {
-        drop_on_grown_stack(parsed);
+    let depth = ast_recursion_depth(parsed.syntax());
+    if depth > SETUP_PY_MAX_NESTING {
+        drop_on_grown_stack(parsed, depth);
         return Err(GuardedParseError::OverLimit);
     }
     Ok(parsed)
 }
 
-fn drop_on_grown_stack<T>(value: T) {
-    stacker::maybe_grow(STACK_RED_ZONE, STACK_GROW_SIZE, || drop(value));
+fn drop_on_grown_stack<T>(value: T, depth: usize) {
+    let stack_size = depth
+        .saturating_mul(DROP_STACK_PER_LEVEL)
+        .max(STACK_GROW_SIZE);
+    // Always use a fresh stack. `maybe_grow` keeps the current stack when
+    // more than the red zone remains, which is not enough for a deep drop.
+    stacker::grow(stack_size, || drop(value));
 }
 
 fn lexer_recursion_depth(content: &str) -> usize {
@@ -79,10 +89,32 @@ fn lexer_recursion_depth(content: &str) -> usize {
             TokenKind::Dedent => {
                 budget.indent = budget.indent.saturating_sub(1);
             }
-            TokenKind::Lpar | TokenKind::Lsqb | TokenKind::Lbrace => {
+            TokenKind::Lpar | TokenKind::Lsqb => {
+                let postfix = !budget.expect_prefix;
+                budget.delim += 1;
+                budget.observe(budget.delim);
+                if postfix {
+                    budget.postfix += 1;
+                    budget.observe(budget.postfix);
+                    budget.prefix = 0;
+                    budget.binary_operands = 0;
+                    budget.lambdas = 0;
+                } else {
+                    budget.reset_expression_chains();
+                }
+                budget.expect_prefix = true;
+            }
+            TokenKind::Lbrace => {
                 budget.delim += 1;
                 budget.observe(budget.delim);
                 budget.reset_expression_chains();
+                budget.expect_prefix = true;
+            }
+            TokenKind::Dot => {
+                budget.postfix += 1;
+                budget.observe(budget.postfix);
+                budget.prefix = 0;
+                budget.binary_operands = 0;
                 budget.expect_prefix = true;
             }
             TokenKind::Rpar | TokenKind::Rsqb | TokenKind::Rbrace => {
@@ -98,7 +130,11 @@ fn lexer_recursion_depth(content: &str) -> usize {
                 budget.expect_prefix = true;
             }
             TokenKind::Colon => {
-                budget.reset_expression_chains();
+                // Keep the lambda counter: `lambda:` colons separate a
+                // lambda chain, and resetting here hid that depth.
+                budget.prefix = 0;
+                budget.binary_operands = 0;
+                budget.postfix = 0;
                 budget.expect_prefix = true;
             }
             TokenKind::Else => {
@@ -155,6 +191,7 @@ struct LexerBudget {
     lambdas: usize,
     binary_operands: usize,
     if_tails: usize,
+    postfix: usize,
     expect_prefix: bool,
 }
 
@@ -168,6 +205,7 @@ impl LexerBudget {
             lambdas: 0,
             binary_operands: 0,
             if_tails: 0,
+            postfix: 0,
             expect_prefix: true,
         }
     }
@@ -180,6 +218,7 @@ impl LexerBudget {
         self.prefix = 0;
         self.binary_operands = 0;
         self.lambdas = 0;
+        self.postfix = 0;
     }
 
     fn mark_operand(&mut self) {
@@ -720,6 +759,41 @@ mod tests {
     }
 
     #[test]
+    fn lexer_counts_lambda_chain_above_limit() {
+        let src =
+            format!("x={}1\n", "lambda:".repeat(SETUP_PY_MAX_NESTING + 1));
+        assert!(lexer_recursion_depth(&src) > SETUP_PY_MAX_NESTING);
+    }
+
+    #[test]
+    fn lexer_counts_attribute_chain_above_limit() {
+        let src = format!("x=a{}\n", ".b".repeat(SETUP_PY_MAX_NESTING + 1));
+        assert!(lexer_recursion_depth(&src) > SETUP_PY_MAX_NESTING);
+    }
+
+    #[test]
+    fn lexer_counts_call_chain_above_limit() {
+        let src = format!("x=f{}\n", "()".repeat(SETUP_PY_MAX_NESTING + 1));
+        assert!(lexer_recursion_depth(&src) > SETUP_PY_MAX_NESTING);
+    }
+
+    #[test]
+    fn lexer_counts_subscript_chain_above_limit() {
+        let src = format!("x=a{}\n", "[0]".repeat(SETUP_PY_MAX_NESTING + 1));
+        assert!(lexer_recursion_depth(&src) > SETUP_PY_MAX_NESTING);
+    }
+
+    #[test]
+    fn lexer_ignores_sibling_lambda_expressions() {
+        let mut src = String::from("x=[\n");
+        for _ in 0..(SETUP_PY_MAX_NESTING + 1) {
+            src.push_str("    lambda: 1,\n");
+        }
+        src.push_str("]\n");
+        assert!(lexer_recursion_depth(&src) <= SETUP_PY_MAX_NESTING);
+    }
+
+    #[test]
     fn lexer_ignores_sibling_if_statements() {
         let mut src = String::from("x=1\n");
         for _ in 0..(SETUP_PY_MAX_NESTING + 1) {
@@ -743,11 +817,24 @@ mod tests {
     }
 
     #[test]
+    fn deep_attribute_drop_uses_grown_stack() {
+        // Length that overflowed recursive Drop on an 8 MiB stack.
+        let src = format!(
+            "x=a{}\n",
+            ".b".repeat(crate::parser::setup_py::DEEP_ATTRIBUTE_CHAIN)
+        );
+        let parsed = parse_module(&src).expect("attribute chain parses");
+        let depth = ast_recursion_depth(parsed.syntax());
+        assert!(depth > SETUP_PY_MAX_NESTING);
+        drop_on_grown_stack(parsed, depth);
+    }
+
+    #[test]
     fn ast_depth_backstop_sees_unary_chain() {
         let src = format!("x={}1\n", "-".repeat(SETUP_PY_MAX_NESTING + 1));
         let parsed = parse_module(&src).expect("unary chain parses");
         assert!(ast_recursion_depth(parsed.syntax()) > SETUP_PY_MAX_NESTING);
-        drop_on_grown_stack(parsed);
+        drop_on_grown_stack(parsed, SETUP_PY_MAX_NESTING + 2);
         let err = parse_guarded_module(&src).unwrap_err();
         assert!(matches!(err, GuardedParseError::OverLimit));
         let _ = format!("{err:?}");

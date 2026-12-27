@@ -30,7 +30,9 @@ Human-readable release notes for each version.
 
 - ClusterFuzzLite `fuzz_setup_py` no longer aborts on nested `setup.py`
   input. Parsing now applies a shared recursion budget before Ruff and
-  skips over-limit trees in Tier D (SEC-017).
+  skips over-limit trees in Tier D (SEC-017). Lambda and postfix chains
+  count toward that budget, and rejected trees are dropped on a stack
+  sized for their depth.
 
 ## [0.17.0] - 2026-12-24
 

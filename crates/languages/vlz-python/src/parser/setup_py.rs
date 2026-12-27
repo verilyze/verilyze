@@ -26,10 +26,14 @@ pub const SETUP_PY_MAX_BYTES: usize = 1024 * 1024;
 
 /// Maximum Python recursion depth accepted before parsing.
 ///
-/// This bounds delimiters, prefix runs, lambda chains, if-expression
-/// tails, binary chains, and nested blocks so Ruff cannot overflow the
-/// native stack (SEC-017).
+/// This bounds delimiters, prefix runs, lambda chains, postfix chains,
+/// if-expression tails, binary chains, and nested blocks so Ruff cannot
+/// overflow the native stack (SEC-017).
 pub const SETUP_PY_MAX_NESTING: usize = 200;
+
+/// Attribute-chain length that overflowed recursive Drop on an 8 MiB stack.
+#[cfg(test)]
+pub(crate) const DEEP_ATTRIBUTE_CHAIN: usize = 180_000;
 
 const DEP_KEY_INSTALL_REQUIRES: &str = "install_requires";
 const DEP_KEY_EXTRAS_REQUIRE: &str = "extras_require";
@@ -542,6 +546,34 @@ mod tests {
     }
 
     #[test]
+    fn rejects_attribute_chain_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x=a{}\n", ".b".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_call_chain_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x=f{}\n", "()".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_subscript_chain_above_limit() {
+        let depth = SETUP_PY_MAX_NESTING + 1;
+        let content = format!("x=a{}\n", "[0]".repeat(depth));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
+    fn rejects_deep_attribute_chain_without_abort() {
+        // Deep enough to overflow recursive AST drop on an 8 MiB stack.
+        let content = format!("x=a{}\n", ".b".repeat(DEEP_ATTRIBUTE_CHAIN));
+        assert_rejects_nesting(&content);
+    }
+
+    #[test]
     fn rejects_await_run_above_limit() {
         let depth = SETUP_PY_MAX_NESTING + 1;
         let content = format!("x={}1\n", "await ".repeat(depth));
@@ -576,6 +608,26 @@ mod tests {
         for _ in 0..(SETUP_PY_MAX_NESTING + 1) {
             content.push_str("if 1:\n    pass\n");
         }
+        let packages = parse_setup_py(&content).unwrap();
+        assert!(packages.is_empty());
+    }
+
+    #[test]
+    fn accepts_attribute_chain_at_limit() {
+        // Assignment and the base name consume two levels.
+        let content =
+            format!("x=a{}\n", ".b".repeat(SETUP_PY_MAX_NESTING - 2));
+        let packages = parse_setup_py(&content).unwrap();
+        assert!(packages.is_empty());
+    }
+
+    #[test]
+    fn accepts_sibling_call_expressions_above_nesting_limit() {
+        let mut content = String::from("x=[\n");
+        for _ in 0..(SETUP_PY_MAX_NESTING + 1) {
+            content.push_str("    f(),\n");
+        }
+        content.push_str("]\n");
         let packages = parse_setup_py(&content).unwrap();
         assert!(packages.is_empty());
     }
