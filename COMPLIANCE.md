@@ -21,7 +21,7 @@ It is **not** a certification or audit attestation.
 
 | Control area | Standard refs | PRD IDs | Implementation evidence |
 |--------------|---------------|---------|-------------------------|
-| Dependency inventory (SBOM) | NTIA minimum elements | SEC-019 | [sbom/v1/](sbom/v1/), `make generate-sbom`, `make check-sbom`, [.github/workflows/supply-chain.yml](.github/workflows/supply-chain.yml) `sbom` job |
+| Dependency inventory (SBOM) | NTIA minimum elements, including dependency relationships | SEC-019, FR-052 | [sbom/v1/](sbom/v1/) (scan subject plus CycloneDX `dependencies` / SPDX `dependsOn` when the workspace graph is known), `make generate-sbom`, `make check-sbom`, [.github/workflows/supply-chain.yml](.github/workflows/supply-chain.yml) `sbom` job |
 | Vulnerability monitoring | SOC 2 CC7, ISO 27001 A.12 | SEC-015, SEC-016 | Nightly verified release binary in [verilyze-nightly.yml](.github/workflows/verilyze-nightly.yml); PR build-from-source `verilyze` job in [supply-chain.yml](.github/workflows/supply-chain.yml); `make deny-check`, [deny.toml](deny.toml), [CodeQL](.github/workflows/codeql.yml) |
 | License compliance | SOC 2 CC9 | SEC-012, DOC-012 | `make deny-check`, [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES), REUSE (`make check-headers`) |
 | Secure communications | ISO 27001 A.13, CMMC SC | SEC-002, NFR-004, SEC-024 | [vlz-cve-client](crates/core/vlz-cve-client/) TLS 1.3 (rustls + aws-lc-rs, AES-GCM suites, hybrid post-quantum `X25519MLKEM768` key exchange preferred; no FIPS 140 claim) + cert validation; optional Linux CRL bundle; [SECURITY.md](SECURITY.md) "TLS and HTTPS" |
@@ -50,6 +50,8 @@ It is **not** a certification or audit attestation.
   (`make generate-third-party-licenses`).
 - **`sbom/v1/*`** -- structured component inventory from `vlz scan`
   (`make generate-sbom`). Dogfoods CycloneDX/SPDX reporters (SEC-019).
+  Known workspace graphs include the NTIA dependency-relationship
+  element via a scan subject and library edges.
 
 ## Reviewer sign-off (SEC-010)
 

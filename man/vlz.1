@@ -63,6 +63,10 @@ CycloneDX includes VEX
 fields unless
 .Fl -no-vex
 is set (FR-044).
+CycloneDX and SPDX emit a scan subject and known dependency edges when
+roots or lock edges exist, plus
+.Cm vlz:scope
+for known component scope (W6-2).
 OpenVEX requires
 .Fl -vex-product-id ,
 .Fl -project-id ,
@@ -108,6 +112,9 @@ Exclude directory name from manifest discovery (repeatable).
 Only discover/merge listed Python lock file basenames (repeatable).
 .It Fl -from-sbom Ar path
 Scan SBOM inventory file (CycloneDX 1.x or SPDX 2.x/3.0 JSON; repeatable).
+Recovers the dependency graph and
+.Cm vlz:scope
+when the SBOM records them (W6-2).
 Directory scans also discover allowlisted basenames such as
 .Pa bom.json ,
 .Pa *.cdx.json ,
@@ -462,7 +469,8 @@ on provider fetch failure.
 Resolve dependency inventory under
 .Ar path
 and emit a CycloneDX or SPDX SBOM without CVE matching or VEX packaging
-(MOD-008). Use
+(MOD-008). Emits the known dependency graph when roots or lock edges exist
+(W6-2). Use
 .Fl -format Cm cyclonedx | spdx
 (default
 .Cm cyclonedx )

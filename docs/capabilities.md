@@ -51,8 +51,12 @@ never suppresses findings by default.
   an explicit opt-in such as `--allow-direct-only-fallback` /
   `--allow-dependency-code-execution`) before expecting CI green.
 - **SBOM / VEX:** Scan export supports CycloneDX 1.6, SPDX 3.0, and OpenVEX.
-  Inventory-only export (no CVE matching) uses `vlz export-sbom`. Import via
-  `--from-sbom` or discovered allowlisted names. VEX consume uses `--from-vex`
+  Inventory-only export (no CVE matching) uses `vlz export-sbom`. Scan and
+  export emit a scan subject plus CycloneDX `dependencies` / SPDX
+  `dependsOn` when the lock graph or direct roots are known, and
+  `vlz:scope` for production / optional / development. Import via
+  `--from-sbom` or discovered allowlisted names recovers that graph when
+  present. VEX consume uses `--from-vex`
   (see FAQ). Scheduled GitHub and GitLab recipes re-scan a released SBOM
   and VEX (W5-5; see [examples/](../examples/)).
 - **PR reports:** `--format markdown` writes a step-summary or merge-request
@@ -70,7 +74,8 @@ never suppresses findings by default.
   composer.lock `require`; Gemfile.lock SPECS; NuGet lock `dependencies`;
   Dart paths only for directs; Go roots from `go.mod` without `go mod graph`
   (no transitive paths); Gradle lock configurations for scope only; Maven
-  stays direct-only until W6-3; SBOM omits graph fields until W6-2.
+  stays direct-only until W6-3; graph-less SBOM input omits invented paths;
+  graph-bearing vlz SBOMs restore scope and paths (W6-2).
   `--scope-gate production` is opt-in and never hides listed findings.
 - **Cache integrity:** The RedB CVE cache seals every entry (SHA-256 by
   default, ML-DSA-65 / FIPS 204 with the `integrity-fips204` build feature).

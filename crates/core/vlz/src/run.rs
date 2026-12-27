@@ -1976,6 +1976,7 @@ async fn run_export_sbom(
         provider_fetch_failed: false,
         raw_vulns_by_package: std::collections::HashMap::new(),
         baseline: None,
+        resolved_graph: resolved.resolved_graph,
     };
 
     if let Some(path) = output.as_deref() {
@@ -3037,6 +3038,7 @@ async fn run_scan(
         provider_fetch_failed,
         raw_vulns_by_package,
         baseline: baseline_marks,
+        resolved_graph: resolved_graph.clone(),
     };
     // FR-032: SARIF primary format uses reachability-filtered findings only.
     let primary_is_sarif = format.eq_ignore_ascii_case("sarif");

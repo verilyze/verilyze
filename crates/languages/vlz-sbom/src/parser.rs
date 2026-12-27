@@ -10,9 +10,18 @@ use std::path::Path;
 use vlz_db::{Package, package_from_purl};
 use vlz_manifest_parser::{DependencyGraph, Parser, ParserError};
 
+use crate::graph::{
+    SbomInventory, is_spdx_subject_id, parse_cyclonedx_graph,
+    parse_spdx2_graph, parse_spdx3_graph, spdx_subject_ids, warn_graph_issues,
+};
 use crate::names::SBOM_LANGUAGE_NAME;
 
+#[cfg(test)]
+use crate::graph::MAX_SBOM_GRAPH_EDGES;
+
 /// Parse SBOM JSON bytes into packages (CycloneDX 1.x or SPDX 2.x / 3.0).
+///
+/// Graph fields are parsed on this path so fuzzing exercises W6-2 consume.
 pub fn parse_sbom_bytes(bytes: &[u8]) -> Result<Vec<Package>, ParserError> {
     let value: serde_json::Value = serde_json::from_slice(bytes)
         .map_err(|e| ParserError::Parse(format!("invalid SBOM JSON: {e}")))?;
@@ -26,19 +35,27 @@ pub fn parse_sbom_bytes(bytes: &[u8]) -> Result<Vec<Package>, ParserError> {
 pub fn parse_sbom_json(
     value: &serde_json::Value,
 ) -> Result<Vec<Package>, ParserError> {
-    if is_cyclonedx(value) {
-        return Ok(parse_cyclonedx(value));
-    }
-    if is_spdx2(value) {
-        return Ok(parse_spdx2(value));
-    }
-    if is_spdx3(value) {
-        return Ok(parse_spdx3(value));
-    }
-    Err(ParserError::Parse(
-        "unrecognized SBOM: expected CycloneDX (bomFormat) or SPDX 2.x/3.0 JSON"
-            .to_string(),
-    ))
+    Ok(parse_sbom_inventory(value)?.packages)
+}
+
+/// Parse packages plus optional dependency graph fields (W6-2).
+pub fn parse_sbom_inventory(
+    value: &serde_json::Value,
+) -> Result<SbomInventory, ParserError> {
+    let inv = if is_cyclonedx(value) {
+        parse_cyclonedx_inventory(value)
+    } else if is_spdx2(value) {
+        parse_spdx2_inventory(value)
+    } else if is_spdx3(value) {
+        parse_spdx3_inventory(value)
+    } else {
+        return Err(ParserError::Parse(
+            "unrecognized SBOM: expected CycloneDX (bomFormat) or SPDX 2.x/3.0 JSON"
+                .to_string(),
+        ));
+    };
+    warn_graph_issues(&inv.warnings);
+    Ok(inv)
 }
 
 fn is_cyclonedx(value: &serde_json::Value) -> bool {
@@ -65,15 +82,22 @@ fn is_spdx2(value: &serde_json::Value) -> bool {
         })
 }
 
-fn parse_cyclonedx(value: &serde_json::Value) -> Vec<Package> {
-    let mut out = Vec::new();
-    collect_cyclonedx_components(value, &mut out);
-    dedupe_packages(out)
+fn parse_cyclonedx_inventory(value: &serde_json::Value) -> SbomInventory {
+    let mut packages = Vec::new();
+    let mut owned_meta: Vec<(Package, serde_json::Value)> = Vec::new();
+    collect_cyclonedx_components(value, &mut packages, &mut owned_meta);
+    packages = dedupe_packages(packages);
+    let meta: Vec<(Package, &serde_json::Value)> = owned_meta
+        .iter()
+        .map(|(pkg, component)| (pkg.clone(), component))
+        .collect();
+    parse_cyclonedx_graph(value, packages, &meta)
 }
 
 fn collect_cyclonedx_components(
     value: &serde_json::Value,
     out: &mut Vec<Package>,
+    meta: &mut Vec<(Package, serde_json::Value)>,
 ) {
     let Some(components) = value.get("components").and_then(|c| c.as_array())
     else {
@@ -81,7 +105,10 @@ fn collect_cyclonedx_components(
     };
     for component in components {
         match package_from_component(component) {
-            Some(pkg) => out.push(pkg),
+            Some(pkg) => {
+                meta.push((pkg.clone(), component.clone()));
+                out.push(pkg);
+            }
             None => {
                 let name = component
                     .get("name")
@@ -92,7 +119,7 @@ fn collect_cyclonedx_components(
                 );
             }
         }
-        collect_cyclonedx_components(component, out);
+        collect_cyclonedx_components(component, out, meta);
     }
 }
 
@@ -101,15 +128,23 @@ fn package_from_component(component: &serde_json::Value) -> Option<Package> {
     package_from_purl(purl)
 }
 
-fn parse_spdx3(value: &serde_json::Value) -> Vec<Package> {
-    let mut out = Vec::new();
+fn parse_spdx3_inventory(value: &serde_json::Value) -> SbomInventory {
+    let subjects = spdx_subject_ids(value, true);
+    let mut packages = Vec::new();
+    let mut owned_meta: Vec<(Package, serde_json::Value)> = Vec::new();
     for element in spdx3_elements(value) {
         let ty = element.get("@type").and_then(|t| t.as_str()).unwrap_or("");
         if ty != "Package" {
             continue;
         }
+        let spdx_id =
+            element.get("spdxId").and_then(|v| v.as_str()).unwrap_or("");
         match package_from_spdx3_package(element) {
-            Some(pkg) => out.push(pkg),
+            Some(pkg) => {
+                owned_meta.push((pkg.clone(), element.clone()));
+                packages.push(pkg);
+            }
+            None if is_spdx_subject_id(spdx_id, &subjects) => {}
             None => {
                 let name = element
                     .get("name")
@@ -121,7 +156,12 @@ fn parse_spdx3(value: &serde_json::Value) -> Vec<Package> {
             }
         }
     }
-    dedupe_packages(out)
+    packages = dedupe_packages(packages);
+    let meta: Vec<(Package, &serde_json::Value)> = owned_meta
+        .iter()
+        .map(|(pkg, element)| (pkg.clone(), element))
+        .collect();
+    parse_spdx3_graph(value, packages, &meta, &subjects)
 }
 
 fn spdx3_elements(value: &serde_json::Value) -> Vec<&serde_json::Value> {
@@ -139,15 +179,23 @@ fn package_from_spdx3_package(element: &serde_json::Value) -> Option<Package> {
     None
 }
 
-fn parse_spdx2(value: &serde_json::Value) -> Vec<Package> {
-    let Some(packages) = value.get("packages").and_then(|p| p.as_array())
+fn parse_spdx2_inventory(value: &serde_json::Value) -> SbomInventory {
+    let subjects = spdx_subject_ids(value, false);
+    let Some(raw_packages) = value.get("packages").and_then(|p| p.as_array())
     else {
-        return Vec::new();
+        return parse_spdx2_graph(value, Vec::new(), &[], &subjects);
     };
-    let mut out = Vec::new();
-    for package in packages {
+    let mut packages = Vec::new();
+    let mut owned_meta: Vec<(Package, serde_json::Value)> = Vec::new();
+    for package in raw_packages {
+        let spdx_id =
+            package.get("SPDXID").and_then(|v| v.as_str()).unwrap_or("");
         match package_from_spdx2_package(package) {
-            Some(pkg) => out.push(pkg),
+            Some(pkg) => {
+                owned_meta.push((pkg.clone(), package.clone()));
+                packages.push(pkg);
+            }
+            None if is_spdx_subject_id(spdx_id, &subjects) => {}
             None => {
                 let name = package
                     .get("name")
@@ -159,7 +207,12 @@ fn parse_spdx2(value: &serde_json::Value) -> Vec<Package> {
             }
         }
     }
-    dedupe_packages(out)
+    packages = dedupe_packages(packages);
+    let meta: Vec<(Package, &serde_json::Value)> = owned_meta
+        .iter()
+        .map(|(pkg, element)| (pkg.clone(), element))
+        .collect();
+    parse_spdx2_graph(value, packages, &meta, &subjects)
 }
 
 fn package_from_spdx2_package(package: &serde_json::Value) -> Option<Package> {
@@ -233,12 +286,18 @@ impl Parser for SbomParser {
     ) -> Result<DependencyGraph, ParserError> {
         let bytes =
             tokio::fs::read(manifest).await.map_err(ParserError::Io)?;
-        let packages = parse_sbom_bytes(&bytes)?;
+        let value: serde_json::Value = serde_json::from_slice(&bytes)
+            .map_err(|e| {
+                ParserError::Parse(format!("invalid SBOM JSON: {e}"))
+            })?;
+        let inv = parse_sbom_inventory(&value)?;
         Ok(DependencyGraph {
-            packages,
+            packages: inv.packages,
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest.to_path_buf()),
-            ..Default::default()
+            roots: inv.roots,
+            edges: inv.edges,
+            scope_hints: inv.scope_hints,
         })
     }
 }
@@ -563,5 +622,666 @@ mod tests {
         let graph = SbomParser::new().parse(&path).await.unwrap();
         assert_eq!(graph.packages.len(), 1);
         assert_eq!(graph.manifest_path.as_deref(), Some(path.as_path()));
+    }
+
+    #[test]
+    fn parse_cyclonedx_subject_depends_on_become_roots() {
+        let json = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "metadata": {
+                "component": {
+                    "type": "application",
+                    "name": "demo",
+                    "bom-ref": "vlz:subject"
+                }
+            },
+            "components": [
+                {
+                    "type": "library",
+                    "name": "serde",
+                    "version": "1.0.2",
+                    "bom-ref": "pkg:cargo/serde@1.0.2",
+                    "purl": "pkg:cargo/serde@1.0.2",
+                    "properties": [{ "name": "vlz:scope", "value": "production" }]
+                },
+                {
+                    "type": "library",
+                    "name": "libc",
+                    "version": "0.2.0",
+                    "bom-ref": "pkg:cargo/libc@0.2.0",
+                    "purl": "pkg:cargo/libc@0.2.0"
+                }
+            ],
+            "dependencies": [
+                { "ref": "vlz:subject", "dependsOn": ["pkg:cargo/serde@1.0.2"] },
+                { "ref": "pkg:cargo/serde@1.0.2", "dependsOn": ["pkg:cargo/libc@0.2.0"] },
+                { "ref": "pkg:cargo/libc@0.2.0", "dependsOn": [] }
+            ]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.packages.len(), 2);
+        assert!(inv.packages.iter().all(|p| p.name != "demo"));
+        assert_eq!(inv.roots.len(), 1);
+        assert_eq!(inv.roots[0].package.name, "serde");
+        assert_eq!(
+            inv.roots[0].scope,
+            vlz_manifest_parser::DependencyScope::Production
+        );
+        assert_eq!(inv.edges.len(), 1);
+        assert_eq!(inv.edges[0].from.name, "serde");
+        assert_eq!(inv.edges[0].to.name, "libc");
+    }
+
+    #[test]
+    fn parse_cyclonedx_edges_without_subject_do_not_invent_roots() {
+        let json = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "components": [
+                {
+                    "type": "library",
+                    "name": "serde",
+                    "version": "1.0.2",
+                    "purl": "pkg:cargo/serde@1.0.2"
+                },
+                {
+                    "type": "library",
+                    "name": "libc",
+                    "version": "0.2.0",
+                    "purl": "pkg:cargo/libc@0.2.0"
+                }
+            ],
+            "dependencies": [
+                { "ref": "pkg:cargo/serde@1.0.2", "dependsOn": ["pkg:cargo/libc@0.2.0"] }
+            ]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert!(inv.roots.is_empty());
+        assert_eq!(inv.edges.len(), 1);
+    }
+
+    #[test]
+    fn parse_spdx23_describes_and_depends_on() {
+        let json = serde_json::json!({
+            "spdxVersion": "SPDX-2.3",
+            "SPDXID": "SPDXRef-DOCUMENT",
+            "name": "example",
+            "documentNamespace": "https://example.com/spdx",
+            "dataLicense": "CC0-1.0",
+            "packages": [
+                {
+                    "SPDXID": "SPDXRef-App",
+                    "name": "demo",
+                    "versionInfo": "0.1.0",
+                    "downloadLocation": "NOASSERTION"
+                },
+                {
+                    "SPDXID": "SPDXRef-serde",
+                    "name": "serde",
+                    "versionInfo": "1.0.2",
+                    "downloadLocation": "NOASSERTION",
+                    "comment": "vlz:scope=development",
+                    "externalRefs": [{
+                        "referenceCategory": "PACKAGE-MANAGER",
+                        "referenceType": "purl",
+                        "referenceLocator": "pkg:cargo/serde@1.0.2"
+                    }]
+                }
+            ],
+            "relationships": [
+                {
+                    "spdxElementId": "SPDXRef-DOCUMENT",
+                    "relationshipType": "DESCRIBES",
+                    "relatedSpdxElement": "SPDXRef-App"
+                },
+                {
+                    "spdxElementId": "SPDXRef-App",
+                    "relationshipType": "DEPENDS_ON",
+                    "relatedSpdxElement": "SPDXRef-serde"
+                }
+            ]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.packages.len(), 1);
+        assert_eq!(inv.roots.len(), 1);
+        assert_eq!(inv.roots[0].package.name, "serde");
+        assert_eq!(
+            inv.roots[0].scope,
+            vlz_manifest_parser::DependencyScope::Development
+        );
+    }
+
+    #[test]
+    fn parse_spdx23_dependency_of_swaps_ends() {
+        let json = serde_json::json!({
+            "spdxVersion": "SPDX-2.3",
+            "SPDXID": "SPDXRef-DOCUMENT",
+            "name": "example",
+            "documentNamespace": "https://example.com/spdx",
+            "dataLicense": "CC0-1.0",
+            "packages": [
+                {
+                    "SPDXID": "SPDXRef-child",
+                    "name": "libc",
+                    "versionInfo": "0.2.0",
+                    "downloadLocation": "NOASSERTION",
+                    "externalRefs": [{
+                        "referenceCategory": "PACKAGE-MANAGER",
+                        "referenceType": "purl",
+                        "referenceLocator": "pkg:cargo/libc@0.2.0"
+                    }]
+                },
+                {
+                    "SPDXID": "SPDXRef-parent",
+                    "name": "serde",
+                    "versionInfo": "1.0.2",
+                    "downloadLocation": "NOASSERTION",
+                    "externalRefs": [{
+                        "referenceCategory": "PACKAGE-MANAGER",
+                        "referenceType": "purl",
+                        "referenceLocator": "pkg:cargo/serde@1.0.2"
+                    }]
+                }
+            ],
+            "relationships": [{
+                "spdxElementId": "SPDXRef-child",
+                "relationshipType": "DEPENDENCY_OF",
+                "relatedSpdxElement": "SPDXRef-parent"
+            }]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert!(inv.roots.is_empty());
+        assert_eq!(inv.edges.len(), 1);
+        assert_eq!(inv.edges[0].from.name, "serde");
+        assert_eq!(inv.edges[0].to.name, "libc");
+    }
+
+    #[test]
+    fn parse_spdx3_depends_on_and_root_element() {
+        let json = serde_json::json!({
+            "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+            "@type": "SpdxDocument",
+            "spdxId": "urn:spdx.dev:doc-test",
+            "rootElement": "urn:spdx.dev:pkg-vlz-subject",
+            "element": [
+                {
+                    "@type": "Package",
+                    "spdxId": "urn:spdx.dev:pkg-vlz-subject",
+                    "name": "demo"
+                },
+                {
+                    "@type": "Package",
+                    "spdxId": "urn:spdx.dev:pkg-crates-io-serde-1-0-2",
+                    "name": "serde",
+                    "versionInfo": "1.0.2",
+                    "packageUrl": "pkg:cargo/serde@1.0.2",
+                    "comment": "vlz:scope=optional"
+                }
+            ],
+            "relationship": [
+                {
+                    "@type": "Relationship",
+                    "relationshipType": "describes",
+                    "from": "urn:spdx.dev:doc-test",
+                    "to": ["urn:spdx.dev:pkg-vlz-subject"]
+                },
+                {
+                    "@type": "Relationship",
+                    "relationshipType": "dependsOn",
+                    "from": "urn:spdx.dev:pkg-vlz-subject",
+                    "to": ["urn:spdx.dev:pkg-crates-io-serde-1-0-2"]
+                }
+            ]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.packages.len(), 1);
+        assert_eq!(inv.roots.len(), 1);
+        assert_eq!(
+            inv.roots[0].scope,
+            vlz_manifest_parser::DependencyScope::Optional
+        );
+    }
+
+    #[test]
+    fn parse_graphless_sbom_has_empty_graph() {
+        let json = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "components": [{
+                "type": "library",
+                "name": "requests",
+                "version": "2.31.0",
+                "purl": "pkg:pypi/requests@2.31.0"
+            }]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.packages.len(), 1);
+        assert!(inv.roots.is_empty());
+        assert!(inv.edges.is_empty());
+        assert!(inv.scope_hints.is_empty());
+    }
+
+    #[test]
+    fn parse_skips_unmapped_and_ambiguous_qualifier_refs() {
+        let json = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "components": [
+                {
+                    "type": "library",
+                    "name": "commons-lang3",
+                    "version": "3.12.0",
+                    "purl": "pkg:maven/org.apache.commons/commons-lang3@3.12.0?type=jar"
+                },
+                {
+                    "type": "library",
+                    "name": "commons-lang3",
+                    "version": "3.12.0",
+                    "purl": "pkg:maven/org.apache.commons/commons-lang3@3.12.0?classifier=sources"
+                }
+            ],
+            "dependencies": [
+                {
+                    "ref": "pkg:maven/org.apache.commons/commons-lang3@3.12.0",
+                    "dependsOn": ["pkg:maven/missing@1.0.0"]
+                }
+            ]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.packages.len(), 2);
+        assert!(inv.edges.is_empty());
+        assert!(!inv.warnings.is_empty());
+    }
+
+    #[test]
+    fn parse_ignores_invalid_scope_and_maps_cdx_optional() {
+        let json = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "components": [
+                {
+                    "type": "library",
+                    "name": "opt",
+                    "version": "1.0.0",
+                    "purl": "pkg:npm/opt@1.0.0",
+                    "scope": "optional"
+                },
+                {
+                    "type": "library",
+                    "name": "bad",
+                    "version": "1.0.0",
+                    "purl": "pkg:npm/bad@1.0.0",
+                    "properties": [{ "name": "vlz:scope", "value": "prod" }]
+                },
+                {
+                    "type": "library",
+                    "name": "req",
+                    "version": "1.0.0",
+                    "purl": "pkg:npm/req@1.0.0",
+                    "scope": "required"
+                }
+            ]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.scope_hints.len(), 1);
+        assert_eq!(inv.scope_hints[0].package.name, "opt");
+        assert_eq!(
+            inv.scope_hints[0].scope,
+            vlz_manifest_parser::DependencyScope::Optional
+        );
+    }
+
+    #[test]
+    fn parse_over_cap_graph_keeps_packages() {
+        let mut deps = Vec::new();
+        deps.push(serde_json::json!({
+            "ref": "pkg:npm/a@1.0.0",
+            "dependsOn": ["pkg:npm/b@1.0.0"]
+        }));
+        for i in 0..(MAX_SBOM_GRAPH_EDGES + 1) {
+            deps.push(serde_json::json!({
+                "ref": format!("pkg:npm/n{i}@1.0.0"),
+                "dependsOn": []
+            }));
+        }
+        let json = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "components": [
+                { "type": "library", "name": "a", "version": "1.0.0", "purl": "pkg:npm/a@1.0.0" },
+                { "type": "library", "name": "b", "version": "1.0.0", "purl": "pkg:npm/b@1.0.0" }
+            ],
+            "dependencies": deps
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.packages.len(), 2);
+        assert!(inv.edges.is_empty());
+        assert!(inv.roots.is_empty());
+        assert!(!inv.warnings.is_empty());
+    }
+
+    #[test]
+    fn parse_sbom_bytes_returns_inventory_graph() {
+        let bytes = br#"{
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "metadata": { "component": { "type": "application", "name": "demo", "bom-ref": "vlz:subject" } },
+            "components": [{
+                "type": "library",
+                "name": "serde",
+                "version": "1.0.2",
+                "purl": "pkg:cargo/serde@1.0.2"
+            }],
+            "dependencies": [
+                { "ref": "vlz:subject", "dependsOn": ["pkg:cargo/serde@1.0.2"] }
+            ]
+        }"#;
+        let value: serde_json::Value = serde_json::from_slice(bytes).unwrap();
+        let inv = parse_sbom_inventory(&value).unwrap();
+        assert_eq!(inv.packages.len(), 1);
+        assert_eq!(inv.roots.len(), 1);
+        let pkgs = parse_sbom_bytes(bytes).unwrap();
+        assert_eq!(pkgs.len(), 1);
+    }
+
+    #[test]
+    fn spdx2_keeps_purl_bearing_described_package() {
+        let json = serde_json::json!({
+            "spdxVersion": "SPDX-2.3",
+            "SPDXID": "SPDXRef-DOCUMENT",
+            "name": "example",
+            "documentNamespace": "https://example.com/spdx",
+            "dataLicense": "CC0-1.0",
+            "packages": [
+                {
+                    "SPDXID": "SPDXRef-App",
+                    "name": "demo",
+                    "versionInfo": "0.1.0",
+                    "downloadLocation": "NOASSERTION",
+                    "externalRefs": [{
+                        "referenceCategory": "PACKAGE-MANAGER",
+                        "referenceType": "purl",
+                        "referenceLocator": "pkg:cargo/demo@0.1.0"
+                    }]
+                },
+                {
+                    "SPDXID": "SPDXRef-serde",
+                    "name": "serde",
+                    "versionInfo": "1.0.2",
+                    "downloadLocation": "NOASSERTION",
+                    "externalRefs": [{
+                        "referenceCategory": "PACKAGE-MANAGER",
+                        "referenceType": "purl",
+                        "referenceLocator": "pkg:cargo/serde@1.0.2"
+                    }]
+                }
+            ],
+            "relationships": [
+                {
+                    "spdxElementId": "SPDXRef-DOCUMENT",
+                    "relationshipType": "DESCRIBES",
+                    "relatedSpdxElement": "SPDXRef-App"
+                },
+                {
+                    "spdxElementId": "SPDXRef-App",
+                    "relationshipType": "DEPENDS_ON",
+                    "relatedSpdxElement": "SPDXRef-serde"
+                }
+            ]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert!(
+            inv.packages.iter().any(|p| p.name == "demo"),
+            "purl-bearing described packages stay in the pin set: {:?}",
+            inv.packages
+        );
+        assert!(inv.packages.iter().any(|p| p.name == "serde"));
+        assert_eq!(inv.roots.len(), 1);
+        assert_eq!(inv.roots[0].package.name, "serde");
+    }
+
+    #[test]
+    fn spdx3_keeps_purl_bearing_root_element_package() {
+        let json = serde_json::json!({
+            "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+            "@type": "SpdxDocument",
+            "spdxId": "urn:spdx.dev:doc-test",
+            "rootElement": "urn:spdx.dev:pkg-app",
+            "element": [
+                {
+                    "@type": "Package",
+                    "spdxId": "urn:spdx.dev:pkg-app",
+                    "name": "demo",
+                    "versionInfo": "0.1.0",
+                    "packageUrl": "pkg:cargo/demo@0.1.0"
+                },
+                {
+                    "@type": "Package",
+                    "spdxId": "urn:spdx.dev:pkg-serde",
+                    "name": "serde",
+                    "versionInfo": "1.0.2",
+                    "packageUrl": "pkg:cargo/serde@1.0.2"
+                }
+            ],
+            "relationship": [{
+                "@type": "Relationship",
+                "relationshipType": "dependsOn",
+                "from": "urn:spdx.dev:pkg-app",
+                "to": ["urn:spdx.dev:pkg-serde"]
+            }]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert!(inv.packages.iter().any(|p| p.name == "demo"));
+        assert_eq!(inv.roots.len(), 1);
+        assert_eq!(inv.roots[0].package.name, "serde");
+    }
+
+    #[test]
+    fn cyclonedx_indexes_original_slash_and_encoded_purls() {
+        let json = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "metadata": {
+                "component": {
+                    "type": "application",
+                    "name": "demo",
+                    "bom-ref": "app"
+                }
+            },
+            "components": [
+                {
+                    "type": "library",
+                    "name": "commons-lang3",
+                    "version": "3.12.0",
+                    "purl": "pkg:maven/org.apache.commons/commons-lang3@3.12.0",
+                    "bom-ref": "lang3"
+                },
+                {
+                    "type": "library",
+                    "name": "@scope/pkg",
+                    "version": "1.0.0",
+                    "purl": "pkg:npm/%40scope/pkg@1.0.0",
+                    "bom-ref": "scoped"
+                }
+            ],
+            "dependencies": [
+                {
+                    "ref": "app",
+                    "dependsOn": [
+                        "pkg:maven/org.apache.commons/commons-lang3@3.12.0",
+                        "pkg:npm/%40scope/pkg@1.0.0"
+                    ]
+                }
+            ]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.roots.len(), 2, "warnings={:?}", inv.warnings);
+        assert!(
+            inv.roots
+                .iter()
+                .any(|r| r.package.name.contains("commons-lang3"))
+        );
+        assert!(inv.roots.iter().any(|r| r.package.name == "@scope/pkg"));
+    }
+
+    #[test]
+    fn spdx2_document_describes_identifies_subject() {
+        let json = serde_json::json!({
+            "spdxVersion": "SPDX-2.3",
+            "SPDXID": "SPDXRef-DOCUMENT",
+            "name": "example",
+            "documentNamespace": "https://example.com/spdx",
+            "dataLicense": "CC0-1.0",
+            "documentDescribes": ["SPDXRef-App"],
+            "packages": [
+                {
+                    "SPDXID": "SPDXRef-App",
+                    "name": "demo",
+                    "versionInfo": "0.1.0",
+                    "downloadLocation": "NOASSERTION"
+                },
+                {
+                    "SPDXID": "SPDXRef-serde",
+                    "name": "serde",
+                    "versionInfo": "1.0.2",
+                    "downloadLocation": "NOASSERTION",
+                    "externalRefs": [{
+                        "referenceCategory": "PACKAGE-MANAGER",
+                        "referenceType": "purl",
+                        "referenceLocator": "pkg:cargo/serde@1.0.2"
+                    }]
+                }
+            ],
+            "relationships": [{
+                "spdxElementId": "SPDXRef-App",
+                "relationshipType": "DEPENDS_ON",
+                "relatedSpdxElement": "SPDXRef-serde"
+            }]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.roots.len(), 1);
+        assert_eq!(inv.roots[0].package.name, "serde");
+    }
+
+    #[test]
+    fn spdx3_over_cap_counts_expanded_depends_on_targets() {
+        let targets = vec!["urn:spdx.dev:pkg-serde"; MAX_SBOM_GRAPH_EDGES + 1];
+        let json = serde_json::json!({
+            "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+            "@type": "SpdxDocument",
+            "spdxId": "urn:spdx.dev:doc-cap",
+            "rootElement": "urn:spdx.dev:pkg-vlz-subject",
+            "element": [{
+                "@type": "Package",
+                "spdxId": "urn:spdx.dev:pkg-serde",
+                "name": "serde",
+                "versionInfo": "1.0.2",
+                "packageUrl": "pkg:cargo/serde@1.0.2",
+                "comment": "vlz:scope=development"
+            }],
+            "relationship": [{
+                "@type": "Relationship",
+                "relationshipType": "dependsOn",
+                "from": "urn:spdx.dev:pkg-vlz-subject",
+                "to": targets
+            }]
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.packages.len(), 1);
+        assert!(
+            inv.roots.is_empty(),
+            "expanded dependsOn over the cap must drop the graph: {:?}",
+            inv.roots
+        );
+        assert!(inv.edges.is_empty());
+        assert!(
+            inv.warnings
+                .iter()
+                .any(|w| w.contains("MAX_SBOM_GRAPH_EDGES")),
+            "warnings={:?}",
+            inv.warnings
+        );
+        assert_eq!(inv.scope_hints.len(), 1);
+        assert_eq!(
+            inv.scope_hints[0].scope,
+            vlz_manifest_parser::DependencyScope::Development
+        );
+    }
+
+    #[test]
+    fn spdx2_over_cap_keeps_scope_hints() {
+        let mut rels = vec![serde_json::json!({
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relationshipType": "DESCRIBES",
+            "relatedSpdxElement": "SPDXRef-App"
+        })];
+        for i in 0..(MAX_SBOM_GRAPH_EDGES + 1) {
+            rels.push(serde_json::json!({
+                "spdxElementId": "SPDXRef-App",
+                "relationshipType": "DEPENDS_ON",
+                "relatedSpdxElement": format!("SPDXRef-{i}")
+            }));
+        }
+        let json = serde_json::json!({
+            "spdxVersion": "SPDX-2.3",
+            "SPDXID": "SPDXRef-DOCUMENT",
+            "name": "example",
+            "documentNamespace": "https://example.com/spdx",
+            "dataLicense": "CC0-1.0",
+            "packages": [
+                {
+                    "SPDXID": "SPDXRef-App",
+                    "name": "demo",
+                    "versionInfo": "0.1.0",
+                    "downloadLocation": "NOASSERTION"
+                },
+                {
+                    "SPDXID": "SPDXRef-serde",
+                    "name": "serde",
+                    "versionInfo": "1.0.2",
+                    "downloadLocation": "NOASSERTION",
+                    "comment": "vlz:scope=development",
+                    "externalRefs": [{
+                        "referenceCategory": "PACKAGE-MANAGER",
+                        "referenceType": "purl",
+                        "referenceLocator": "pkg:cargo/serde@1.0.2"
+                    }]
+                }
+            ],
+            "relationships": rels
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.packages.len(), 1);
+        assert!(inv.edges.is_empty());
+        assert_eq!(inv.scope_hints.len(), 1);
+        assert_eq!(
+            inv.scope_hints[0].scope,
+            vlz_manifest_parser::DependencyScope::Development
+        );
+    }
+
+    #[test]
+    fn cyclonedx_non_array_dependencies_keeps_scope() {
+        let json = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "components": [{
+                "type": "library",
+                "name": "serde",
+                "version": "1.0.2",
+                "purl": "pkg:cargo/serde@1.0.2",
+                "properties": [{ "name": "vlz:scope", "value": "development" }]
+            }],
+            "dependencies": { "ref": "pkg:cargo/serde@1.0.2" }
+        });
+        let inv = parse_sbom_inventory(&json).unwrap();
+        assert_eq!(inv.packages.len(), 1);
+        assert!(inv.edges.is_empty());
+        assert_eq!(inv.scope_hints.len(), 1);
+        assert_eq!(
+            inv.scope_hints[0].scope,
+            vlz_manifest_parser::DependencyScope::Development
+        );
     }
 }

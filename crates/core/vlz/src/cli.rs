@@ -170,7 +170,7 @@ pub enum Commands {
         )]
         lock_file: Vec<String>,
 
-        /// Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable)
+        /// Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable). Recovers graph and vlz:scope when present
         #[arg(
             long = "from-sbom",
             value_name = "PATH",
@@ -604,7 +604,7 @@ pub enum Commands {
         )]
         lock_file: Vec<String>,
 
-        /// Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable)
+        /// Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable). Recovers graph and vlz:scope when present
         #[arg(
             long = "from-sbom",
             value_name = "PATH",
@@ -678,7 +678,7 @@ pub enum Commands {
         tls_crl_bundle: Option<String>,
     },
 
-    /// Export inventory SBOM without CVE matching (MOD-008)
+    /// Export inventory SBOM without CVE matching (MOD-008). Emits the known dependency graph when roots or lock edges exist
     #[command(name = "export-sbom")]
     ExportSbom {
         /// Root directory (defaults to current working dir)
@@ -728,7 +728,7 @@ pub enum Commands {
         )]
         lock_file: Vec<String>,
 
-        /// Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable)
+        /// Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable). Recovers graph and vlz:scope when present
         #[arg(
             long = "from-sbom",
             value_name = "PATH",

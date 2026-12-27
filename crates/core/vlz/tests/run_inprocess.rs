@@ -6057,3 +6057,371 @@ fn run_scan_requirements_and_poetry_lock_emits_scope_and_paths() {
         );
     });
 }
+
+#[cfg(all(feature = "rust", feature = "sbom"))]
+#[test]
+fn run_scan_cyclonedx_and_spdx_emit_w62_graph() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_rust_scope_fixture(
+            dir.path(),
+            RUST_PROD_TOML,
+            RUST_DEV_ONLY_LOCK,
+        );
+        register_cve_returning();
+        let cdx = dir.path().join("out.cdx.json");
+        let spdx = dir.path().join("out.spdx.json");
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--format",
+            "json",
+            "--report",
+            &format!("cyclonedx:{}", cdx.display()),
+            "--report",
+            &format!("spdx:{}", spdx.display()),
+            "--provider",
+            "cve_returning",
+        ]);
+        assert_eq!(code, 86);
+        let bom = read_json(&cdx);
+        assert_eq!(bom["metadata"]["component"]["bom-ref"], "vlz:subject");
+        let deps = bom["dependencies"].as_array().expect("cdx dependencies");
+        assert!(deps.iter().any(|d| d["ref"] == "vlz:subject"));
+        let doc = read_json(&spdx);
+        assert_eq!(doc["rootElement"], "urn:spdx.dev:pkg-vlz-subject");
+        assert!(
+            doc["relationship"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["relationshipType"] == "dependsOn")
+        );
+    });
+}
+
+#[cfg(all(feature = "rust", feature = "sbom"))]
+#[test]
+fn run_export_sbom_emits_same_graph_as_scan() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_rust_scope_fixture(
+            dir.path(),
+            RUST_PROD_TOML,
+            RUST_DEV_ONLY_LOCK,
+        );
+        let scan_out = dir.path().join("scan.cdx.json");
+        let export_out = dir.path().join("export.cdx.json");
+        register_cve_returning();
+        assert_eq!(
+            run_async(&[
+                "scan",
+                dir.path().to_str().unwrap(),
+                "--format",
+                "cyclonedx",
+                "--output",
+                scan_out.to_str().unwrap(),
+                "--provider",
+                "cve_returning",
+            ]),
+            86
+        );
+        assert_eq!(
+            run_async(&[
+                "export-sbom",
+                dir.path().to_str().unwrap(),
+                "--format",
+                "cyclonedx",
+                "--output",
+                export_out.to_str().unwrap(),
+            ]),
+            0
+        );
+        let scan = read_json(&scan_out);
+        let export = read_json(&export_out);
+        assert_eq!(scan["dependencies"], export["dependencies"]);
+        assert_eq!(
+            scan["metadata"]["component"]["bom-ref"],
+            export["metadata"]["component"]["bom-ref"]
+        );
+    });
+}
+
+#[cfg(all(feature = "rust", feature = "sbom"))]
+#[test]
+fn run_from_sbom_round_trip_restores_scope_and_paths() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_rust_scope_fixture(
+            dir.path(),
+            RUST_PROD_TOML,
+            RUST_DEV_ONLY_LOCK,
+        );
+        let bom = dir.path().join("round.cdx.json");
+        register_cve_returning();
+        assert_eq!(
+            run_async(&[
+                "export-sbom",
+                dir.path().to_str().unwrap(),
+                "--format",
+                "cyclonedx",
+                "--output",
+                bom.to_str().unwrap(),
+            ]),
+            0
+        );
+        let json_path = dir.path().join("from-sbom.json");
+        let empty = dir.path().join("empty");
+        std::fs::create_dir(&empty).unwrap();
+        register_cve_returning();
+        let code = run_async(&[
+            "scan",
+            empty.to_str().unwrap(),
+            "--from-sbom",
+            bom.to_str().unwrap(),
+            "--format",
+            "json",
+            "--summary-file",
+            &format!("json:{}", json_path.display()),
+            "--provider",
+            "cve_returning",
+        ]);
+        assert_eq!(code, 86);
+        let parsed = read_json(&json_path);
+        let serde = parsed["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["package"]["name"] == "serde")
+            .expect("serde finding");
+        assert_eq!(serde["scope"], "production");
+        assert!(
+            serde["dependency_paths"]
+                .as_array()
+                .is_some_and(|p| !p.is_empty()),
+            "round-trip must restore dependency_paths: {serde}"
+        );
+    });
+}
+
+#[cfg(all(feature = "go", feature = "sbom"))]
+#[test]
+fn run_from_sbom_round_trip_restores_direct_paths_without_lock_edges() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        std::fs::write(
+            dir.path().join("go.mod"),
+            "module example.com/app\n\ngo 1.22\n\nrequire example.com/direct v1.2.3\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.path().join("go.sum"),
+            "example.com/direct v1.2.3 h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n\
+             example.com/direct v1.2.3/go.mod h1:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=\n",
+        )
+        .unwrap();
+        let bom = dir.path().join("go.cdx.json");
+        assert_eq!(
+            run_async(&[
+                "export-sbom",
+                dir.path().to_str().unwrap(),
+                "--format",
+                "cyclonedx",
+                "--output",
+                bom.to_str().unwrap(),
+                "--offline",
+            ]),
+            0
+        );
+        let exported = read_json(&bom);
+        let deps = exported["dependencies"]
+            .as_array()
+            .expect("direct roots must emit dependencies");
+        assert!(deps.iter().any(|d| d["ref"] == "vlz:subject"));
+        let json_path = dir.path().join("go-from-sbom.json");
+        let empty = dir.path().join("empty");
+        std::fs::create_dir(&empty).unwrap();
+        vlz::registry::clear_providers();
+        vlz::registry::register(vlz::registry::Plugin::CveProvider(Box::new(
+            CveReturningProvider::new(),
+        )));
+        #[cfg(feature = "redb")]
+        reregister_db_backend();
+        let code = run_async(&[
+            "scan",
+            empty.to_str().unwrap(),
+            "--from-sbom",
+            bom.to_str().unwrap(),
+            "--format",
+            "json",
+            "--summary-file",
+            &format!("json:{}", json_path.display()),
+            "--provider",
+            "cve_returning",
+            "--cache-db",
+            &fresh_cache_db(&json_path),
+        ]);
+        assert_eq!(code, 86);
+        let parsed = read_json(&json_path);
+        let finding = parsed["findings"]
+            .as_array()
+            .and_then(|a| {
+                a.iter()
+                    .find(|f| f["package"]["name"] == "example.com/direct")
+            })
+            .expect("go direct finding");
+        assert_eq!(finding["scope"], "production");
+        assert!(
+            finding["dependency_paths"]
+                .as_array()
+                .is_some_and(|p| !p.is_empty()),
+            "direct root round-trip must restore one-hop paths: {finding}"
+        );
+    });
+}
+
+#[cfg(all(feature = "rust", feature = "sbom"))]
+#[test]
+fn run_from_sbom_scope_gate_production_ignores_recovered_dev() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_rust_scope_fixture(
+            dir.path(),
+            RUST_DEV_ONLY_TOML,
+            RUST_DEV_ONLY_LOCK,
+        );
+        let bom = dir.path().join("dev.cdx.json");
+        assert_eq!(
+            run_async(&[
+                "export-sbom",
+                dir.path().to_str().unwrap(),
+                "--format",
+                "cyclonedx",
+                "--output",
+                bom.to_str().unwrap(),
+            ]),
+            0
+        );
+        let empty = dir.path().join("empty");
+        std::fs::create_dir(&empty).unwrap();
+        let listed_path = dir.path().join("listed.json");
+        register_cve_returning();
+        let listed = run_async(&[
+            "scan",
+            empty.to_str().unwrap(),
+            "--from-sbom",
+            bom.to_str().unwrap(),
+            "--format",
+            "json",
+            "--summary-file",
+            &format!("json:{}", listed_path.display()),
+            "--provider",
+            "cve_returning",
+            "--cache-db",
+            &fresh_cache_db(&listed_path),
+        ]);
+        assert_eq!(listed, 86);
+        let listed_json = read_json(&listed_path);
+        let serde = listed_json["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["package"]["name"] == "serde")
+            .expect("serde finding");
+        assert_eq!(
+            serde["scope"], "development",
+            "recovered SBOM scope must classify serde as development: {serde}"
+        );
+        let gated_path = dir.path().join("gated.json");
+        let gated = run_async(&[
+            "scan",
+            empty.to_str().unwrap(),
+            "--from-sbom",
+            bom.to_str().unwrap(),
+            "--scope-gate",
+            "production",
+            "--format",
+            "json",
+            "--summary-file",
+            &format!("json:{}", gated_path.display()),
+            "--provider",
+            "cve_returning",
+            "--cache-db",
+            &fresh_cache_db(&gated_path),
+        ]);
+        let gated_json = read_json(&gated_path);
+        let gated_serde = gated_json["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["package"]["name"] == "serde")
+            .expect("dev finding stays listed under the production gate");
+        assert_eq!(gated_serde["scope"], "development");
+        let gating = gated_json["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|f| f["scope"] != "development");
+        if gating {
+            assert_eq!(
+                gated, 86,
+                "unknown or production findings still gate: {gated_json}"
+            );
+        } else {
+            assert_eq!(gated, 0);
+        }
+    });
+}
+
+#[cfg(feature = "sbom")]
+#[test]
+fn run_graphless_from_sbom_omits_paths() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let bom = dir.path().join("plain.cdx.json");
+        std::fs::write(
+            &bom,
+            r#"{
+              "bomFormat": "CycloneDX",
+              "specVersion": "1.6",
+              "components": [{
+                "type": "library",
+                "name": "cli-contract-pkg",
+                "version": "1.0.0",
+                "purl": "pkg:pypi/cli-contract-pkg@1.0.0"
+              }]
+            }"#,
+        )
+        .unwrap();
+        let json_path = dir.path().join("plain.json");
+        register_cve_returning_provider();
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--from-sbom",
+            bom.to_str().unwrap(),
+            "--format",
+            "json",
+            "--summary-file",
+            &format!("json:{}", json_path.display()),
+            "--provider",
+            "cve_returning",
+            "--cache-db",
+            &fresh_cache_db(&json_path),
+        ]);
+        assert_eq!(code, 86);
+        let parsed = read_json(&json_path);
+        let finding = parsed["findings"]
+            .as_array()
+            .and_then(|a| a.first())
+            .expect("graph-less SBOM finding");
+        assert!(finding.get("dependency_paths").is_none());
+        assert!(finding.get("scope").is_none());
+    });
+}

@@ -22,8 +22,18 @@ def normalize_cyclonedx(data: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+def _rewrite_spdx_id(value: Any, old_id: str) -> Any:
+    """Replace a volatile document id in a relationship endpoint."""
+    if value == old_id:
+        return SBOM_SPDX_DOC_ID
+    if isinstance(value, list):
+        return [SBOM_SPDX_DOC_ID if item == old_id else item for item in value]
+    return value
+
+
 def normalize_spdx(data: dict[str, Any]) -> dict[str, Any]:
-    """Replace SPDX document timestamps and document spdxId."""
+    """Replace SPDX document timestamps, document spdxId, and graph refs."""
+    old_id = data.get("spdxId")
     data["spdxId"] = SBOM_SPDX_DOC_ID
     creation = data.get("creationInfo")
     if isinstance(creation, dict):
@@ -31,6 +41,11 @@ def normalize_spdx(data: dict[str, Any]) -> dict[str, Any]:
     for rel in data.get("relationship", []):
         if not isinstance(rel, dict):
             continue
+        if isinstance(old_id, str) and old_id:
+            if "from" in rel:
+                rel["from"] = _rewrite_spdx_id(rel.get("from"), old_id)
+            if "to" in rel:
+                rel["to"] = _rewrite_spdx_id(rel.get("to"), old_id)
         for ann in rel.get("annotations", []):
             if isinstance(ann, dict):
                 ann["annotationDate"] = SBOM_METADATA_TIMESTAMP

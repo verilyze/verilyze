@@ -40,6 +40,12 @@ impl Resolver for SbomResolver {
             packages: graph.packages.clone(),
             depth: ResolutionDepth::Transitive,
             direct_only_reason: None,
+            graph: vlz_manifest_parser::ResolvedGraph {
+                roots: graph.roots.clone(),
+                edges: graph.edges.clone(),
+                warnings: Vec::new(),
+                scope_hints: graph.scope_hints.clone(),
+            },
             ..Default::default()
         })
     }
@@ -89,5 +95,55 @@ mod tests {
             Path::new("bom.json"),
             &ResolveContext::default()
         ));
+    }
+
+    #[tokio::test]
+    async fn resolve_keeps_parse_roots_edges_and_scope_hints() {
+        let parent = Package {
+            name: "parent".to_string(),
+            version: "1.0.0".to_string(),
+            ecosystem: Some(PYPI_ECOSYSTEM.to_string()),
+            ..Default::default()
+        };
+        let child = Package {
+            name: "child".to_string(),
+            version: "2.0.0".to_string(),
+            ecosystem: Some(PYPI_ECOSYSTEM.to_string()),
+            ..Default::default()
+        };
+        let hinted = Package {
+            name: "hinted".to_string(),
+            version: "3.0.0".to_string(),
+            ecosystem: Some(PYPI_ECOSYSTEM.to_string()),
+            ..Default::default()
+        };
+        let graph = DependencyGraph {
+            packages: vec![parent.clone(), child.clone(), hinted.clone()],
+            parsed_dependencies: Vec::new(),
+            manifest_path: None,
+            roots: vec![vlz_manifest_parser::GraphRoot {
+                package: parent.clone(),
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            }],
+            edges: vec![vlz_manifest_parser::DependencyEdge {
+                from: parent,
+                to: child,
+            }],
+            scope_hints: vec![vlz_manifest_parser::GraphRoot {
+                package: hinted,
+                scope: vlz_manifest_parser::DependencyScope::Development,
+            }],
+        };
+        let result = SbomResolver::new()
+            .resolve(&graph, &ResolveContext::default())
+            .await
+            .unwrap();
+        assert_eq!(result.graph.roots.len(), 1);
+        assert_eq!(result.graph.edges.len(), 1);
+        assert_eq!(result.graph.scope_hints.len(), 1);
+        assert_eq!(
+            result.graph.scope_hints[0].scope,
+            vlz_manifest_parser::DependencyScope::Development
+        );
     }
 }

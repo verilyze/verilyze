@@ -212,6 +212,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         }
     }
 

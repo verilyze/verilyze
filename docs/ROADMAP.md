@@ -53,7 +53,7 @@ Status values: `done`, `in progress`, `planned`, `later`.
 | W5-4 | Proof: [why-verilyze.md](why-verilyze.md) kept current plus a reproducible benchmark harness (nightly or manual, not default CI) measuring findings, coverage honesty, and scan time on pinned public repos | done | `make public-repo-benchmark`; pins in `tests/benchmark/public-repos.toml` |
 | W5-5 | Monitor recipe: scheduled re-scan of released SBOMs (`--from-sbom` plus `--from-vex`) as a no-SaaS continuous monitor | done | examples/ GitHub + GitLab |
 | W6-1 | Dependency graph and scope model: keep lock edges and prod / dev / optional scope; `scope` and `dependency_paths` in JSON / SARIF / plain and report schema; opt-in scope gate, never a default suppress | done | FR-052 |
-| W6-2 | SBOM dependency graph: CycloneDX `dependencies` and SPDX relationships plus component scope (NTIA dependency relationship element); needs W6-1 | planned | |
+| W6-2 | SBOM dependency graph: CycloneDX `dependencies` and SPDX relationships plus component scope (NTIA dependency relationship element); needs W6-1 | done | FR-038, FR-052 |
 | W6-3 | Maven registry resolution: transitive `pom.xml` resolution from POM metadata (parents, BOM imports, `dependencyManagement`, nearest-wins) without plugin execution; opt-in first, mirror config, fail closed when unresolved | planned | |
 | W6-4 | Ecosystem-scale offline DB: `vlz db import` of OSV per-ecosystem dumps with local range matching (FR-039 / FR-040 comparators) and existing sha256 / cosign verification | planned | |
 | W7-1 | More lock-first ecosystems (HC-9 rule): Swift `Package.resolved`, CocoaPods `Podfile.lock`, then Hex `mix.lock`, Conan `conan.lock`, renv `renv.lock` | planned | |
