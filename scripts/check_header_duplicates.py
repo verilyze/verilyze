@@ -19,7 +19,11 @@ import re
 import sys
 from pathlib import Path
 
-from scripts.update_headers import load_config, collect_files
+from scripts.update_headers import (
+    collect_files,
+    load_config,
+    parse_spdx_copyright_entry,
+)
 
 
 def get_repo_root() -> Path:
@@ -66,9 +70,9 @@ def extract_copyright_identifiers(header: str) -> list[str]:
         match = re.search(r"SPDX-FileCopyrightText:\s*(.+)", line)
         if match:
             content = match.group(1).strip()
-            parts = content.split(None, 1)
-            if len(parts) >= 2:
-                ids.append(parts[1])
+            _year, ident = parse_spdx_copyright_entry(content)
+            if ident:
+                ids.append(ident)
     return ids
 
 

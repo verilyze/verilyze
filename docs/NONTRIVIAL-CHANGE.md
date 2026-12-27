@@ -42,6 +42,26 @@ contributors receive `SPDX-FileCopyrightText` attribution in each file. Only aut
 who have contributed at least 15 lines to a file (cumulatively) are included in
 that file's copyright notice.
 
+## Copyright years
+
+Years on covered files come from Git author dates in the author timezone
+(`git log --date=format:%Y`). The canonical notice form is `YYYY` for a
+single year and `YYYY-YYYY` for a range. Mixed reuse forms such as
+`2024, 2026-2027` or `2023-2025, 2028` are accepted and rewritten to that
+canonical span. Files whose author history stays in an earlier year keep
+that year after the calendar rolls over. `make headers` also replaces a
+stored year that sits outside the Git span, because reuse merge cannot
+shrink a wider notice.
+
+Run `make headers` to refresh years on files already covered by
+`[tool.vlz-headers]`. The pre-commit hook still stamps **new** files with
+the machine-local calendar year. `REUSE.toml` `[[annotations]]` years are
+manual: update a given annotation only when that path actually changes in
+a later year.
+
+DOC-012 requires REUSE lint, unique holders, and `.mailmap`. It does not
+require a New Year bump of every header.
+
 ## Reference
 
 > A change of just a few lines (less than 15 or so) is not legally significant for
