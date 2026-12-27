@@ -5,6 +5,7 @@
 #![deny(unsafe_code)]
 
 mod declarations;
+mod graph;
 mod line_scan;
 
 use async_trait::async_trait;
@@ -21,6 +22,11 @@ pub use declarations::{
     manifest_declarations_for_packages, manifest_merge_key,
     merge_declaration_maps, parsed_to_declaration,
     resolve_declarations_for_packages,
+};
+pub use graph::{
+    DependencyEdge, DependencyScope, GraphRoot, MAX_DEPENDENCY_PATHS,
+    PackageGraphView, PathHop, ResolvedGraph, classify_package,
+    match_root_to_resolved, packages_equivalent, resolve_roots,
 };
 pub use line_scan::{
     LockStanza, scan_toml_lock_stanzas, scan_toml_section_deps,
@@ -121,6 +127,8 @@ pub struct ResolveResult {
         HashMap<vlz_db::Package, Vec<vlz_db::PackageDeclarationLocation>>,
     /// Lock files merged during adjacent resolution; used for multi-lock warnings.
     pub resolved_lock_paths: Vec<PathBuf>,
+    /// Retained lock graph for finding scope and dependency paths (W6-1).
+    pub graph: ResolvedGraph,
 }
 
 /// Shown after the manifest path and reason in FR-022a direct-only warnings (NFR-024).
@@ -229,11 +237,37 @@ pub fn direct_only_result_from_graph(
         &graph.parsed_dependencies,
         &graph.packages,
     );
-    direct_only_result_with_declarations(
+    let mut result = direct_only_result_with_declarations(
         graph.packages.clone(),
         reason,
         package_declarations,
-    )
+    );
+    result.graph.roots = resolve_roots(&graph.roots, &result.packages);
+    result.graph.edges = graph.edges.clone();
+    result
+}
+
+/// Attach parse-time roots and lock edges to a resolution result (W6-1).
+pub fn with_resolved_graph(
+    mut result: ResolveResult,
+    parse_graph: &DependencyGraph,
+    edges: Vec<DependencyEdge>,
+    warnings: Vec<String>,
+) -> ResolveResult {
+    let mut roots = parse_graph.roots.clone();
+    if !result.graph.roots.is_empty() {
+        roots.extend(result.graph.roots.iter().cloned());
+    }
+    result.graph.roots = resolve_roots(&roots, &result.packages);
+    if !edges.is_empty() {
+        result.graph.edges = edges;
+    } else if result.graph.edges.is_empty() {
+        result.graph.edges = parse_graph.edges.clone();
+    }
+    result.graph.warnings.extend(warnings);
+    result.graph.scope_hints =
+        resolve_roots(&result.graph.scope_hints, &result.packages);
+    result
 }
 
 /// Format an FR-022a direct-only warning for stderr (OP-018).
@@ -269,6 +303,12 @@ pub struct DependencyGraph {
 
     /// Path to the manifest file; used by Resolver for lock file discovery (FR-022).
     pub manifest_path: Option<PathBuf>,
+
+    /// Direct dependency roots with prod / dev / optional scope (W6-1).
+    pub roots: Vec<GraphRoot>,
+
+    /// Parent -> child edges known at parse time (W6-1).
+    pub edges: Vec<DependencyEdge>,
 }
 
 /// Trait for parsing a manifest file into a dependency graph.
@@ -487,6 +527,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: None,
+            ..Default::default()
         }
     }
 

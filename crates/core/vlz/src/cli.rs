@@ -306,6 +306,17 @@ pub enum Commands {
         #[arg(long, help_heading = HELP_THRESHOLDS)]
         exit_on_reachable: bool,
 
+        /// Count production, optional, and unknown findings toward exit 86
+        /// (`all` or `production`; default `all`). Development-only findings
+        /// stay listed (W6-1).
+        #[arg(
+            long,
+            value_name = "GATE",
+            value_parser = ["all", "production"],
+            help_heading = HELP_THRESHOLDS,
+        )]
+        scope_gate: Option<String>,
+
         // FR-013: per-CVSS-version severity threshold overrides
         /// CVSS v2 critical severity minimum score (default 9.0)
         #[arg(long, value_name = "SCORE", help_heading = HELP_SEVERITY_MAPPING)]
@@ -1569,6 +1580,27 @@ mod tests {
             panic!("expected scan")
         };
         assert!(!*exit_on_reachable);
+    }
+
+    #[test]
+    fn parse_scan_scope_gate_production() {
+        let cli = parse(&["scan", "--scope-gate", "production"]);
+        let Commands::Scan { scope_gate, .. } = &cli.cmd else {
+            panic!("expected scan")
+        };
+        assert_eq!(scope_gate.as_deref(), Some("production"));
+        let cli = parse(&["scan"]);
+        let Commands::Scan { scope_gate, .. } = &cli.cmd else {
+            panic!("expected scan")
+        };
+        assert!(scope_gate.is_none());
+    }
+
+    #[test]
+    fn parse_scan_scope_gate_invalid_is_error() {
+        let err = Cli::try_parse_from(["vlz", "scan", "--scope-gate", "dev"])
+            .expect_err("invalid scope gate");
+        assert_eq!(err.kind(), clap::error::ErrorKind::InvalidValue);
     }
 
     #[test]

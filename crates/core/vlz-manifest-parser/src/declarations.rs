@@ -27,6 +27,8 @@ pub struct CachedResolution {
     pub package_declarations:
         HashMap<Package, Vec<PackageDeclarationLocation>>,
     pub package_source_paths: HashMap<Package, Vec<PathBuf>>,
+    /// Retained lock graph for this resolution (W6-1).
+    pub graph: crate::ResolvedGraph,
 }
 
 /// Merge key for manifest declarations (constraint versions differ from pins).

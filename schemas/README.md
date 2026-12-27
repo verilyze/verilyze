@@ -16,12 +16,15 @@ Versioned JSON Schema definitions for machine-readable `vlz` outputs (DOC-005).
 `schemas/v2/report.json`). Optional fields that a report emits only behind
 an explicit opt-in flag (for example `baseline` with `--baseline`, FR-050)
 or that describe data already implied by v1 (for example `match`, W3-1) are
-added to the current version. Every other addition requires a new path.
+added to the current version. Additive always-on finding fields `scope` and
+`dependency_paths` (W6-1) are also added to the current version; they are
+omitted when unknown or empty. Every other addition requires a new path.
 Objects use `additionalProperties: false`, so a validator pinned to an older
 copy of v1 rejects reports that carry a newer optional field; validate
-against the published schema at the release you run. Unknown `reachable`,
-`cvss_score`, and `cvss_version` values are omitted; a missing field means
-unknown.
+against the published schema at the release you run. W7-4 schema stability
+still starts from the published schema of each release. Unknown `reachable`,
+`cvss_score`, `cvss_version`, and `scope` values are omitted; a missing
+field means unknown.
 
 Validate locally:
 

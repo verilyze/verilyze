@@ -5643,3 +5643,417 @@ impl vlz_cve_client::CveProvider for MultiVersionAwareOsvProvider {
         })
     }
 }
+
+#[cfg(feature = "rust")]
+fn write_rust_scope_fixture(
+    root: &std::path::Path,
+    cargo_toml: &str,
+    cargo_lock: &str,
+) {
+    std::fs::write(root.join("Cargo.toml"), cargo_toml).expect("Cargo.toml");
+    std::fs::write(root.join("Cargo.lock"), cargo_lock).expect("Cargo.lock");
+}
+
+#[cfg(feature = "rust")]
+const RUST_DEV_ONLY_TOML: &str = r#"[package]
+name = "demo"
+version = "0.1.0"
+
+[dev-dependencies]
+serde = "1.0.2"
+"#;
+
+#[cfg(feature = "rust")]
+const RUST_DEV_ONLY_LOCK: &str = r#"version = 3
+
+[[package]]
+name = "demo"
+version = "0.1.0"
+dependencies = ["serde"]
+
+[[package]]
+name = "serde"
+version = "1.0.2"
+"#;
+
+#[cfg(feature = "rust")]
+const RUST_PROD_TOML: &str = r#"[package]
+name = "demo"
+version = "0.1.0"
+
+[dependencies]
+serde = "1.0.2"
+"#;
+
+#[cfg(feature = "rust")]
+fn register_cve_returning() {
+    vlz::registry::clear_providers();
+    vlz::registry::register(vlz::registry::Plugin::CveProvider(Box::new(
+        CveReturningProvider::new(),
+    )));
+    #[cfg(feature = "redb")]
+    reregister_db_backend();
+}
+
+#[cfg(feature = "rust")]
+struct NamedPackagesCveProvider {
+    names: &'static [&'static str],
+}
+
+#[cfg(feature = "rust")]
+#[async_trait::async_trait]
+impl vlz_cve_client::CveProvider for NamedPackagesCveProvider {
+    fn name(&self) -> &'static str {
+        "cve_returning"
+    }
+
+    async fn fetch(
+        &self,
+        pkg: &Package,
+    ) -> Result<vlz_cve_client::FetchedCves, vlz_cve_client::ProviderError>
+    {
+        if !self.names.contains(&pkg.name.as_str()) {
+            return Ok(vlz_cve_client::FetchedCves {
+                raw_vulns: vec![],
+                records: vec![],
+            });
+        }
+        CveReturningProvider::new().fetch(pkg).await
+    }
+}
+
+#[cfg(feature = "rust")]
+fn register_named_cve(names: &'static [&'static str]) {
+    vlz::registry::clear_providers();
+    vlz::registry::register(vlz::registry::Plugin::CveProvider(Box::new(
+        NamedPackagesCveProvider { names },
+    )));
+    #[cfg(feature = "redb")]
+    reregister_db_backend();
+}
+
+#[cfg(feature = "rust")]
+#[test]
+fn run_scan_json_emits_scope_and_paths_w61() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_rust_scope_fixture(
+            dir.path(),
+            RUST_PROD_TOML,
+            RUST_DEV_ONLY_LOCK,
+        );
+        let json_path = dir.path().join("scope.json");
+        register_cve_returning();
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--format",
+            "json",
+            "--summary-file",
+            &format!("json:{}", json_path.display()),
+            "--provider",
+            "cve_returning",
+        ]);
+        assert_eq!(code, 86, "default listing still gates production CVEs");
+        let parsed: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(&json_path).expect("report"),
+        )
+        .expect("json");
+        let serde = parsed["findings"]
+            .as_array()
+            .expect("findings")
+            .iter()
+            .find(|f| f["package"]["name"] == "serde")
+            .expect("serde finding");
+        assert_eq!(serde["scope"], "production");
+        assert!(
+            serde["dependency_paths"]
+                .as_array()
+                .is_some_and(|paths| !paths.is_empty()),
+            "lock edges must emit dependency_paths: {serde}"
+        );
+    });
+}
+
+#[cfg(feature = "rust")]
+#[test]
+fn run_scan_default_lists_dev_findings_and_exits_86() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_rust_scope_fixture(
+            dir.path(),
+            RUST_DEV_ONLY_TOML,
+            RUST_DEV_ONLY_LOCK,
+        );
+        let json_path = dir.path().join("dev.json");
+        register_cve_returning();
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--format",
+            "json",
+            "--summary-file",
+            &format!("json:{}", json_path.display()),
+            "--provider",
+            "cve_returning",
+        ]);
+        assert_eq!(
+            code, 86,
+            "default scan still exits 86 for development CVEs"
+        );
+        let parsed: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(&json_path).expect("report"),
+        )
+        .expect("json");
+        let names: Vec<&str> = parsed["findings"]
+            .as_array()
+            .expect("findings")
+            .iter()
+            .filter_map(|f| f["package"]["name"].as_str())
+            .collect();
+        assert!(
+            names.contains(&"serde"),
+            "dev findings stay listed: {names:?}"
+        );
+    });
+}
+
+#[cfg(feature = "rust")]
+#[test]
+fn run_scan_scope_gate_production_ignores_development_only() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_rust_scope_fixture(
+            dir.path(),
+            RUST_DEV_ONLY_TOML,
+            RUST_DEV_ONLY_LOCK,
+        );
+        let json_path = dir.path().join("gated.json");
+        register_named_cve(&["serde"]);
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--format",
+            "json",
+            "--summary-file",
+            &format!("json:{}", json_path.display()),
+            "--provider",
+            "cve_returning",
+            "--scope-gate",
+            "production",
+        ]);
+        assert_eq!(
+            code, 0,
+            "development-only CVEs must not count under --scope-gate production"
+        );
+        let parsed: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(&json_path).expect("report"),
+        )
+        .expect("json");
+        assert!(
+            parsed["findings"]
+                .as_array()
+                .is_some_and(|findings| !findings.is_empty()),
+            "gated scan still lists development findings"
+        );
+    });
+}
+
+#[cfg(feature = "rust")]
+#[test]
+fn run_scan_scope_gate_unknown_still_counts() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let lock = r#"version = 3
+
+[[package]]
+name = "demo"
+version = "0.1.0"
+dependencies = ["serde"]
+
+[[package]]
+name = "serde"
+version = "1.0.2"
+
+[[package]]
+name = "orphan"
+version = "0.0.1"
+"#;
+        write_rust_scope_fixture(dir.path(), RUST_PROD_TOML, lock);
+        register_named_cve(&["orphan"]);
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--provider",
+            "cve_returning",
+            "--scope-gate",
+            "production",
+        ]);
+        assert_eq!(code, 86, "unknown or production findings still gate");
+    });
+}
+
+#[cfg(feature = "rust")]
+#[test]
+fn run_scan_scope_gate_invalid_exits_2() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        assert_eq!(
+            run_async(&["scan", "--scope-gate", "dev"]),
+            2,
+            "invalid --scope-gate exits 2"
+        );
+    });
+}
+
+#[cfg(feature = "rust")]
+#[test]
+fn run_scan_scope_gate_does_not_override_exit_4() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        std::fs::write(dir.path().join("Cargo.toml"), "not toml [[[")
+            .expect("write broken Cargo.toml");
+        register_cve_returning();
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--provider",
+            "cve_returning",
+            "--scope-gate",
+            "production",
+        ]);
+        assert_eq!(code, 4, "FR-010: parse failure still wins over CVE exit");
+    });
+}
+
+#[cfg(feature = "rust")]
+#[test]
+fn run_scan_scope_gate_kev_still_exits() {
+    use vlz::mocks::LowScoreCveProvider;
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_rust_scope_fixture(
+            dir.path(),
+            RUST_DEV_ONLY_TOML,
+            RUST_DEV_ONLY_LOCK,
+        );
+        std::fs::write(
+            dir.path().join("kev.json"),
+            r#"{"vulnerabilities":[{"cveID":"CVE-2024-4101"}]}"#,
+        )
+        .expect("write kev.json");
+        std::fs::write(dir.path().join("epss.csv"), "cve,epss,percentile\n")
+            .expect("write epss.csv");
+        vlz::registry::clear_providers();
+        vlz::registry::register(vlz::registry::Plugin::CveProvider(Box::new(
+            LowScoreCveProvider::new(),
+        )));
+        #[cfg(feature = "redb")]
+        reregister_db_backend();
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--provider",
+            "low_score",
+            "--min-score",
+            "9.0",
+            "--exit-on-kev",
+            "--kev-file",
+            dir.path().join("kev.json").to_str().unwrap(),
+            "--epss-file",
+            dir.path().join("epss.csv").to_str().unwrap(),
+            "--scope-gate",
+            "production",
+        ]);
+        assert_eq!(code, 86, "KEV exit ignores the scope gate");
+    });
+}
+
+#[cfg(feature = "rust")]
+#[test]
+fn run_scan_edge_parse_warning_does_not_fail_pin_scan() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let lock = r#"version = 3
+
+[[package]]
+name = "demo"
+version = "0.1.0"
+dependencies = [1]
+
+[[package]]
+name = "serde"
+version = "1.0.2"
+"#;
+        write_rust_scope_fixture(dir.path(), RUST_PROD_TOML, lock);
+        register_cve_returning();
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--provider",
+            "cve_returning",
+        ]);
+        assert_eq!(
+            code, 86,
+            "optional edge parse issues must not turn a pin scan into exit 4"
+        );
+    });
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_requirements_and_poetry_lock_emits_scope_and_paths() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        std::fs::write(dir.path().join("requirements.txt"), "Flask==3.0.0\n")
+            .expect("write requirements.txt");
+        std::fs::write(
+            dir.path().join("poetry.lock"),
+            "[[package]]\nname = \"flask\"\nversion = \"3.0.0\"\n[package.dependencies]\nurllib3 = \">=1\"\n\n[[package]]\nname = \"urllib3\"\nversion = \"2.0.0\"\n",
+        )
+        .expect("write poetry.lock");
+        let json_path = dir.path().join("scope.json");
+        vlz::registry::clear_providers();
+        vlz::registry::register(vlz::registry::Plugin::CveProvider(Box::new(
+            CveReturningProvider::new(),
+        )));
+        #[cfg(feature = "redb")]
+        reregister_db_backend();
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--format",
+            "json",
+            "--summary-file",
+            &format!("json:{}", json_path.display()),
+            "--provider",
+            "cve_returning",
+        ]);
+        assert_eq!(code, 86, "production CVEs still gate the default listing");
+        let parsed: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(&json_path).expect("report"),
+        )
+        .expect("json");
+        let urllib3 = parsed["findings"]
+            .as_array()
+            .expect("findings")
+            .iter()
+            .find(|f| f["package"]["name"] == "urllib3")
+            .expect("urllib3 finding");
+        assert_eq!(urllib3["scope"], "production");
+        assert!(
+            urllib3["dependency_paths"]
+                .as_array()
+                .is_some_and(|paths| !paths.is_empty()),
+            "requirements.txt directs plus lock edges must emit paths: {urllib3}"
+        );
+    });
+}

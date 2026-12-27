@@ -74,7 +74,7 @@ pair it with a dedicated tool for those.
 | Markdown and GitLab dependency scanning reports | Yes |
 | Homebrew, Scoop, winget, cargo-binstall, pre-commit | Yes |
 | Public-repo proof harness (findings, coverage, time) | Yes |
-| Dependency paths and dev / prod scope | Planned (W6-1) |
+| Dependency paths and dev / prod scope | Yes |
 | SBOM dependency graph | Planned (W6-2) |
 | Maven resolution without a lock file | Planned (W6-3) |
 | Whole-ecosystem offline database | Planned (W6-4) |

@@ -4,7 +4,8 @@
 
 mod decl_spans;
 mod lockfile;
-mod pep508;
+pub(crate) mod pep508;
+pub(crate) use pep508::parse_pep508_dependency;
 mod pipfile;
 mod pyproject;
 mod requirements;
@@ -62,7 +63,21 @@ impl Parser for RequirementsTxtParser {
         if is_requirements_manifest_name(name) {
             let parsed =
                 parse_requirements_txt_with_includes(manifest).await?;
-            return Ok(graph_from_parsed(parsed, manifest_path));
+            let mut graph = graph_from_parsed(parsed, manifest_path);
+            let scope = if name.to_ascii_lowercase().contains("dev") {
+                vlz_manifest_parser::DependencyScope::Development
+            } else {
+                vlz_manifest_parser::DependencyScope::Production
+            };
+            graph.roots = graph
+                .parsed_dependencies
+                .iter()
+                .map(|dep| vlz_manifest_parser::GraphRoot {
+                    package: dep.package.clone(),
+                    scope,
+                })
+                .collect();
+            return Ok(graph);
         }
 
         if name == "pyproject.toml" {
@@ -71,7 +86,12 @@ impl Parser for RequirementsTxtParser {
             let lines = scan_toml_dep_keys(&content);
             let parsed =
                 parsed_from_packages(packages.clone(), manifest, &lines);
-            return Ok(graph_from_packages(packages, parsed, manifest_path));
+            let mut graph =
+                graph_from_packages(packages, parsed, manifest_path);
+            graph.roots =
+                crate::graph::python_manifest_roots(manifest, &content)
+                    .unwrap_or_default();
+            return Ok(graph);
         }
 
         if name == "Pipfile" {
@@ -80,40 +100,61 @@ impl Parser for RequirementsTxtParser {
             let lines = scan_toml_dep_keys(&content);
             let parsed =
                 parsed_from_packages(packages.clone(), manifest, &lines);
-            return Ok(graph_from_packages(packages, parsed, manifest_path));
+            let mut graph =
+                graph_from_packages(packages, parsed, manifest_path);
+            graph.roots =
+                crate::graph::python_manifest_roots(manifest, &content)
+                    .unwrap_or_default();
+            return Ok(graph);
         }
 
         if name == "setup.cfg" {
             let content = tokio::fs::read_to_string(manifest).await?;
             let parsed =
                 parse_setup_cfg_with_declarations(&content, manifest)?;
-            return Ok(graph_from_parsed(parsed, manifest_path));
+            let mut graph = graph_from_parsed(parsed, manifest_path);
+            graph.roots =
+                crate::graph::python_manifest_roots(manifest, &content)
+                    .unwrap_or_default();
+            return Ok(graph);
         }
 
         if name == "setup.py" {
             let content = tokio::fs::read_to_string(manifest).await?;
             let parsed = parse_setup_py_with_declarations(&content, manifest)?;
-            return Ok(graph_from_parsed(parsed, manifest_path));
+            let mut graph = graph_from_parsed(parsed, manifest_path);
+            graph.roots =
+                crate::graph::python_manifest_roots(manifest, &content)
+                    .unwrap_or_default();
+            return Ok(graph);
         }
 
         if is_python_lock_file(name) {
             let content = tokio::fs::read_to_string(manifest).await?;
             let (packages, parsed) =
                 parse_lock_file_with_declarations(manifest, &content)?;
+            let (roots, edges, _warnings) =
+                crate::graph::python_lock_graph(manifest, &content);
             if parsed.is_empty() {
                 return Ok(DependencyGraph {
                     packages,
                     parsed_dependencies: Vec::new(),
                     manifest_path,
+                    roots,
+                    edges,
                 });
             }
-            return Ok(graph_from_parsed(parsed, manifest_path));
+            let mut graph = graph_from_parsed(parsed, manifest_path);
+            graph.roots = roots;
+            graph.edges = edges;
+            return Ok(graph);
         }
 
         Ok(DependencyGraph {
             packages: Vec::new(),
             parsed_dependencies: Vec::new(),
             manifest_path,
+            ..Default::default()
         })
     }
 }
@@ -162,6 +203,80 @@ mod tests {
         assert_eq!(graph.packages.len(), 1);
         assert_eq!(graph.packages[0].name, "requests");
         assert_eq!(graph.packages[0].version, "2.31.0");
+    }
+
+    #[tokio::test]
+    async fn parse_requirements_txt_records_production_roots() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("requirements.txt");
+        std::fs::write(&path, "Flask==3.0.0\n").unwrap();
+        let graph = RequirementsTxtParser::new().parse(&path).await.unwrap();
+        assert!(
+            graph.roots.iter().any(|root| {
+                root.package.name == "Flask"
+                    && root.scope
+                        == vlz_manifest_parser::DependencyScope::Production
+            }),
+            "requirements.txt directs must be production roots: {:?}",
+            graph.roots
+        );
+    }
+
+    #[tokio::test]
+    async fn parse_requirements_dev_txt_records_development_roots() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("requirements-dev.txt");
+        std::fs::write(&path, "pytest==8.0.0\n").unwrap();
+        let graph = RequirementsTxtParser::new().parse(&path).await.unwrap();
+        assert!(
+            graph.roots.iter().any(|root| {
+                root.package.name == "pytest"
+                    && root.scope
+                        == vlz_manifest_parser::DependencyScope::Development
+            }),
+            "requirements-dev.txt directs must be development roots: {:?}",
+            graph.roots
+        );
+    }
+
+    #[tokio::test]
+    async fn parse_setup_cfg_records_install_and_extra_roots() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("setup.cfg");
+        std::fs::write(
+            &path,
+            "[options]\ninstall_requires =\n    requests>=2\n[options.extras_require]\ndev =\n    pytest>=8\n",
+        )
+        .unwrap();
+        let graph = RequirementsTxtParser::new().parse(&path).await.unwrap();
+        assert!(graph.roots.iter().any(|root| {
+            root.package.name == "requests"
+                && root.scope
+                    == vlz_manifest_parser::DependencyScope::Production
+        }));
+        assert!(graph.roots.iter().any(|root| {
+            root.package.name == "pytest"
+                && root.scope == vlz_manifest_parser::DependencyScope::Optional
+        }));
+    }
+
+    #[tokio::test]
+    async fn parse_orphan_poetry_lock_records_edges() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("poetry.lock");
+        std::fs::write(
+            &path,
+            "[[package]]\nname = \"requests\"\nversion = \"2.31.0\"\n[package.dependencies]\nurllib3 = \">=1\"\n\n[[package]]\nname = \"urllib3\"\nversion = \"2.0.0\"\n",
+        )
+        .unwrap();
+        let graph = RequirementsTxtParser::new().parse(&path).await.unwrap();
+        assert!(
+            graph.edges.iter().any(|edge| {
+                edge.from.name == "requests" && edge.to.name == "urllib3"
+            }),
+            "orphan poetry.lock must keep recorded edges: {:?}",
+            graph.edges
+        );
     }
 
     #[tokio::test]

@@ -12,6 +12,12 @@ Human-readable release notes for each version.
 
 ### Added
 
+- **Dependency graph and scope (roadmap W6-1):** lock-first scans keep
+  edges and prod / dev / optional scope. Findings emit `scope` and
+  `dependency_paths` when known. `--scope-gate production` counts
+  production, optional, and unknown findings toward exit 86 without
+  hiding listed development findings.
+
 - **Released SBOM monitor recipes (roadmap W5-5):** GitHub and GitLab
   samples re-scan a released SBOM on a schedule with `--from-sbom` and
   `--from-vex`. The job scans an empty directory so the current checkout

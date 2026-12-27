@@ -24,6 +24,7 @@ fn requirements_txt_without_pip_exits_fr022_error() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(req),
+        ..Default::default()
     };
     let resolver = DirectOnlyResolver::new();
     let ctx = ResolveContext::default();
@@ -59,6 +60,7 @@ async fn setup_py_secure_default_exits_fr022() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(setup),
+        ..Default::default()
     };
     let resolver = DirectOnlyResolver::new();
     let err = resolver
@@ -89,6 +91,7 @@ async fn pyproject_toml_secure_default_exits_fr022() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(manifest),
+        ..Default::default()
     };
     let resolver = DirectOnlyResolver::new();
     let err = resolver
@@ -119,6 +122,7 @@ async fn pipfile_secure_default_exits_fr022() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(manifest),
+        ..Default::default()
     };
     let resolver = DirectOnlyResolver::new();
     let err = resolver
@@ -149,6 +153,7 @@ async fn offline_mode_direct_only_for_pyproject() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(manifest),
+        ..Default::default()
     };
     let resolver = DirectOnlyResolver::new();
     let ctx = ResolveContext {
@@ -179,6 +184,7 @@ async fn live_pip_lock_requirements_only_binary() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(req),
+        ..Default::default()
     };
     let resolver = DirectOnlyResolver::new();
     let result = resolver
@@ -203,6 +209,7 @@ fn requirements_txt_without_pip_fallback_direct_only() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(req),
+        ..Default::default()
     };
     let resolver = DirectOnlyResolver::new();
     let ctx = ResolveContext {

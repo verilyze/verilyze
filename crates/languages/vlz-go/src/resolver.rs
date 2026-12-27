@@ -290,6 +290,7 @@ github.com/stretchr/testify v1.8.0
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: None,
+            ..Default::default()
         };
         let resolver = GoResolver::new();
         let err = resolver
@@ -322,6 +323,7 @@ github.com/stretchr/testify v1.8.0
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("go.mod")),
+            ..Default::default()
         };
         let resolver = GoResolver::new();
         let ctx = vlz_manifest_parser::ResolveContext {
@@ -362,6 +364,7 @@ github.com/stretchr/testify v1.8.0
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("go.mod")),
+            ..Default::default()
         };
         let resolver = GoResolver::new();
         let ctx = vlz_manifest_parser::ResolveContext {
@@ -395,6 +398,7 @@ github.com/stretchr/testify v1.8.0
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("go.mod")),
+            ..Default::default()
         };
         let resolver = GoResolver::new();
         let ctx = vlz_manifest_parser::ResolveContext {
@@ -426,6 +430,7 @@ github.com/stretchr/testify v1.8.0
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("go.mod")),
+            ..Default::default()
         };
         let resolver = GoResolver::new();
         match resolver
@@ -493,6 +498,7 @@ github.com/stretchr/testify v1.8.0
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("go.mod")),
+            ..Default::default()
         };
         let empty_path = tempfile::tempdir().unwrap();
         temp_env::with_var("PATH", Some(empty_path.path()), || {

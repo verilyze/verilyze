@@ -28,6 +28,7 @@ fn sample_graph(
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(root.join("package.json")),
+        ..Default::default()
     }
 }
 
@@ -119,6 +120,7 @@ fn package_json_with_lock_resolves_transitive() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(root.join("package.json")),
+        ..Default::default()
     };
     let resolver = JsResolver::new();
     let result = tokio::runtime::Builder::new_current_thread()

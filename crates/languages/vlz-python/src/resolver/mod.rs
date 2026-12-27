@@ -21,13 +21,35 @@ use std::sync::Mutex;
 use async_trait::async_trait;
 use vlz_manifest_parser::{
     CachedResolution, DependencyGraph, ParserError, ResolutionDepth,
-    ResolveContext, ResolveResult, Resolver, ResolverError,
+    ResolveContext, ResolveResult, ResolvedGraph, Resolver, ResolverError,
     direct_only_result_from_graph, fr022_transitive_error,
     lock_declarations_from_parsed, require_transitive_or_fallback,
     resolve_declarations_for_packages, skip_package_manager_reason,
 };
 
 use crate::lock_names::manifest_is_lock_file;
+
+fn python_lock_entry_graph(
+    lock_path: &Path,
+) -> Result<ResolvedGraph, ResolverError> {
+    let content =
+        std::fs::read_to_string(lock_path).map_err(ResolverError::Io)?;
+    let (roots, edges, warnings) =
+        crate::graph::python_lock_graph(lock_path, &content);
+    let scope_hints = if lock_path.file_name().and_then(|n| n.to_str())
+        == Some("Pipfile.lock")
+    {
+        crate::graph::pipfile_lock_scope_hints(&content)
+    } else {
+        Vec::new()
+    };
+    Ok(ResolvedGraph {
+        roots,
+        edges,
+        warnings,
+        scope_hints,
+    })
+}
 
 pub use lock_discovery::{
     ResolvedLockFiles, find_lock_file, find_lock_files, resolve_lock_files,
@@ -85,6 +107,7 @@ impl DirectOnlyResolver {
             package_source_paths,
             package_declarations,
             resolved_lock_paths,
+            ..Default::default()
         }
     }
 
@@ -283,10 +306,11 @@ impl DirectOnlyResolver {
                 )
                 .map_err(ResolverError::Resolve)?;
             }
-            return Ok(Self::transitive_result_simple(
-                graph,
-                graph.packages.clone(),
-            ));
+            let mut result =
+                Self::transitive_result_simple(graph, graph.packages.clone());
+            result.graph = python_lock_entry_graph(manifest_path)?;
+            result.resolved_lock_paths = vec![manifest_path.to_path_buf()];
+            return Ok(result);
         }
 
         if let Some(resolved) = Self::resolve_adjacent_lock_files(
@@ -294,13 +318,15 @@ impl DirectOnlyResolver {
             &ctx.python_lock_files,
             ctx.scan_root.as_deref(),
         )? {
-            return Ok(Self::transitive_result_for_graph(
+            let mut result = Self::transitive_result_for_graph(
                 graph,
                 resolved.packages,
                 resolved.package_source_paths,
                 resolved.package_declarations,
                 resolved.lock_paths,
-            ));
+            );
+            result.graph = resolved.graph;
+            return Ok(result);
         }
 
         let project_dir = find_manifest_project_dir(manifest_path)
@@ -465,6 +491,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         }
     }
 
@@ -555,6 +582,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(PathBuf::from("/tmp/testproj/setup.py")),
+            ..Default::default()
         };
         let resolver = DirectOnlyResolver::new();
         let ctx = ResolveContext::default();
@@ -573,6 +601,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(PathBuf::from("/tmp/testproj/setup.py")),
+            ..Default::default()
         };
         let resolver = DirectOnlyResolver::new();
         let ctx = ResolveContext {
@@ -612,6 +641,7 @@ mod tests {
             manifest_path: Some(PathBuf::from(
                 "/tmp/testproj/requirements.txt",
             )),
+            ..Default::default()
         };
         let resolver = DirectOnlyResolver::new();
         let ctx = ResolveContext::default();
@@ -630,6 +660,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: None,
+            ..Default::default()
         };
         let resolver = DirectOnlyResolver::new();
         let err = resolver
@@ -637,6 +668,93 @@ mod tests {
             .await
             .unwrap_err();
         assert!(err.to_string().contains(FR_022_TRANSITIVE_ERROR_MESSAGE));
+    }
+
+    #[tokio::test]
+    async fn orphan_poetry_lock_resolve_keeps_edges() {
+        let dir = tempfile::tempdir().unwrap();
+        let lock = dir.path().join("poetry.lock");
+        std::fs::write(
+            &lock,
+            "[[package]]\nname = \"requests\"\nversion = \"2.31.0\"\n[package.dependencies]\nurllib3 = \">=1\"\n\n[[package]]\nname = \"urllib3\"\nversion = \"2.0.0\"\n",
+        )
+        .unwrap();
+        let graph = DependencyGraph {
+            packages: vec![
+                vlz_db::Package {
+                    name: "requests".into(),
+                    version: "2.31.0".into(),
+                    ecosystem: Some(vlz_db::PYPI_ECOSYSTEM.into()),
+                    ..Default::default()
+                },
+                vlz_db::Package {
+                    name: "urllib3".into(),
+                    version: "2.0.0".into(),
+                    ecosystem: Some(vlz_db::PYPI_ECOSYSTEM.into()),
+                    ..Default::default()
+                },
+            ],
+            parsed_dependencies: Vec::new(),
+            manifest_path: Some(lock),
+            ..Default::default()
+        };
+        let result = DirectOnlyResolver::new()
+            .resolve(&graph, &ResolveContext::default())
+            .await
+            .unwrap();
+        assert!(
+            result.graph.edges.iter().any(|edge| {
+                edge.from.name == "requests" && edge.to.name == "urllib3"
+            }),
+            "orphan poetry.lock resolve must keep edges: {:?}",
+            result.graph.edges
+        );
+    }
+
+    #[tokio::test]
+    async fn orphan_pipfile_lock_resolve_keeps_scope_hints() {
+        let dir = tempfile::tempdir().unwrap();
+        let lock = dir.path().join("Pipfile.lock");
+        std::fs::write(
+            &lock,
+            r#"{
+              "default": {"requests": {"version": "==2.31.0"}},
+              "develop": {"pytest": {"version": "==8.0.0"}}
+            }"#,
+        )
+        .unwrap();
+        let graph = DependencyGraph {
+            packages: vec![
+                vlz_db::Package {
+                    name: "requests".into(),
+                    version: "2.31.0".into(),
+                    ecosystem: Some(vlz_db::PYPI_ECOSYSTEM.into()),
+                    ..Default::default()
+                },
+                vlz_db::Package {
+                    name: "pytest".into(),
+                    version: "8.0.0".into(),
+                    ecosystem: Some(vlz_db::PYPI_ECOSYSTEM.into()),
+                    ..Default::default()
+                },
+            ],
+            parsed_dependencies: Vec::new(),
+            manifest_path: Some(lock),
+            ..Default::default()
+        };
+        let result = DirectOnlyResolver::new()
+            .resolve(&graph, &ResolveContext::default())
+            .await
+            .unwrap();
+        assert!(
+            result.graph.scope_hints.iter().any(|hint| {
+                hint.package.name == "pytest"
+                    && hint.scope
+                        == vlz_manifest_parser::DependencyScope::Development
+            }),
+            "orphan Pipfile.lock must keep develop scope hints: {:?}",
+            result.graph.scope_hints
+        );
     }
 
     #[tokio::test]
@@ -988,6 +1106,7 @@ mod tests {
             manifest_path: Some(PathBuf::from(
                 "/tmp/testproj/requirements.txt",
             )),
+            ..Default::default()
         };
         let resolver = DirectOnlyResolver::new();
         let ctx = ResolveContext {

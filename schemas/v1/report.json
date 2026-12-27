@@ -25,6 +25,16 @@
     }
   },
   "$defs": {
+    "dependency_path_hop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "ecosystem": { "type": "string" }
+      }
+    },
     "package": {
       "type": "object",
       "additionalProperties": false,
@@ -245,6 +255,19 @@
           "items": { "$ref": "#/$defs/manifest_declaration" }
         },
         "upgrade_plan": { "$ref": "#/$defs/upgrade_plan" },
+        "scope": {
+          "type": "string",
+          "enum": ["production", "development", "optional", "unknown"],
+          "description": "Finding scope from lock-graph roots (W6-1). Omitted when unknown."
+        },
+        "dependency_paths": {
+          "type": "array",
+          "description": "Shortest paths from a direct dependency root (W6-1). Omitted when empty.",
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/dependency_path_hop" }
+          }
+        },
         "cves": {
           "type": "array",
           "items": { "$ref": "#/$defs/cve_with_severity" }

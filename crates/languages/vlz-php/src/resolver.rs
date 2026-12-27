@@ -57,10 +57,27 @@ fn parse_lock_path(path: &Path) -> Result<CachedResolution, ResolverError> {
     let (packages, parsed) =
         parse_composer_lock_with_declarations(&content, path)
             .map_err(|error| ResolverError::Resolve(error.to_string()))?;
+    let (roots, edges, warnings) = crate::graph::composer_lock_graph(&content)
+        .unwrap_or_else(|_| {
+            (
+                Vec::new(),
+                Vec::new(),
+                vec![
+                    "composer.lock edges could not be parsed; omitting dependency paths"
+                        .to_string(),
+                ],
+            )
+        });
     Ok(CachedResolution {
         packages,
         package_declarations: lock_declarations_from_parsed(&parsed),
         package_source_paths: HashMap::new(),
+        graph: vlz_manifest_parser::ResolvedGraph {
+            roots,
+            edges,
+            warnings,
+            ..Default::default()
+        },
     })
 }
 
@@ -201,6 +218,7 @@ impl Resolver for PhpResolver {
                     packages: resolution.packages,
                     depth: ResolutionDepth::Transitive,
                     resolved_lock_paths: vec![lock_path],
+                    graph: resolution.graph,
                     ..Default::default()
                 });
             }
@@ -225,6 +243,7 @@ impl Resolver for PhpResolver {
                 ),
                 packages: resolution.packages,
                 depth: ResolutionDepth::Transitive,
+                graph: resolution.graph,
                 ..Default::default()
             }),
             Err(error) => {
@@ -321,6 +340,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("composer.json")),
+            ..Default::default()
         };
         let result = PhpResolver::new()
             .resolve(&graph, &ResolveContext::default())
@@ -350,6 +370,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -386,6 +407,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -418,6 +440,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("composer.json")),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             skip_pip_resolution: true,
@@ -446,6 +469,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -475,6 +499,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -519,6 +544,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: None,
+            ..Default::default()
         };
         let err = PhpResolver::new()
             .resolve(&graph, &ResolveContext::default())
@@ -550,6 +576,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("composer.json")),
+            ..Default::default()
         };
         let resolver = PhpResolver::new();
         let first = resolver
@@ -622,6 +649,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(proj.path().join("composer.json")),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             allow_dependency_code_execution: true,
@@ -637,6 +665,11 @@ mod tests {
                 .packages
                 .iter()
                 .any(|p| p.name == "symfony/http-foundation")
+        );
+        assert!(
+            !result.graph.roots.is_empty() || !result.graph.edges.is_empty(),
+            "ephemeral composer.lock graph must be retained: {:?}",
+            result.graph
         );
     }
 
@@ -663,6 +696,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(proj.path().join("composer.json")),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             allow_dependency_code_execution: true,

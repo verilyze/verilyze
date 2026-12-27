@@ -46,6 +46,16 @@
         "apply_strategy": "unavailable",
         "confidence": "high"
       },
+      "scope": "production",
+      "dependency_paths": [
+        [
+          {
+            "name": "requests",
+            "version": "2.31.0",
+            "ecosystem": "pypi"
+          }
+        ]
+      ],
       "cves": [
         {
           "id": "CVE-2024-0001",

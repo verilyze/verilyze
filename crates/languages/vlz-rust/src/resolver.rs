@@ -13,11 +13,11 @@ use vlz_manifest_parser::{
     ResolveResult, Resolver, ResolverError, direct_only_result_from_graph,
     lock_declaration, require_transitive_or_fallback,
     resolve_declarations_for_packages, scan_toml_lock_stanzas,
-    skip_package_manager_reason,
+    skip_package_manager_reason, with_resolved_graph,
 };
 
-use crate::cargo_metadata::run_cargo_metadata;
 use crate::finder::RUST_LOCK_FILE_NAME;
+use crate::graph::{cargo_lock_edges, cargo_metadata_edges};
 
 /// Find Cargo.lock next to the manifest or in parent dirs up to `scan_root`.
 pub fn find_lock_file(
@@ -131,7 +131,7 @@ struct CachedLockResolution {
 #[derive(Debug)]
 pub struct CargoResolver {
     lock_cache: Mutex<HashMap<String, CachedLockResolution>>,
-    metadata_cache: Mutex<HashMap<String, Vec<vlz_db::Package>>>,
+    metadata_cache: Mutex<HashMap<String, CachedResolution>>,
 }
 
 impl Default for CargoResolver {
@@ -197,7 +197,7 @@ impl Resolver for CargoResolver {
                             graph,
                             &cached.package_declarations,
                         );
-                    return Ok(ResolveResult {
+                    let mut result = ResolveResult {
                         packages: cached.packages.clone(),
                         depth: ResolutionDepth::Transitive,
                         direct_only_reason: None,
@@ -206,7 +206,17 @@ impl Resolver for CargoResolver {
                             .clone(),
                         package_declarations,
                         resolved_lock_paths: vec![lock_path.clone()],
-                    });
+                        graph: cached.graph.clone(),
+                    };
+                    if result.graph.roots.is_empty() {
+                        result = with_resolved_graph(
+                            result,
+                            graph,
+                            Vec::new(),
+                            Vec::new(),
+                        );
+                    }
+                    return Ok(result);
                 }
             }
             if let Ok(content) = tokio::fs::read_to_string(&lock_path).await
@@ -221,10 +231,31 @@ impl Resolver for CargoResolver {
                         .or_insert_with(Vec::new)
                         .push(lock_path.clone());
                 }
+                let (edges, warnings) = match cargo_lock_edges(&content) {
+                    Ok(parsed) => parsed,
+                    Err(_) => (
+                        Vec::new(),
+                        vec![
+                            "Cargo.lock edges could not be parsed; omitting dependency paths"
+                                .to_string(),
+                        ],
+                    ),
+                };
+                let graph_data = with_resolved_graph(
+                    ResolveResult {
+                        packages: packages.clone(),
+                        ..Default::default()
+                    },
+                    graph,
+                    edges,
+                    warnings,
+                )
+                .graph;
                 let cached = CachedResolution {
                     packages: packages.clone(),
                     package_declarations: lock_declarations.clone(),
                     package_source_paths: package_source_paths.clone(),
+                    graph: graph_data.clone(),
                 };
                 if let Ok(mut cache) = self.lock_cache.lock() {
                     cache.insert(
@@ -247,6 +278,7 @@ impl Resolver for CargoResolver {
                     package_source_paths,
                     package_declarations,
                     resolved_lock_paths: vec![lock_path],
+                    graph: graph_data,
                 });
             }
         }
@@ -268,27 +300,66 @@ impl Resolver for CargoResolver {
         if let Ok(cache) = self.metadata_cache.lock()
             && let Some(cached) = cache.get(&cache_key)
         {
-            return Ok(ResolveResult {
-                packages: cached.clone(),
-                depth: ResolutionDepth::Transitive,
-                direct_only_reason: None,
-                ..Default::default()
-            });
+            return Ok(with_resolved_graph(
+                ResolveResult {
+                    packages: cached.packages.clone(),
+                    depth: ResolutionDepth::Transitive,
+                    direct_only_reason: None,
+                    package_declarations: cached.package_declarations.clone(),
+                    package_source_paths: cached.package_source_paths.clone(),
+                    graph: cached.graph.clone(),
+                    ..Default::default()
+                },
+                graph,
+                Vec::new(),
+                Vec::new(),
+            ));
         }
 
         let manifest_abs = std::fs::canonicalize(manifest_path)
             .unwrap_or_else(|_| manifest_path.clone());
-        match run_cargo_metadata(&manifest_abs).await {
-            Ok(packages) => {
+        match crate::cargo_metadata::run_cargo_metadata_json(&manifest_abs)
+            .await
+        {
+            Ok(json) => {
+                let packages =
+                    crate::cargo_metadata::parse_cargo_metadata_packages(
+                        &json,
+                    )?;
+                let (_meta_pkgs, edges, warnings) =
+                    cargo_metadata_edges(&json).unwrap_or_else(|_| {
+                        (
+                            Vec::new(),
+                            Vec::new(),
+                            vec![
+                                "cargo metadata edges could not be parsed; omitting dependency paths"
+                                    .to_string(),
+                            ],
+                        )
+                    });
+                let resolved = with_resolved_graph(
+                    ResolveResult {
+                        packages: packages.clone(),
+                        depth: ResolutionDepth::Transitive,
+                        direct_only_reason: None,
+                        ..Default::default()
+                    },
+                    graph,
+                    edges,
+                    warnings,
+                );
                 if let Ok(mut cache) = self.metadata_cache.lock() {
-                    cache.insert(cache_key, packages.clone());
+                    cache.insert(
+                        cache_key,
+                        CachedResolution {
+                            packages,
+                            package_declarations: HashMap::new(),
+                            package_source_paths: HashMap::new(),
+                            graph: resolved.graph.clone(),
+                        },
+                    );
                 }
-                Ok(ResolveResult {
-                    packages,
-                    depth: ResolutionDepth::Transitive,
-                    direct_only_reason: None,
-                    ..Default::default()
-                })
+                Ok(resolved)
             }
             Err(err) => require_transitive_or_fallback(graph, ctx, Some(err)),
         }
@@ -419,6 +490,70 @@ version = "1.0"
     }
 
     #[tokio::test]
+    async fn cargo_metadata_cache_keeps_graph_edges() {
+        let dir = isolated_tempdir();
+        let tmp = dir.path();
+        let lib = tmp.join("lib");
+        let app = tmp.join("app");
+        std::fs::create_dir_all(lib.join("src")).unwrap();
+        std::fs::create_dir_all(app.join("src")).unwrap();
+        std::fs::write(
+            lib.join("Cargo.toml"),
+            "[package]\nname = \"vlz-cache-lib\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        )
+        .unwrap();
+        std::fs::write(lib.join("src/lib.rs"), "pub fn n() -> u8 { 1 }\n")
+            .unwrap();
+        std::fs::write(
+            app.join("Cargo.toml"),
+            "[package]\nname = \"vlz-cache-app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nvlz-cache-lib = { path = \"../lib\" }\n",
+        )
+        .unwrap();
+        std::fs::write(app.join("src/main.rs"), "fn main() {}\n").unwrap();
+        let graph = DependencyGraph {
+            packages: vec![vlz_db::Package {
+                name: "vlz-cache-lib".into(),
+                version: "0.1.0".into(),
+                ecosystem: Some(CRATES_IO_ECOSYSTEM.to_string()),
+                ..Default::default()
+            }],
+            parsed_dependencies: Vec::new(),
+            manifest_path: Some(app.join("Cargo.toml")),
+            roots: vec![vlz_manifest_parser::GraphRoot {
+                package: vlz_db::Package {
+                    name: "vlz-cache-lib".into(),
+                    version: "0.1.0".into(),
+                    ecosystem: Some(CRATES_IO_ECOSYSTEM.to_string()),
+                    ..Default::default()
+                },
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            }],
+            ..Default::default()
+        };
+        let resolver = CargoResolver::new();
+        let ctx = ResolveContext {
+            scan_root: Some(tmp.to_path_buf()),
+            ..Default::default()
+        };
+        let first = resolver.resolve(&graph, &ctx).await.unwrap();
+        assert!(
+            first.graph.edges.iter().any(|e| {
+                e.from.name == "vlz-cache-app" && e.to.name == "vlz-cache-lib"
+            }),
+            "first metadata resolve must keep edges: {:?}",
+            first.graph.edges
+        );
+        // cargo metadata may write Cargo.lock; remove it so the second call
+        // still takes the metadata cache path.
+        let _ = std::fs::remove_file(app.join("Cargo.lock"));
+        let second = resolver.resolve(&graph, &ctx).await.unwrap();
+        assert_eq!(
+            second.graph.edges, first.graph.edges,
+            "cached metadata resolve must keep lock/metadata edges"
+        );
+    }
+
+    #[tokio::test]
     async fn cargo_resolver_returns_fr022_when_no_manifest_path() {
         let graph = DependencyGraph {
             packages: vec![vlz_db::Package {
@@ -429,6 +564,7 @@ version = "1.0"
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: None,
+            ..Default::default()
         };
         let resolver = CargoResolver::new();
         let ctx = vlz_manifest_parser::ResolveContext::default();
@@ -465,6 +601,7 @@ serde = "1.0"
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("Cargo.toml")),
+            ..Default::default()
         };
         let resolver = CargoResolver::new();
         let ctx = vlz_manifest_parser::ResolveContext {
@@ -506,6 +643,7 @@ version = "1.0.2"
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("Cargo.toml")),
+            ..Default::default()
         };
         let resolver = CargoResolver::new();
         let ctx = vlz_manifest_parser::ResolveContext {
@@ -537,6 +675,7 @@ version = "1.0.2"
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("Cargo.toml")),
+            ..Default::default()
         };
         let resolver = CargoResolver::new();
         let ctx = vlz_manifest_parser::ResolveContext {
@@ -591,6 +730,7 @@ version = "1.0.2"
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("Cargo.toml")),
+            ..Default::default()
         };
         let resolver = CargoResolver::new();
         let ctx = vlz_manifest_parser::ResolveContext::default();
@@ -634,6 +774,7 @@ version = "0.1.0"
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("Cargo.toml")),
+            ..Default::default()
         };
         let resolver = CargoResolver::new();
         let ctx = vlz_manifest_parser::ResolveContext::default();

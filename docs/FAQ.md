@@ -18,6 +18,7 @@ matrix.
 
 - [CLI contract (cross-OS)](#cli-contract-cross-os)
 - [Gate only on new findings (baseline, FR-050)](#gate-only-on-new-findings-baseline-fr-050)
+- [Dependency scope and paths (W6-1)](#dependency-scope-and-paths-w6-1)
 - [Markdown and GitLab reports (FR-051)](#markdown-and-gitlab-reports-fr-051)
 - [Scheduled SBOM monitor (W5-5)](#scheduled-sbom-monitor-w5-5)
 - [Docker](#docker)
@@ -227,6 +228,28 @@ findings only after a successful job. See
 That sample builds vlz from the checkout. Its release-binary job stays
 off until `VLZ_VERSION` is a release that includes FR-051, and it fails
 if the installed binary does not support `--report gitlab:`.
+
+## Dependency scope and paths (W6-1)
+
+### Why does a finding show `scope` or `PATH=`?
+
+Lock-first scans keep graph edges when the lock records them. JSON and
+SARIF emit `scope` (`production`, `development`, `optional`) and
+`dependency_paths` when known. Plain output appends `SCOPE=` and `PATH=`.
+Unknown scope and empty paths are omitted. Go, Gradle lockfiles, Dart
+lock transitives, Maven without a lock, and SBOM input omit invented
+paths.
+
+### How do I fail CI only on production findings?
+
+```sh
+vlz scan --scope-gate production
+```
+
+The default is `all`. Production still counts `optional` and `unknown`.
+Development-only findings stay listed. `--exit-on-kev` ignores the gate.
+Invalid values exit 2. Config key `scope_gate` and `VLZ_SCOPE_GATE` follow
+the usual precedence.
 
 ## Scheduled SBOM monitor (W5-5)
 

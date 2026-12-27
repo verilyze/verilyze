@@ -26,6 +26,7 @@ fn pom_graph(root: &std::path::Path) -> vlz_manifest_parser::DependencyGraph {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(root.join("pom.xml")),
+        ..Default::default()
     }
 }
 
@@ -53,6 +54,7 @@ guava = { module = "com.google.guava:guava", version.ref = "guava" }
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(root.join("gradle/libs.versions.toml")),
+        ..Default::default()
     }
 }
 
@@ -133,6 +135,7 @@ fn gradle_lock_resolves_transitive() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(root.join("build.gradle")),
+        ..Default::default()
     };
     let resolver = JavaResolver::new();
     let ctx = ResolveContext {
@@ -168,6 +171,7 @@ fn gradle_lock_as_manifest_entry_is_transitive() {
         }],
         parsed_dependencies: Vec::new(),
         manifest_path: Some(lock),
+        ..Default::default()
     };
     let resolver = JavaResolver::new();
     let result = tokio::runtime::Builder::new_current_thread()

@@ -271,6 +271,8 @@ impl Parser for GoModParser {
             packages,
             parsed_dependencies,
             manifest_path: Some(manifest.to_path_buf()),
+            roots: crate::graph::go_mod_roots(&content),
+            ..Default::default()
         })
     }
 }

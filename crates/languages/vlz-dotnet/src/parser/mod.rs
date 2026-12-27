@@ -112,10 +112,28 @@ impl Parser for DotnetManifestParser {
         } else {
             (Vec::new(), Vec::new())
         };
+        let roots = if name == "packages.lock.json" {
+            crate::graph::packages_lock_graph(&content)
+                .map(|g| g.0)
+                .unwrap_or_default()
+        } else if is_dotnet_manifest_name(name) {
+            packages
+                .iter()
+                .cloned()
+                .map(|package| vlz_manifest_parser::GraphRoot {
+                    package,
+                    scope: vlz_manifest_parser::DependencyScope::Production,
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
         Ok(DependencyGraph {
             packages,
             parsed_dependencies,
             manifest_path: Some(manifest.to_path_buf()),
+            roots,
+            ..Default::default()
         })
     }
 }
@@ -162,6 +180,15 @@ mod tests {
         let graph =
             DotnetManifestParser::new().parse(&manifest).await.unwrap();
         assert_eq!(graph.packages.len(), 1);
+        assert!(
+            graph.roots.iter().any(|root| {
+                root.package.name == "Newtonsoft.Json"
+                    && root.scope
+                        == vlz_manifest_parser::DependencyScope::Production
+            }),
+            "csproj PackageReference must be a production root: {:?}",
+            graph.roots
+        );
 
         let other = dir.path().join("notes.txt");
         std::fs::write(&other, "hello\n").unwrap();

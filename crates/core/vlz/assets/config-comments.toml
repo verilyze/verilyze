@@ -81,6 +81,17 @@ env = "VLZ_EXIT_ON_REACHABLE"
 cli = "--exit-on-reachable"
 default = "false"
 
+[scope_gate]
+description = """
+Which finding scopes count toward exit 86: `all` (default) or `production`.
+Production still counts production, optional, and unknown scopes.
+Development-only findings stay listed. KEV exits ignore this gate (W6-1)
+"""
+type = "string"
+env = "VLZ_SCOPE_GATE"
+cli = "--scope-gate"
+default = "all"
+
 [baseline]
 description = """
 Prior vlz scan --format json report; only CVEs absent from it count toward

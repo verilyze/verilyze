@@ -132,10 +132,32 @@ fn parse_lock_path(path: &Path) -> Result<CachedResolution, ResolverError> {
             )));
         }
         .map_err(|error| ResolverError::Resolve(error.to_string()))?;
+    let graph = if name == "packages.lock.json" {
+        match crate::graph::packages_lock_graph(&content) {
+            Ok((roots, edges, warnings)) => {
+                vlz_manifest_parser::ResolvedGraph {
+                    roots,
+                    edges,
+                    warnings,
+                    ..Default::default()
+                }
+            }
+            Err(_) => vlz_manifest_parser::ResolvedGraph {
+                warnings: vec![
+                    "packages.lock.json edges could not be parsed; omitting dependency paths"
+                        .to_string(),
+                ],
+                ..Default::default()
+            },
+        }
+    } else {
+        vlz_manifest_parser::ResolvedGraph::default()
+    };
     Ok(CachedResolution {
         packages,
         package_declarations: lock_declarations_from_parsed(&parsed),
         package_source_paths: HashMap::new(),
+        graph,
     })
 }
 
@@ -328,6 +350,7 @@ impl Resolver for DotnetResolver {
                     packages: resolution.packages,
                     depth: ResolutionDepth::Transitive,
                     resolved_lock_paths: vec![lock_path],
+                    graph: resolution.graph,
                     ..Default::default()
                 });
             }
@@ -360,6 +383,7 @@ impl Resolver for DotnetResolver {
                 ),
                 packages: resolution.packages,
                 depth: ResolutionDepth::Transitive,
+                graph: resolution.graph,
                 ..Default::default()
             }),
             Err(error) => {
@@ -456,6 +480,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("App.csproj")),
+            ..Default::default()
         };
         let result = DotnetResolver::new()
             .resolve(&graph, &ResolveContext::default())
@@ -476,6 +501,7 @@ mod tests {
             packages: Vec::new(),
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -502,6 +528,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -537,6 +564,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -568,6 +596,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("App.csproj")),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             skip_pip_resolution: true,
@@ -593,6 +622,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -619,6 +649,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             scan_root: Some(dir.path().to_path_buf()),
@@ -664,6 +695,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: None,
+            ..Default::default()
         };
         let err = DotnetResolver::new()
             .resolve(&graph, &ResolveContext::default())
@@ -691,6 +723,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(tmp.join("App.csproj")),
+            ..Default::default()
         };
         let resolver = DotnetResolver::new();
         let first = resolver
@@ -759,6 +792,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(proj.path().join("App.csproj")),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             allow_dependency_code_execution: true,
@@ -770,6 +804,15 @@ mod tests {
                 .unwrap();
         assert_eq!(result.depth, ResolutionDepth::Transitive);
         assert!(result.packages.iter().any(|p| p.name == "Newtonsoft.Json"));
+        assert!(
+            result
+                .graph
+                .roots
+                .iter()
+                .any(|root| root.package.name == "Newtonsoft.Json"),
+            "ephemeral packages.lock.json graph must be retained: {:?}",
+            result.graph
+        );
     }
 
     #[cfg(unix)]
@@ -791,6 +834,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(proj.path().join("App.csproj")),
+            ..Default::default()
         };
         let ctx = ResolveContext {
             allow_dependency_code_execution: true,
@@ -870,6 +914,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(root.join("App.csproj")),
+            ..Default::default()
         };
         let result = DotnetResolver::new()
             .resolve(&graph, &ResolveContext::default())

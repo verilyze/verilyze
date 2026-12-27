@@ -788,6 +788,13 @@ SBOM inventories are pre-resolved, so they are exempt. Update
 
 ### Lock-first resolver contract (must)
 
+Language plugins shall retain lock-graph roots and version-aware edges when
+the lock or manifest records them (FR-052). Emit `scope` from declared
+prod / dev / optional tables. Omit `dependency_paths` when a source has no
+edges; never invent paths. Optional edge-parse failures keep the pin scan
+and warn; required lock structure failures still exit 4.
+
+
 Language plugins must not give a false sense of coverage. Follow this order
 in `Resolver::resolve` (helpers in `vlz_manifest_parser`:
 `skip_package_manager_reason`, `require_transitive_or_fallback`,

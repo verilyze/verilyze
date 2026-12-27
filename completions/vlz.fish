@@ -76,6 +76,8 @@ complete -c vlz -n "__fish_vlz_using_subcommand scan" -l tls-crl-bundle -d 'PEM 
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l reachability-mode -d 'Reachability analysis mode (`off`, `tier-b`, or `best-available`; default `best-available`)' -r -f -a "off\t''
 tier-b\t''
 best-available\t''"
+complete -c vlz -n "__fish_vlz_using_subcommand scan" -l scope-gate -d 'Count production, optional, and unknown findings toward exit 86 (`all` or `production`; default `all`). Development-only findings stay listed (W6-1)' -r -f -a "all\t''
+production\t''"
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l severity-v2-critical-min -d 'CVSS v2 critical severity minimum score (default 9.0)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l severity-v2-high-min -d 'CVSS v2 high severity minimum score (default 7.0)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l severity-v2-medium-min -d 'CVSS v2 medium severity minimum score (default 4.0)' -r

@@ -60,6 +60,13 @@ fn parse_lock_path(
                 &detail.parsed,
             ),
             package_source_paths: HashMap::new(),
+            graph: vlz_manifest_parser::ResolvedGraph {
+                roots: crate::graph::pubspec_lock_roots(&content)
+                    .unwrap_or_default(),
+                edges: Vec::new(),
+                warnings: Vec::new(),
+                ..Default::default()
+            },
         },
         detail.entry_count,
     ))
@@ -133,6 +140,7 @@ impl Resolver for DartResolver {
                     packages: resolution.packages,
                     depth: ResolutionDepth::Transitive,
                     resolved_lock_paths: vec![lock_path],
+                    graph: resolution.graph,
                     ..Default::default()
                 });
             }
@@ -185,6 +193,7 @@ mod tests {
             }],
             parsed_dependencies: Vec::new(),
             manifest_path: Some(manifest),
+            ..Default::default()
         }
     }
 

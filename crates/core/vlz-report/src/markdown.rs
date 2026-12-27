@@ -95,14 +95,25 @@ impl Reporter for MarkdownReporter {
         }
         writeln!(
             w,
-            "| Package | Version | CVE ID | Severity | Manifest(s) | Ranges | Description |"
+            "| Package | Version | CVE ID | Severity | Manifest(s) | Scope | Path | Ranges | Description |"
         )?;
-        writeln!(w, "| --- | --- | --- | --- | --- | --- | --- |")?;
+        writeln!(
+            w,
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"
+        )?;
         for finding in &data.findings {
             let manifests = format_manifest_paths(
                 &finding.manifest_paths,
                 data.root_path.as_deref(),
             );
+            let scope = finding.scope.as_deref().unwrap_or("");
+            let path = if finding.dependency_paths.is_empty() {
+                String::new()
+            } else {
+                crate::format_dependency_paths_compact(
+                    &finding.dependency_paths,
+                )
+            };
             for (cve, severity) in &finding.cves {
                 let baseline_marker = data
                     .baseline_label(&finding.package, cve)
@@ -118,12 +129,14 @@ impl Reporter for MarkdownReporter {
                 );
                 writeln!(
                     w,
-                    "| {} | {} | {} | {} | {} | {} | {} |",
+                    "| {} | {} | {} | {} | {} | {} | {} | {} | {} |",
                     escape_markdown_cell(&finding.package.name),
                     escape_markdown_cell(&finding.package.version),
                     escape_markdown_cell(&id_display),
                     severity.as_str(),
                     escape_markdown_cell(&manifests),
+                    escape_markdown_cell(scope),
+                    escape_markdown_cell(&path),
                     escape_markdown_cell(&format_affected_ranges_compact(cve)),
                     escape_markdown_cell(cve.description.trim()),
                 )?;
@@ -197,6 +210,8 @@ mod tests {
                 },
                 Severity::High,
             )],
+            scope: None,
+            dependency_paths: Vec::new(),
         });
         data
     }
@@ -220,6 +235,22 @@ mod tests {
         );
         assert!(!out.contains("7.0"), "FR-013: severity label only");
         assert!(!out.contains("Project:"));
+        assert!(out.contains("| Scope | Path |"));
+    }
+
+    #[tokio::test]
+    async fn markdown_escapes_scope_and_path_cells() {
+        let mut data = one_finding("A bug");
+        data.findings[0].scope = Some("production".to_string());
+        data.findings[0].dependency_paths =
+            vec![vec![crate::DependencyPathHop {
+                name: "foo|bar".to_string(),
+                version: "1.0".to_string(),
+                ecosystem: None,
+            }]];
+        let out = render(&data).await;
+        assert!(out.contains("| production |"));
+        assert!(out.contains("foo_bar@1.0"));
     }
 
     #[tokio::test]
