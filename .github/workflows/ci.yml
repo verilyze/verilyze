@@ -372,9 +372,9 @@ jobs:
         id: cargo_deny
         run: |
           set -euo pipefail
+          deny_version="$(cargo deny --version 2>/dev/null || true)"
           if command -v cargo-deny >/dev/null \
-            && cargo deny --version 2>/dev/null \
-              | grep -Fq "cargo-deny ${CARGO_DENY_VERSION}"; then
+            && [[ "${deny_version}" == *"cargo-deny ${CARGO_DENY_VERSION}"* ]]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
             cargo deny --version
           else
