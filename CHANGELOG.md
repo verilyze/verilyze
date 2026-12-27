@@ -23,6 +23,11 @@ Human-readable release notes for each version.
   `--from-vex`. The job scans an empty directory so the current checkout
   stays out of the released inventory.
 
+### Fixed
+
+- CI installs the host-architecture gitleaks binary so the ARM
+  reproducible-build nightly can run.
+
 ## [0.17.0] - 2026-12-24
 
 ### Added

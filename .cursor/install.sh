@@ -66,13 +66,8 @@ fi
 log "Ensuring gitleaks ${GITLEAKS_VERSION} is installed"
 if ! command -v gitleaks >/dev/null 2>&1 ||
   [ "$(gitleaks version 2>/dev/null || true)" != "${GITLEAKS_VERSION}" ]; then
-  tmp="$(mktemp -d)"
-  curl -fsSL \
-    "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
-    -o "${tmp}/gitleaks.tar.gz"
-  tar -xzf "${tmp}/gitleaks.tar.gz" -C "${tmp}" gitleaks
-  sudo install -m 0755 "${tmp}/gitleaks" /usr/local/bin/gitleaks
-  rm -rf "${tmp}"
+  GITLEAKS_VERSION="${GITLEAKS_VERSION}" \
+    "${REPO_ROOT}/scripts/ci-install-gitleaks.sh"
 fi
 
 if ! command -v cargo >/dev/null 2>&1; then
