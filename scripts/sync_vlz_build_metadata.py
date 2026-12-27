@@ -11,6 +11,16 @@ import textwrap
 import tomllib
 from pathlib import Path
 
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+# Direct `python scripts/sync_vlz_build_metadata.py` needs the path tweak.
+from scripts.update_headers import (  # pylint: disable=wrong-import-position
+    BUILD_METADATA_RELPATH,
+    file_copyright_year_range,
+)
+
 _DEFAULT_COPYRIGHT = "The verilyze contributors"
 _DEFAULT_LICENSE = "GPL-3.0-or-later"
 # REUSE-IgnoreStart -- tags used only when writing generated TOML
@@ -24,10 +34,13 @@ def get_repo_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def _spdx_header(copyright_holder: str, license_id: str) -> str:
+def _spdx_header(
+    copyright_holder: str, license_id: str, copyright_year: str
+) -> str:
     """Render SPDX header for generated build-metadata.toml."""
+    year_prefix = f"{copyright_year} " if copyright_year else ""
     return (
-        f"# {_SPDX_COPYRIGHT_TAG}: 2026 {copyright_holder}\n"
+        f"# {_SPDX_COPYRIGHT_TAG}: {year_prefix}{copyright_holder}\n"
         "#\n"
         f"# {_SPDX_LICENSE_TAG}: {license_id}\n"
         "\n"
@@ -37,7 +50,9 @@ def _spdx_header(copyright_holder: str, license_id: str) -> str:
     )
 
 
-def render_build_metadata(pyproject: Path) -> str:
+def render_build_metadata(
+    pyproject: Path, copyright_year: str | None = None
+) -> str:
     """Render build-metadata.toml content from pyproject.toml."""
     with pyproject.open("rb") as handle:
         data = tomllib.load(handle)
@@ -54,7 +69,12 @@ def render_build_metadata(pyproject: Path) -> str:
     else:
         spdx_copyright = _DEFAULT_COPYRIGHT
         license_id = _DEFAULT_LICENSE
-    header = _spdx_header(str(spdx_copyright), str(license_id))
+    year = copyright_year
+    if year is None:
+        year = file_copyright_year_range(
+            pyproject.parent, BUILD_METADATA_RELPATH
+        )
+    header = _spdx_header(str(spdx_copyright), str(license_id), year)
     body = textwrap.dedent(f"""\
         [tool.verilyze]
         line-length = {int(line_length)}

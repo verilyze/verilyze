@@ -30,6 +30,14 @@ _CONFIG_MAX_WORKERS: int = 8
 _CONFIG_CACHE_DIR: str = ".cache/update-headers"
 _GIT_LOG_FALLBACK_MAX_COMMITS: int = 50
 _DEFAULT_BOT_EMAIL_MARKERS: tuple[str, ...] = ("[bot]",)
+# Generated file whose holder comes from pyproject, not git authors.
+BUILD_METADATA_RELPATH: str = "crates/core/vlz/build-metadata.toml"
+_YEAR_FRAGMENT_RE = r"\d{4}(?:-\d{4})?"
+_YEAR_FIELD_RE = re.compile(
+    rf"^({_YEAR_FRAGMENT_RE}(?:\s*,\s*{_YEAR_FRAGMENT_RE})*)" rf"(?:\s+(.*))?$"
+)
+_YEAR_DIGITS_RE = re.compile(r"\d{4}")
+_SPDX_COPYRIGHT_RE = re.compile(r"(SPDX-FileCopyrightText:\s*)(.+)$")
 
 
 class HeadersConfig(TypedDict):
@@ -408,9 +416,12 @@ def _parse_git_log_numstat(
                 inc = int(parts[0]) if parts[0].isdigit() else 0
                 add[author] = add.get(author, 0) + inc
                 if year:
-                    if author not in firstyear:
+                    prev_first = firstyear.get(author)
+                    prev_last = lastyear.get(author)
+                    if prev_first is None or year < prev_first:
                         firstyear[author] = year
-                    lastyear[author] = year
+                    if prev_last is None or year > prev_last:
+                        lastyear[author] = year
             continue
         # Year line
         if re.match(r"^\d{4}$", line):
@@ -468,25 +479,121 @@ def resolve_authors(
     return [f"{year} {config['default_copyright']}"]
 
 
+def canonical_copyright_year(year_field: str) -> str:
+    """Return YYYY or YYYY-YYYY from a year, range, or comma-separated list."""
+    years = [int(token) for token in _YEAR_DIGITS_RE.findall(year_field)]
+    if not years:
+        return ""
+    first = min(years)
+    last = max(years)
+    if first == last:
+        return str(first)
+    return f"{first}-{last}"
+
+
+def parse_spdx_copyright_entry(entry: str) -> tuple[str, str]:
+    """
+    Split an SPDX copyright notice into canonical year and holder.
+
+    Year may be a single year, ASCII range, reversed range, or comma list.
+    Yearless notices return ("", holder).
+    """
+    text = entry.strip()
+    if not text:
+        return "", ""
+    match = _YEAR_FIELD_RE.match(text)
+    if not match:
+        return "", text
+    year = canonical_copyright_year(match.group(1))
+    ident = (match.group(2) or "").strip()
+    return year, ident
+
+
 def _extract_identifier(entry: str) -> str:
-    """Extract 'Name <email>' from 'YEAR Name <email>' or 'YEAR-YEAR ...'."""
-    parts = entry.split(None, 1)
-    return parts[1] if len(parts) >= 2 else ""
+    """Extract holder identity from an SPDX copyright notice."""
+    _year, ident = parse_spdx_copyright_entry(entry)
+    return ident
 
 
-def _extract_file_identifiers(header: str) -> set[str]:
-    """Extract contributor identifiers from SPDX-FileCopyrightText lines."""
-    ids: set[str] = set()
+def _extract_file_copyright_years(header: str) -> dict[str, str]:
+    """Map holder identity to canonical stored years from SPDX lines."""
+    stored: dict[str, str] = {}
     for line in header.splitlines():
         if "SPDX-FileCopyrightText" not in line:
             continue
         match = re.search(r"SPDX-FileCopyrightText:\s*(.+)", line)
-        if match:
-            content = match.group(1).strip()
-            ident = _extract_identifier(content)
-            if ident:
-                ids.add(ident)
-    return ids
+        if not match:
+            continue
+        year, ident = parse_spdx_copyright_entry(match.group(1).strip())
+        if ident:
+            stored[ident] = year
+    return stored
+
+
+def _extract_file_identifiers(header: str) -> set[str]:
+    """Extract contributor identifiers from SPDX-FileCopyrightText lines."""
+    return set(_extract_file_copyright_years(header))
+
+
+def file_copyright_year_range(repo_root: Path, file_path: str) -> str:
+    """Return canonical min-max git author years for file_path."""
+    result = run(
+        [
+            "git",
+            "log",
+            "--use-mailmap",
+            "--format=%ad",
+            "--date=format:%Y",
+            "--follow",
+            "--",
+            file_path,
+        ],
+        cwd=repo_root,
+    )
+    if result.returncode != 0 or not result.stdout.strip():
+        return ""
+    years = [
+        line.strip() for line in result.stdout.splitlines() if line.strip()
+    ]
+    return canonical_copyright_year(", ".join(years))
+
+
+def _header_path(repo_root: Path, file_path: str) -> Path:
+    """Return the file that holds SPDX tags, including .license sidecars."""
+    full_path = repo_root / file_path
+    license_file = Path(str(full_path) + ".license")
+    if license_file.exists():
+        return license_file
+    return full_path
+
+
+def normalize_file_copyright_years(repo_root: Path, file_path: str) -> None:
+    """Rewrite SPDX copyright years to canonical YYYY or YYYY-YYYY."""
+    header_file = _header_path(repo_root, file_path)
+    try:
+        text = header_file.read_text(encoding="utf-8")
+    except OSError:
+        return
+    changed = False
+    out_lines: list[str] = []
+    for line in text.splitlines(keepends=True):
+        raw = line.rstrip("\r\n")
+        ending = line[len(raw) :]
+        match = _SPDX_COPYRIGHT_RE.search(raw)
+        if not match:
+            out_lines.append(line)
+            continue
+        year, ident = parse_spdx_copyright_entry(match.group(2).strip())
+        if not ident:
+            out_lines.append(line)
+            continue
+        canon = f"{year} {ident}" if year else ident
+        if canon != match.group(2).strip():
+            raw = raw[: match.start(2)] + canon
+            changed = True
+        out_lines.append(raw + ending)
+    if changed:
+        header_file.write_text("".join(out_lines), encoding="utf-8")
 
 
 def headers_match(
@@ -501,34 +608,30 @@ def headers_match(
     For force-dot-license files (e.g. .mmd), checks file.license.
     """
     full_path = repo_root / file_path
-    if not full_path.exists():
-        return False
-    header_file: Path = full_path
-    license_file = Path(str(full_path) + ".license")
-    if license_file.exists():
-        header_file = license_file
-    try:
-        header = header_file.read_text(
-            encoding="utf-8",
-            errors="replace",
-        )[:2000]
-    except OSError:
-        return False
-    if "SPDX-FileCopyrightText" not in header:
-        return False
-    default_license = str(config["default_license"])
-    has_license = (
-        "SPDX-License-Identifier" in header and default_license in header
-    )
-    if not has_license:
-        return False
-    expected_ids: set[str] = set()
-    for auth in expected_authors:
-        ident = _extract_identifier(auth)
-        if ident:
-            expected_ids.add(ident)
-    file_ids = _extract_file_identifiers(header)
-    return expected_ids <= file_ids
+    matched = False
+    if full_path.exists():
+        header_file = _header_path(repo_root, file_path)
+        try:
+            header = header_file.read_text(
+                encoding="utf-8",
+                errors="replace",
+            )[:2000]
+        except OSError:
+            header = ""
+        default_license = str(config["default_license"])
+        has_copyright = "SPDX-FileCopyrightText" in header
+        has_license = (
+            "SPDX-License-Identifier" in header and default_license in header
+        )
+        if has_copyright and has_license:
+            stored = _extract_file_copyright_years(header)
+            matched = True
+            for auth in expected_authors:
+                year, ident = parse_spdx_copyright_entry(auth)
+                if ident and (ident not in stored or stored[ident] != year):
+                    matched = False
+                    break
+    return matched
 
 
 def annotate_file(
@@ -539,34 +642,39 @@ def annotate_file(
 ) -> bool:
     """Annotate file with reuse CLI. Returns True on success."""
     reuse_cmd = get_reuse_cmd(repo_root)
-    args = [
-        str(reuse_cmd),
-        "annotate",
-        "-l",
-        config["default_license"],
-        "--merge-copyrights",
-    ]
+    full_path = repo_root / file_path
+    annotated = False
     for entry in authors:
-        ident = _extract_identifier(entry)
+        year, ident = parse_spdx_copyright_entry(entry)
         if not ident:
             continue
-        # entry is "YEAR Name <email>" or "YEAR-YEAR Name <email>"
-        parts = entry.split(None, 1)
-        year = parts[0] if parts else ""
+        args = [
+            str(reuse_cmd),
+            "annotate",
+            "-l",
+            config["default_license"],
+            "--merge-copyrights",
+            "-c",
+            ident,
+        ]
         if year:
-            args.extend(["-c", ident, "-y", year])
-    full_path = repo_root / file_path
-    result = run(args + [str(full_path)])
-    if result.returncode == 0:
-        return True
-    result = run(args + ["--force-dot-license", str(full_path)])
-    if result.returncode != 0 and (result.stderr or result.stdout):
-        print(
-            f"Warning: reuse annotate failed for {file_path}:", file=sys.stderr
-        )
-        if result.stderr:
-            print(result.stderr, file=sys.stderr)
-    return result.returncode == 0
+            args.extend(["-y", year])
+        result = run(args + [str(full_path)])
+        if result.returncode != 0:
+            result = run(args + ["--force-dot-license", str(full_path)])
+        if result.returncode != 0:
+            if result.stderr or result.stdout:
+                print(
+                    f"Warning: reuse annotate failed for {file_path}:",
+                    file=sys.stderr,
+                )
+                if result.stderr:
+                    print(result.stderr, file=sys.stderr)
+            return False
+        annotated = True
+    if annotated:
+        normalize_file_copyright_years(repo_root, file_path)
+    return True
 
 
 def process_one_file(
@@ -583,15 +691,20 @@ def process_one_file(
     full_path = repo_root / file_path
     if not full_path.exists():
         return None
-    raw_authors = get_nontrivial_authors(
-        repo_root, file_path, cache_dir, config
-    )
-    effective_authors = resolve_authors(
-        repo_root,
-        file_path,
-        raw_authors,
-        config,
-    )
+    if file_path == BUILD_METADATA_RELPATH:
+        year = file_copyright_year_range(repo_root, file_path)
+        holder = str(config["default_copyright"])
+        effective_authors = [f"{year} {holder}" if year else holder]
+    else:
+        raw_authors = get_nontrivial_authors(
+            repo_root, file_path, cache_dir, config
+        )
+        effective_authors = resolve_authors(
+            repo_root,
+            file_path,
+            raw_authors,
+            config,
+        )
     if headers_match(repo_root, file_path, effective_authors, config):
         return None
     if annotate_file(repo_root, file_path, effective_authors, config):

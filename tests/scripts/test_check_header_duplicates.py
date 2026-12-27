@@ -87,6 +87,11 @@ class TestExtractCopyrightIdentifiers:
         result = extract_copyright_identifiers(header)
         assert result == ["Carol <c@x>"]
 
+    def test_comma_separated_years_in_copyright(self) -> None:
+        header = "# SPDX-FileCopyrightText: 2026, 2027 Alice <a@x>\n"
+        result = extract_copyright_identifiers(header)
+        assert result == ["Alice <a@x>"]
+
     def test_no_copyright_returns_empty(self) -> None:
         header = "# SPDX-License-Identifier: GPL-3.0-or-later\n"
         result = extract_copyright_identifiers(header)
