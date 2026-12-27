@@ -1550,9 +1550,14 @@ PR create, issue intake) use `GH_TOKEN` when set.
   `VALIDATE_ALL_CODEBASE=false`, job `super-linter` in workflow `ci.yml`) and
   **nightly full scan** (`VALIDATE_ALL_CODEBASE=true`, workflow
   `super-linter-nightly.yml`).
+  When [`scripts/super-linter.sh`](scripts/super-linter.sh) differs from
+  `origin/main`, that script upgrades an incremental run to a full-tree
+  scan so a digest bump cannot merge after linting only the changed files.
   The README badge reflects the **nightly** workflow (last full-tree run).
-  Locally: `make super-linter` (incremental) or `make super-linter-full` (full
-  tree); both call [`scripts/super-linter.sh`](scripts/super-linter.sh) and
+  Locally: `make super-linter` (incremental, or full tree when
+  `scripts/super-linter.sh` differs from `origin/main`) or
+  `make super-linter-full` (full tree); both call
+  [`scripts/super-linter.sh`](scripts/super-linter.sh) and
   require Docker. `make check-fast` (and `make check-pr`) run
   `make check-super-linter-native` (no Docker): OBS env key order, release
   workflow Checkov skip parity, **codespell** from `.venv-test/bin`
@@ -1733,8 +1738,9 @@ PR create, issue intake) use `GH_TOKEN` when set.
   repositories found* and does nothing.
   It also sets **`RENOVATE_ALLOWED_COMMANDS`** for **`postUpgradeTasks`** (see
   above).
-  After merging a digest PR, run `make super-linter-full` and fix any new
-  findings. **Manual upgrade:** resolve a new digest from
+  A digest PR changes `scripts/super-linter.sh`, so CI full-scans that
+  change against `origin/main`. After merging, run `make super-linter-full`
+  and fix any new findings. **Manual upgrade:** resolve a new digest from
   `ghcr.io/super-linter/super-linter:slim-latest` (see comment in
   `super-linter.sh`), update `SL_SHA` / `DEFAULT_SUPER_LINTER_IMAGE`, run
   `make super-linter-full`, fix any new findings, then merge.
