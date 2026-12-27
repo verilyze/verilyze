@@ -358,9 +358,9 @@
     {
       "@type": "Package",
       "name": "async-trait",
-      "packageUrl": "pkg:cargo/async-trait@0.1.92",
-      "spdxId": "urn:spdx.dev:pkg-cargo-async-trait-0-1-92",
-      "versionInfo": "0.1.92"
+      "packageUrl": "pkg:cargo/async-trait@0.1.94",
+      "spdxId": "urn:spdx.dev:pkg-cargo-async-trait-0-1-94",
+      "versionInfo": "0.1.94"
     },
     {
       "@type": "Package",
@@ -1422,9 +1422,9 @@
     {
       "@type": "Package",
       "name": "proc-macro2",
-      "packageUrl": "pkg:cargo/proc-macro2@1.0.107",
-      "spdxId": "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-107",
-      "versionInfo": "1.0.107"
+      "packageUrl": "pkg:cargo/proc-macro2@1.0.112",
+      "spdxId": "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-112",
+      "versionInfo": "1.0.112"
     },
     {
       "@type": "Package",
