@@ -9,7 +9,9 @@
 #
 # Env (optional):
 #   SUPER_LINTER_IMAGE   override pinned digest below
-#   VALIDATE_ALL_CODEBASE  true | false (default false)
+#   VALIDATE_ALL_CODEBASE  true | false (default false). When false, a
+#                        change to this script versus origin/${DEFAULT_BRANCH}
+#                        upgrades the run to a full-tree scan.
 #   DEFAULT_BRANCH       default main
 #   GITHUB_TOKEN         optional; passed through when set
 #   SUPPRESS_POSSUM      optional; default true (super-linter possum banner)
@@ -33,6 +35,21 @@ DEFAULT_SUPER_LINTER_IMAGE="ghcr.io/super-linter/super-linter@${SL_SHA}"
 IMAGE="${SUPER_LINTER_IMAGE:-$DEFAULT_SUPER_LINTER_IMAGE}"
 ALL_CODEBASE="${VALIDATE_ALL_CODEBASE:-false}"
 DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"
+SUPER_LINTER_SCRIPT="scripts/super-linter.sh"
+
+# A digest bump edits this script. Incremental lint would skip unchanged
+# workflow files, so scan the full tree when this script differs from
+# origin/${DEFAULT_BRANCH}. Keep an explicit full scan as-is. If the base
+# ref is missing, keep the caller-supplied incremental default.
+if [[ "${ALL_CODEBASE}" != "true" ]]; then
+  if git -C "${ROOT}" rev-parse -q --verify \
+    "origin/${DEFAULT_BRANCH}^{commit}" >/dev/null; then
+    if ! git -C "${ROOT}" diff --quiet \
+      "origin/${DEFAULT_BRANCH}" -- "${SUPER_LINTER_SCRIPT}"; then
+      ALL_CODEBASE=true
+    fi
+  fi
+fi
 
 # Match CONTRIBUTING: skip build trees, venvs, reachability cache (.vlz),
 # completions (ShellCheck via make lint-shell + completions/.shellcheckrc), and
