@@ -345,11 +345,11 @@
       "version": "2.0.2"
     },
     {
-      "bom-ref": "pkg:cargo/async-trait@0.1.94",
+      "bom-ref": "pkg:cargo/async-trait@0.1.95",
       "name": "async-trait",
-      "purl": "pkg:cargo/async-trait@0.1.94",
+      "purl": "pkg:cargo/async-trait@0.1.95",
       "type": "library",
-      "version": "0.1.94"
+      "version": "0.1.95"
     },
     {
       "bom-ref": "pkg:cargo/atomic-waker@1.1.2",

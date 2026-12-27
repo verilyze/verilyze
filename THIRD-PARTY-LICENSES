@@ -135,7 +135,7 @@ COMPONENTS
 - getrandom v0.4.4 (MIT OR Apache-2.0)
 - android_system_properties v0.1.7 (MIT OR Apache-2.0)
 - anyhow v1.0.105 (MIT OR Apache-2.0)
-- async-trait v0.1.94 (MIT OR Apache-2.0)
+- async-trait v0.1.95 (MIT OR Apache-2.0)
 - itoa v1.0.19 (MIT OR Apache-2.0)
 - jni-macros v0.22.5 (MIT OR Apache-2.0)
 - jni-sys-macros v0.4.1 (MIT OR Apache-2.0)
