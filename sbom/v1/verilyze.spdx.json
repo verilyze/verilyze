@@ -477,9 +477,9 @@
     {
       "@type": "Package",
       "name": "cc",
-      "packageUrl": "pkg:cargo/cc@1.15.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-cc-1-15-0",
-      "versionInfo": "1.15.0"
+      "packageUrl": "pkg:cargo/cc@1.16.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-cc-1-16-0",
+      "versionInfo": "1.16.0"
     },
     {
       "@type": "Package",
@@ -1142,9 +1142,9 @@
     {
       "@type": "Package",
       "name": "js-sys",
-      "packageUrl": "pkg:cargo/js-sys@0.3.107",
-      "spdxId": "urn:spdx.dev:pkg-cargo-js-sys-0-3-107",
-      "versionInfo": "0.3.107"
+      "packageUrl": "pkg:cargo/js-sys@0.3.108",
+      "spdxId": "urn:spdx.dev:pkg-cargo-js-sys-0-3-108",
+      "versionInfo": "0.3.108"
     },
     {
       "@type": "Package",
@@ -1436,9 +1436,9 @@
     {
       "@type": "Package",
       "name": "proc-macro2",
-      "packageUrl": "pkg:cargo/proc-macro2@1.0.112",
-      "spdxId": "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-112",
-      "versionInfo": "1.0.112"
+      "packageUrl": "pkg:cargo/proc-macro2@1.0.113",
+      "spdxId": "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
+      "versionInfo": "1.0.113"
     },
     {
       "@type": "Package",
@@ -1821,9 +1821,9 @@
     {
       "@type": "Package",
       "name": "siphasher",
-      "packageUrl": "pkg:cargo/siphasher@1.0.5",
-      "spdxId": "urn:spdx.dev:pkg-cargo-siphasher-1-0-5",
-      "versionInfo": "1.0.5"
+      "packageUrl": "pkg:cargo/siphasher@1.0.6",
+      "spdxId": "urn:spdx.dev:pkg-cargo-siphasher-1-0-6",
+      "versionInfo": "1.0.6"
     },
     {
       "@type": "Package",
@@ -2017,9 +2017,9 @@
     {
       "@type": "Package",
       "name": "tokio",
-      "packageUrl": "pkg:cargo/tokio@1.55.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-tokio-1-55-0",
-      "versionInfo": "1.55.0"
+      "packageUrl": "pkg:cargo/tokio@1.55.1",
+      "spdxId": "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
+      "versionInfo": "1.55.1"
     },
     {
       "@type": "Package",
@@ -2409,44 +2409,44 @@
     {
       "@type": "Package",
       "name": "wasm-bindgen",
-      "packageUrl": "pkg:cargo/wasm-bindgen@0.2.130",
-      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-0-2-130",
-      "versionInfo": "0.2.130"
+      "packageUrl": "pkg:cargo/wasm-bindgen@0.2.131",
+      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-0-2-131",
+      "versionInfo": "0.2.131"
     },
     {
       "@type": "Package",
       "name": "wasm-bindgen-futures",
-      "packageUrl": "pkg:cargo/wasm-bindgen-futures@0.4.80",
-      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-futures-0-4-80",
-      "versionInfo": "0.4.80"
+      "packageUrl": "pkg:cargo/wasm-bindgen-futures@0.4.81",
+      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-futures-0-4-81",
+      "versionInfo": "0.4.81"
     },
     {
       "@type": "Package",
       "name": "wasm-bindgen-macro",
-      "packageUrl": "pkg:cargo/wasm-bindgen-macro@0.2.130",
-      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-macro-0-2-130",
-      "versionInfo": "0.2.130"
+      "packageUrl": "pkg:cargo/wasm-bindgen-macro@0.2.131",
+      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-macro-0-2-131",
+      "versionInfo": "0.2.131"
     },
     {
       "@type": "Package",
       "name": "wasm-bindgen-macro-support",
-      "packageUrl": "pkg:cargo/wasm-bindgen-macro-support@0.2.130",
-      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-macro-support-0-2-130",
-      "versionInfo": "0.2.130"
+      "packageUrl": "pkg:cargo/wasm-bindgen-macro-support@0.2.131",
+      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-macro-support-0-2-131",
+      "versionInfo": "0.2.131"
     },
     {
       "@type": "Package",
       "name": "wasm-bindgen-shared",
-      "packageUrl": "pkg:cargo/wasm-bindgen-shared@0.2.130",
-      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-shared-0-2-130",
-      "versionInfo": "0.2.130"
+      "packageUrl": "pkg:cargo/wasm-bindgen-shared@0.2.131",
+      "spdxId": "urn:spdx.dev:pkg-cargo-wasm-bindgen-shared-0-2-131",
+      "versionInfo": "0.2.131"
     },
     {
       "@type": "Package",
       "name": "web-sys",
-      "packageUrl": "pkg:cargo/web-sys@0.3.107",
-      "spdxId": "urn:spdx.dev:pkg-cargo-web-sys-0-3-107",
-      "versionInfo": "0.3.107"
+      "packageUrl": "pkg:cargo/web-sys@0.3.108",
+      "spdxId": "urn:spdx.dev:pkg-cargo-web-sys-0-3-108",
+      "versionInfo": "0.3.108"
     },
     {
       "@type": "Package",

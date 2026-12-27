@@ -464,11 +464,11 @@
       "version": "0.2.4"
     },
     {
-      "bom-ref": "pkg:cargo/cc@1.15.0",
+      "bom-ref": "pkg:cargo/cc@1.16.0",
       "name": "cc",
-      "purl": "pkg:cargo/cc@1.15.0",
+      "purl": "pkg:cargo/cc@1.16.0",
       "type": "library",
-      "version": "1.15.0"
+      "version": "1.16.0"
     },
     {
       "bom-ref": "pkg:cargo/cfg-if@1.0.5",
@@ -1129,11 +1129,11 @@
       "version": "0.1.36"
     },
     {
-      "bom-ref": "pkg:cargo/js-sys@0.3.107",
+      "bom-ref": "pkg:cargo/js-sys@0.3.108",
       "name": "js-sys",
-      "purl": "pkg:cargo/js-sys@0.3.107",
+      "purl": "pkg:cargo/js-sys@0.3.108",
       "type": "library",
-      "version": "0.3.107"
+      "version": "0.3.108"
     },
     {
       "bom-ref": "pkg:cargo/keccak@0.2.4",
@@ -1423,11 +1423,11 @@
       "version": "0.2.1"
     },
     {
-      "bom-ref": "pkg:cargo/proc-macro2@1.0.112",
+      "bom-ref": "pkg:cargo/proc-macro2@1.0.113",
       "name": "proc-macro2",
-      "purl": "pkg:cargo/proc-macro2@1.0.112",
+      "purl": "pkg:cargo/proc-macro2@1.0.113",
       "type": "library",
-      "version": "1.0.112"
+      "version": "1.0.113"
     },
     {
       "bom-ref": "pkg:cargo/psm@0.1.32",
@@ -1808,11 +1808,11 @@
       "version": "0.1.5"
     },
     {
-      "bom-ref": "pkg:cargo/siphasher@1.0.5",
+      "bom-ref": "pkg:cargo/siphasher@1.0.6",
       "name": "siphasher",
-      "purl": "pkg:cargo/siphasher@1.0.5",
+      "purl": "pkg:cargo/siphasher@1.0.6",
       "type": "library",
-      "version": "1.0.5"
+      "version": "1.0.6"
     },
     {
       "bom-ref": "pkg:cargo/slab@0.4.12",
@@ -2004,11 +2004,11 @@
       "version": "1.13.3"
     },
     {
-      "bom-ref": "pkg:cargo/tokio@1.55.0",
+      "bom-ref": "pkg:cargo/tokio@1.55.1",
       "name": "tokio",
-      "purl": "pkg:cargo/tokio@1.55.0",
+      "purl": "pkg:cargo/tokio@1.55.1",
       "type": "library",
-      "version": "1.55.0"
+      "version": "1.55.1"
     },
     {
       "bom-ref": "pkg:cargo/tokio-macros@2.7.2",
@@ -2396,46 +2396,46 @@
       "version": "0.11.1+wasi-snapshot-preview1"
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen@0.2.130",
+      "bom-ref": "pkg:cargo/wasm-bindgen@0.2.131",
       "name": "wasm-bindgen",
-      "purl": "pkg:cargo/wasm-bindgen@0.2.130",
+      "purl": "pkg:cargo/wasm-bindgen@0.2.131",
       "type": "library",
-      "version": "0.2.130"
+      "version": "0.2.131"
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen-futures@0.4.80",
+      "bom-ref": "pkg:cargo/wasm-bindgen-futures@0.4.81",
       "name": "wasm-bindgen-futures",
-      "purl": "pkg:cargo/wasm-bindgen-futures@0.4.80",
+      "purl": "pkg:cargo/wasm-bindgen-futures@0.4.81",
       "type": "library",
-      "version": "0.4.80"
+      "version": "0.4.81"
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen-macro@0.2.130",
+      "bom-ref": "pkg:cargo/wasm-bindgen-macro@0.2.131",
       "name": "wasm-bindgen-macro",
-      "purl": "pkg:cargo/wasm-bindgen-macro@0.2.130",
+      "purl": "pkg:cargo/wasm-bindgen-macro@0.2.131",
       "type": "library",
-      "version": "0.2.130"
+      "version": "0.2.131"
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.130",
+      "bom-ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.131",
       "name": "wasm-bindgen-macro-support",
-      "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.130",
+      "purl": "pkg:cargo/wasm-bindgen-macro-support@0.2.131",
       "type": "library",
-      "version": "0.2.130"
+      "version": "0.2.131"
     },
     {
-      "bom-ref": "pkg:cargo/wasm-bindgen-shared@0.2.130",
+      "bom-ref": "pkg:cargo/wasm-bindgen-shared@0.2.131",
       "name": "wasm-bindgen-shared",
-      "purl": "pkg:cargo/wasm-bindgen-shared@0.2.130",
+      "purl": "pkg:cargo/wasm-bindgen-shared@0.2.131",
       "type": "library",
-      "version": "0.2.130"
+      "version": "0.2.131"
     },
     {
-      "bom-ref": "pkg:cargo/web-sys@0.3.107",
+      "bom-ref": "pkg:cargo/web-sys@0.3.108",
       "name": "web-sys",
-      "purl": "pkg:cargo/web-sys@0.3.107",
+      "purl": "pkg:cargo/web-sys@0.3.108",
       "type": "library",
-      "version": "0.3.107"
+      "version": "0.3.108"
     },
     {
       "bom-ref": "pkg:cargo/webpki-root-certs@1.0.12",
