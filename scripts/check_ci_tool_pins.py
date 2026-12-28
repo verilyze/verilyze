@@ -56,6 +56,10 @@ _TOOL_REF_RE = re.compile(
     r"(cargo-(?:llvm-cov|deny|about|afl))@"
     r"(\$\{\{\s*env\.[A-Za-z0-9_]+\s*\}\}|[^\s,]*)"
 )
+_LOADER_RUN_RE = re.compile(
+    r"(?m)^\s*(?:-\s+)?run:\s+(?:\./)?scripts/ci-load-tool-versions\.sh\s*$"
+)
+_JOB_ID_RE = re.compile(r"^  ([A-Za-z_][A-Za-z0-9_-]*):\s*(?:#.*)?$")
 _DENY_LITERAL_RE = re.compile(r'CARGO_DENY_VERSION:\s*"[^"]+"')
 _AFL_TAG_RE = re.compile(r"\bv[0-9]+\.[0-9]+[A-Za-z][A-Za-z0-9._-]*\b")
 _INSTALL_VERSION_LITERAL_RE = re.compile(
@@ -147,6 +151,62 @@ def _makefile_recipe(text: str, target: str) -> str | None:
     return "\n".join(recipe)
 
 
+def _workflow_jobs(text: str) -> list[tuple[str, str]]:
+    """Return (job id, job body) pairs from a workflow file."""
+    jobs: list[tuple[str, str]] = []
+    in_jobs = False
+    name: str | None = None
+    body: list[str] = []
+    for raw in text.splitlines():
+        if not in_jobs:
+            if raw.split("#", 1)[0].strip() == "jobs:":
+                in_jobs = True
+            continue
+        if raw and not raw[0].isspace() and not raw.startswith("#"):
+            break
+        match = _JOB_ID_RE.match(raw)
+        if match is not None:
+            if name is not None:
+                jobs.append((name, "\n".join(body)))
+            name = match.group(1)
+            body = [raw]
+            continue
+        if name is not None:
+            body.append(raw)
+    if name is not None:
+        jobs.append((name, "\n".join(body)))
+    return jobs
+
+
+def _check_workflow_job(rel: str, job: str, text: str) -> list[str]:
+    """Require one job to load pins before interpolating cargo tools."""
+    errors: list[str] = []
+    matches = list(_TOOL_REF_RE.finditer(text))
+    if not matches:
+        return errors
+    prefix = f"{rel} job {job}"
+    loader = _LOADER_RUN_RE.search(text)
+    first_tool_at = matches[0].start()
+    if loader is None:
+        errors.append(f"{prefix}: cargo tool install requires {LOADER}")
+    elif loader.start() > first_tool_at:
+        errors.append(f"{prefix}: {LOADER} must run before cargo tool install")
+    for match in matches:
+        tool = match.group(1)
+        ref = match.group(2)
+        key = next(
+            (name for name, crate in TOOL_BY_KEY.items() if crate == tool),
+            None,
+        )
+        expected = "${{ env." + str(key) + " }}"
+        if ref != expected:
+            errors.append(
+                f"{prefix}: {tool}@ must interpolate {expected}, "
+                f"found {tool}@{ref}"
+            )
+    return errors
+
+
 def check_workflows(root: Path) -> list[str]:
     """Require workflow installs to load pins before interpolating them."""
     errors: list[str] = []
@@ -163,27 +223,18 @@ def check_workflows(root: Path) -> list[str]:
         matches = list(_TOOL_REF_RE.finditer(text))
         if not matches:
             continue
-        loader_at = text.find(LOADER)
-        first_tool_at = matches[0].start()
-        if loader_at < 0:
-            errors.append(f"{rel}: cargo tool install requires {LOADER}")
-        elif loader_at > first_tool_at:
+        jobs = _workflow_jobs(text)
+        if not jobs:
+            errors.append(f"{rel}: cargo tool install requires workflow jobs")
+            continue
+        job_matches = 0
+        for job_name, job_text in jobs:
+            job_matches += len(list(_TOOL_REF_RE.finditer(job_text)))
+            errors.extend(_check_workflow_job(rel, job_name, job_text))
+        if job_matches != len(matches):
             errors.append(
-                f"{rel}: {LOADER} must run before cargo tool install"
+                f"{rel}: cargo tool install must stay inside a workflow job"
             )
-        for match in matches:
-            tool = match.group(1)
-            ref = match.group(2)
-            key = next(
-                (name for name, crate in TOOL_BY_KEY.items() if crate == tool),
-                None,
-            )
-            expected = "${{ env." + str(key) + " }}"
-            if ref != expected:
-                errors.append(
-                    f"{rel}: {tool}@ must interpolate {expected}, "
-                    f"found {tool}@{ref}"
-                )
     return errors
 
 

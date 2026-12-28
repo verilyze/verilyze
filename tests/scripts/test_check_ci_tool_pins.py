@@ -141,6 +141,67 @@ def test_workflow_install_without_loader_fails(tmp_path: Path) -> None:
     assert "ci-load-tool-versions.sh" in result.stderr
 
 
+def test_workflow_tool_install_without_jobs_fails(tmp_path: Path) -> None:
+    _write_valid_fixture(tmp_path)
+    workflow = tmp_path / ".github" / "workflows" / "other.yml"
+    workflow.write_text(
+        "name: other\n"
+        "on: push\n"
+        "steps:\n"
+        "  - run: ./scripts/ci-load-tool-versions.sh\n"
+        "  - uses: taiki-e/install-action@abc\n"
+        "    with:\n"
+        "      tool: cargo-afl@${{ env.CARGO_AFL_VERSION }}\n",
+        encoding="utf-8",
+    )
+    result = _run_checker(tmp_path)
+    assert result.returncode != 0
+    assert "requires workflow jobs" in result.stderr
+
+
+def test_workflow_tool_install_outside_job_fails(tmp_path: Path) -> None:
+    _write_valid_fixture(tmp_path)
+    workflow = tmp_path / ".github" / "workflows" / "other.yml"
+    workflow.write_text(
+        "jobs:\n"
+        "  check:\n"
+        "    steps:\n"
+        "      - run: ./scripts/ci-load-tool-versions.sh\n"
+        "env:\n"
+        "  NOTE: cargo-afl@${{ env.CARGO_AFL_VERSION }}\n",
+        encoding="utf-8",
+    )
+    result = _run_checker(tmp_path)
+    assert result.returncode != 0
+    assert "inside a workflow job" in result.stderr
+
+
+def test_workflow_later_job_install_without_loader_fails(
+    tmp_path: Path,
+) -> None:
+    _write_valid_fixture(tmp_path)
+    workflow = tmp_path / ".github" / "workflows" / "other.yml"
+    workflow.write_text(
+        "jobs:\n"
+        "  check:\n"
+        "    steps:\n"
+        "      - run: ./scripts/ci-load-tool-versions.sh\n"
+        "      - uses: taiki-e/install-action@abc\n"
+        "        with:\n"
+        "          tool: cargo-afl@${{ env.CARGO_AFL_VERSION }}\n"
+        "  later:\n"
+        "    steps:\n"
+        "      - uses: taiki-e/install-action@abc\n"
+        "        with:\n"
+        "          tool: cargo-deny@${{ env.CARGO_DENY_VERSION }}\n",
+        encoding="utf-8",
+    )
+    result = _run_checker(tmp_path)
+    assert result.returncode != 0
+    assert "later" in result.stderr
+    assert "ci-load-tool-versions.sh" in result.stderr
+
+
 def test_workflow_loader_after_install_fails(tmp_path: Path) -> None:
     _write_valid_fixture(tmp_path)
     workflow = tmp_path / ".github" / "workflows" / "other.yml"
