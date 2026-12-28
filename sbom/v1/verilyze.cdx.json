@@ -3174,7 +3174,7 @@
       "version": "0.2.21"
     },
     {
-      "bom-ref": "pkg:cargo/thiserror-impl@2.0.24",
+      "bom-ref": "pkg:cargo/thiserror-impl@2.0.26",
       "name": "thiserror-impl",
       "properties": [
         {
@@ -3182,12 +3182,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/thiserror-impl@2.0.24",
+      "purl": "pkg:cargo/thiserror-impl@2.0.26",
       "type": "library",
-      "version": "2.0.24"
+      "version": "2.0.26"
     },
     {
-      "bom-ref": "pkg:cargo/thiserror@2.0.24",
+      "bom-ref": "pkg:cargo/thiserror@2.0.26",
       "name": "thiserror",
       "properties": [
         {
@@ -3195,9 +3195,9 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/thiserror@2.0.24",
+      "purl": "pkg:cargo/thiserror@2.0.26",
       "type": "library",
-      "version": "2.0.24"
+      "version": "2.0.26"
     },
     {
       "bom-ref": "pkg:cargo/time-core@0.1.9",
@@ -4897,7 +4897,7 @@
         "pkg:cargo/nom@7.1.3",
         "pkg:cargo/num-traits@0.2.19",
         "pkg:cargo/rusticata-macros@4.1.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/time@0.3.55"
       ],
       "ref": "pkg:cargo/asn1-rs@0.7.2"
@@ -5678,7 +5678,7 @@
         "pkg:cargo/jni-sys@0.4.1",
         "pkg:cargo/log@0.4.35",
         "pkg:cargo/simd_cesu8@1.2.1",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/windows-link@0.100.0"
       ],
       "ref": "pkg:cargo/jni@0.22.5"
@@ -6091,7 +6091,7 @@
         "pkg:cargo/ruff_text_size@0.0.25",
         "pkg:cargo/rustc-hash@2.1.5",
         "pkg:cargo/thin-vec@0.2.21",
-        "pkg:cargo/thiserror@2.0.24"
+        "pkg:cargo/thiserror@2.0.26"
       ],
       "ref": "pkg:cargo/ruff_python_ast@0.0.25"
     },
@@ -6522,13 +6522,13 @@
         "pkg:cargo/quote@1.0.47",
         "pkg:cargo/syn@3.0.11"
       ],
-      "ref": "pkg:cargo/thiserror-impl@2.0.24"
+      "ref": "pkg:cargo/thiserror-impl@2.0.26"
     },
     {
       "dependsOn": [
-        "pkg:cargo/thiserror-impl@2.0.24"
+        "pkg:cargo/thiserror-impl@2.0.26"
       ],
-      "ref": "pkg:cargo/thiserror@2.0.24"
+      "ref": "pkg:cargo/thiserror@2.0.26"
     },
     {
       "dependsOn": [],
@@ -6741,7 +6741,7 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio-rustls@0.26.6",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.17.0",
@@ -6770,7 +6770,7 @@
         "pkg:cargo/reqwest@0.13.5",
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_json@1.0.157",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-cve-client@0.17.0",
         "pkg:cargo/vlz-db@0.17.0",
@@ -6840,7 +6840,7 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/sha2@0.11.3",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1"
       ],
       "ref": "pkg:cargo/vlz-db@0.17.0"
@@ -6854,7 +6854,7 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.17.0",
         "pkg:cargo/vlz-manifest-finder@0.17.0",
@@ -6868,7 +6868,7 @@
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/vlz-db@0.17.0"
       ],
       "ref": "pkg:cargo/vlz-exploitability@0.17.0"
@@ -6897,7 +6897,7 @@
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.17.0",
         "pkg:cargo/vlz-manifest-finder@0.17.0",
@@ -6913,7 +6913,7 @@
         "pkg:cargo/ml-dsa@0.1.3",
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.17.0"
       ],
@@ -6927,7 +6927,7 @@
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-db@0.17.0",
@@ -6946,7 +6946,7 @@
         "pkg:cargo/serde_norway@0.9.42",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.17.0",
         "pkg:cargo/vlz-manifest-finder@0.17.0",
@@ -6969,7 +6969,7 @@
     {
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1"
       ],
       "ref": "pkg:cargo/vlz-manifest-finder@0.17.0"
@@ -6978,7 +6978,7 @@
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.17.0"
       ],
@@ -6992,7 +6992,7 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.17.0",
         "pkg:cargo/vlz-manifest-finder@0.17.0",
@@ -7022,7 +7022,7 @@
         "pkg:cargo/stacker@0.1.25",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-db@0.17.0",
@@ -7057,7 +7057,7 @@
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-db@0.17.0"
       ],
@@ -7068,7 +7068,7 @@
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_json@1.0.157",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.17.0",
         "pkg:cargo/vlz-manifest-parser@0.17.0",
@@ -7082,7 +7082,7 @@
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.17.0",
         "pkg:cargo/vlz-manifest-finder@0.17.0",
@@ -7101,7 +7101,7 @@
         "pkg:cargo/syn@3.0.11",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-db@0.17.0",
@@ -7139,7 +7139,7 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-cve-client@0.17.0",
@@ -7368,7 +7368,7 @@
         "pkg:cargo/nom@7.1.3",
         "pkg:cargo/oid-registry@0.8.1",
         "pkg:cargo/rusticata-macros@4.1.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/time@0.3.55"
       ],
       "ref": "pkg:cargo/x509-parser@0.18.1"
@@ -7516,7 +7516,7 @@
         "pkg:cargo/syn@3.0.11",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.24",
+        "pkg:cargo/thiserror@2.0.26",
         "pkg:cargo/tokio-rustls@0.26.6",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
