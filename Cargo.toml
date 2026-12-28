@@ -63,9 +63,7 @@ version = "0.17.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/verilyze/verilyze"
-homepage = "https://github.com/verilyze/verilyze"
 authors = ["Travis Post <post.travis@gmail.com>"]
-description = "verilyze -- fast, modular Software Composition Analysis tool"
 keywords = ["cve", "sbom", "sca", "security", "supply-chain"]
 categories = ["command-line-utilities", "development-tools"]
 readme = "README.md"
@@ -105,7 +103,6 @@ async-trait = "0.1"
 base64 = "0.23"
 clap = "4.6"
 clap_complete = "4.6"
-clap_mangen = "0.3"
 regex = "1.12"
 reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls-no-provider", "system-proxy"] }
 rustix = { version = "1.1", default-features = false, features = ["fs"] }

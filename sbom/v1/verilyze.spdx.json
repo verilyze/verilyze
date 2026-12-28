@@ -335,14 +335,6 @@
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
-      "name": "clap_mangen",
-      "packageUrl": "pkg:cargo/clap_mangen@0.3.4",
-      "spdxId": "urn:spdx.dev:pkg-cargo-clap-mangen-0-3-4",
-      "versionInfo": "0.3.4"
-    },
-    {
-      "@type": "Package",
-      "comment": "vlz:scope=production",
       "name": "cmake",
       "packageUrl": "pkg:cargo/cmake@0.1.58",
       "spdxId": "urn:spdx.dev:pkg-cargo-cmake-0-1-58",
@@ -1475,14 +1467,6 @@
       "packageUrl": "pkg:cargo/ring@0.17.14",
       "spdxId": "urn:spdx.dev:pkg-cargo-ring-0-17-14",
       "versionInfo": "0.17.14"
-    },
-    {
-      "@type": "Package",
-      "comment": "vlz:scope=production",
-      "name": "roff",
-      "packageUrl": "pkg:cargo/roff@1.1.1",
-      "spdxId": "urn:spdx.dev:pkg-cargo-roff-1-1-1",
-      "versionInfo": "1.1.1"
     },
     {
       "@type": "Package",
@@ -3389,15 +3373,6 @@
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-clap-mangen-0-3-4",
-      "relationshipType": "dependsOn",
-      "to": [
-        "urn:spdx.dev:pkg-cargo-clap-4-6-10",
-        "urn:spdx.dev:pkg-cargo-roff-1-1-1"
-      ]
-    },
-    {
-      "@type": "Relationship",
       "from": "urn:spdx.dev:pkg-cargo-cmake-0-1-58",
       "relationshipType": "dependsOn",
       "to": [
@@ -4686,12 +4661,6 @@
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-roff-1-1-1",
-      "relationshipType": "dependsOn",
-      "to": []
-    },
-    {
-      "@type": "Relationship",
       "from": "urn:spdx.dev:pkg-cargo-ruff-python-ast-0-0-25",
       "relationshipType": "dependsOn",
       "to": [
@@ -5537,7 +5506,6 @@
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
         "urn:spdx.dev:pkg-cargo-clap-4-6-10",
         "urn:spdx.dev:pkg-cargo-clap-complete-4-6-12",
-        "urn:spdx.dev:pkg-cargo-clap-mangen-0-3-4",
         "urn:spdx.dev:pkg-cargo-env-logger-0-11-13",
         "urn:spdx.dev:pkg-cargo-futures-0-3-34",
         "urn:spdx.dev:pkg-cargo-log-0-4-35",
@@ -6448,7 +6416,6 @@
         "urn:spdx.dev:pkg-cargo-base64-0-23-1",
         "urn:spdx.dev:pkg-cargo-clap-4-6-10",
         "urn:spdx.dev:pkg-cargo-clap-complete-4-6-12",
-        "urn:spdx.dev:pkg-cargo-clap-mangen-0-3-4",
         "urn:spdx.dev:pkg-cargo-cvssrust-1-1-0",
         "urn:spdx.dev:pkg-cargo-env-logger-0-11-13",
         "urn:spdx.dev:pkg-cargo-futures-0-3-34",

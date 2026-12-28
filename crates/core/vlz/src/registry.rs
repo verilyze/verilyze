@@ -23,6 +23,11 @@ use vlz_remediate::{
     Remediator, RubyGemsRemediator, YarnRemediator,
 };
 use vlz_report::{DefaultReporter, Reporter};
+// Keep the optional mem backend crate visible to Cargo when `mem` is enabled
+// together with `redb` (`--all-features`). RedB still wins at runtime; this
+// import does not register the mem backend.
+#[cfg(feature = "mem")]
+use vlz_db_mem as _;
 
 /// All possible plug‑in kinds.  The enum makes it easy to route a boxed
 /// implementation to the correct registry without needing `Any` tricks.
