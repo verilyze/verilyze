@@ -245,12 +245,7 @@ setup-cargo-llvm-cov:
 	fi'
 
 setup-cargo-afl:
-	@$(MAKE_RUN_LEAF) setup-cargo-afl -- bash -c 'ver=$$(grep -oE '\''cargo-afl@[0-9]+\.[0-9]+\.[0-9]+'\'' .github/workflows/ci.yml | head -1 | cut -d@ -f2); \
-	test -n "$$ver" || (echo "error: cargo-afl pin missing in .github/workflows/ci.yml" >&2; exit 1); \
-	if ! command -v cargo-afl >/dev/null 2>&1 \
-		|| ! cargo afl --version 2>/dev/null | grep -Fq "$$ver"; then \
-		cargo install cargo-afl --locked --version "$$ver" --force; \
-	fi'
+	@$(MAKE_RUN_LEAF) setup-cargo-afl -- bash -c 'source "$(SCRIPTS_DIR)/lib/ensure-cargo-afl.sh" && vlz_ensure_cargo_afl'
 
 # ---- Headers ----
 # check-header-duplicates: verify no duplicate copyright holders per .mailmap (DOC-013)

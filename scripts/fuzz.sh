@@ -7,7 +7,7 @@
 # Run AFL fuzz targets for verilyze (NFR-020, SEC-017).
 #
 # Prerequisites (only when targets will run):
-#   - cargo-afl:  cargo install cargo-afl --locked --version 0.19.2
+#   - cargo-afl:  pin from .github/workflows/ci.yml (see Makefile setup-cargo-afl)
 #   - AFL++:      https://github.com/AFLplusplus/AFLplusplus
 #
 # Usage:
@@ -33,6 +33,8 @@ cd "$(dirname "$0")/.." || exit 1
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=lib/fuzz-resolve-targets.sh
 source "${SCRIPT_DIR}/lib/fuzz-resolve-targets.sh"
+# shellcheck source=lib/ensure-cargo-afl.sh
+source "${SCRIPT_DIR}/lib/ensure-cargo-afl.sh"
 
 # FUZZ_TARGETS_FILE: path to target-to-path map (FUZZ_TARGETS_ENV is a legacy alias).
 FUZZ_TARGETS_FILE="${FUZZ_TARGETS_FILE:-${FUZZ_TARGETS_ENV:-$SCRIPT_DIR/fuzz-targets.map}}"
@@ -98,7 +100,7 @@ export AFLRS_NO_UPDATE_CHECK="${AFLRS_NO_UPDATE_CHECK:-1}"
 unset USE_BAZEL_FALLBACK_VERSION
 
 # Ensure cargo-afl is available at the CI pin (see .github/workflows/ci.yml).
-command -v cargo-afl >/dev/null 2>&1 || cargo install cargo-afl --locked --version 0.19.2
+vlz_ensure_cargo_afl
 
 # AFL++ must be installed; cargo afl build will fail with a clear error if not.
 

@@ -61,7 +61,7 @@ def test_fuzz_sh_rustflags_default_after_sourced_nounset() -> None:
 def test_fuzz_sh_resolves_targets_before_afl_bootstrap() -> None:
     text = _fuzz_sh_text()
     resolve_pos = text.index("fuzz_resolve_changed_targets")
-    afl_install_pos = text.index("command -v cargo-afl")
+    afl_install_pos = text.index("vlz_ensure_cargo_afl")
     assert resolve_pos < afl_install_pos, (
         "fuzz.sh must resolve --changed targets before cargo-afl / AFL bootstrap"
     )
@@ -92,21 +92,19 @@ def test_fuzz_sh_pins_aflplusplus_release_tag_on_bootstrap() -> None:
     assert "-u RUSTFLAGS" in wrapper or "env -u CC -u RUSTFLAGS" in wrapper
 
 
-def test_fuzz_sh_installs_cargo_afl_at_ci_pin() -> None:
-    """Local bootstrap must install the same cargo-afl version CI pins."""
-    ci = (repo_root() / ".github" / "workflows" / "ci.yml").read_text(
-        encoding="utf-8"
-    )
-    match = re.search(r"cargo-afl@([0-9]+\.[0-9]+\.[0-9]+)", ci)
-    assert match is not None, "ci.yml must pin cargo-afl@"
-    version = match.group(1)
+def test_fuzz_sh_ensures_cargo_afl_from_ci_pin() -> None:
+    """Local bootstrap must follow the ci.yml pin instead of a second copy."""
     text = _fuzz_sh_text()
-    assert f"cargo install cargo-afl --locked --version {version}" in text, (
-        f"fuzz.sh must install cargo-afl {version} to match ci.yml"
+    assert "ensure-cargo-afl.sh" in text, (
+        "fuzz.sh must source the shared cargo-afl pin helper"
     )
-    assert "cargo install cargo-afl\n" not in text, (
-        "fuzz.sh must not install an unpinned cargo-afl"
+    assert "vlz_ensure_cargo_afl" in text, (
+        "fuzz.sh must install or refresh cargo-afl through vlz_ensure_cargo_afl"
     )
+    assert re.search(
+        r"cargo install cargo-afl --locked --version [0-9]",
+        text,
+    ) is None, "fuzz.sh must not hardcode a cargo-afl version"
 
 
 def test_fuzz_sh_disables_cargo_afl_update_check() -> None:
