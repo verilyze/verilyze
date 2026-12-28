@@ -10,6 +10,13 @@ Human-readable release notes for each version.
 
 ## [Unreleased]
 
+### Changed
+
+- Default CycloneDX output is specVersion 1.7. Opt in to 1.6 with
+  `--cyclonedx-spec 1.6`, config `cyclonedx_spec`, or
+  `VLZ_CYCLONEDX_SPEC`. CycloneDX `ratings.severity` values are
+  lowercase to match the official schema.
+
 ### Added
 
 - **SBOM dependency graph (roadmap W6-2):** CycloneDX and SPDX export
@@ -29,6 +36,9 @@ Human-readable release notes for each version.
   stays out of the released inventory.
 
 ### Fixed
+
+- `verilyze.conf.example` quotes `cyclonedx_spec` so uncommenting the
+  default loads a TOML string.
 
 - CI installs the host-architecture gitleaks binary so the ARM
   reproducible-build nightly can run.

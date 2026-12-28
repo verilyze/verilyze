@@ -44,7 +44,7 @@ pub fn ecosystem_for_purl_type(purl_type: &str) -> Option<&'static str> {
     }
 }
 
-/// PURL for a resolved package (SEC-019 CycloneDX 1.6, SPDX 3.0).
+/// PURL for a resolved package (SEC-019 CycloneDX, SPDX 3.0).
 ///
 /// Re-emits preserved W3-3 qualifiers and subpath when present.
 pub fn purl_for_package(pkg: &Package) -> String {

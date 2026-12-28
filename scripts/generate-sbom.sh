@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Regenerate workspace SBOM files (CycloneDX 1.6 + SPDX 3.0 JSON) via vlz scan.
+# Regenerate workspace SBOM files (CycloneDX 1.7 + SPDX 3.0 JSON) via vlz scan.
 # Single implementation used by the Makefile and Renovate post-upgrade hooks.
 # Run from any cwd (OP-017): resolves repo root from this file.
 #

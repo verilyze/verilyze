@@ -10,9 +10,9 @@ use clap::{Parser as ClapParser, Subcommand, ValueHint};
 use clap_complete::Shell;
 
 use crate::cli_values::{
-    db_show_format_parser, export_sbom_format_parser, fix_format_parser,
-    help_subcommand_parser, parse_providers_list_arg, provider_parser,
-    scan_format_parser,
+    cyclonedx_spec_parser, db_show_format_parser, export_sbom_format_parser,
+    fix_format_parser, help_subcommand_parser, parse_providers_list_arg,
+    provider_parser, scan_format_parser,
 };
 
 /// Parse KEY=VALUE for `config --set`. Returns None if key is empty or no `=` present.
@@ -107,6 +107,15 @@ pub enum Commands {
             help_heading = HELP_OUTPUT,
         )]
         report: Vec<String>,
+
+        /// CycloneDX specVersion for scan and --report output (`1.6` or `1.7`)
+        #[arg(
+            long,
+            value_name = "SPEC",
+            value_parser = cyclonedx_spec_parser(),
+            help_heading = HELP_OUTPUT,
+        )]
+        cyclonedx_spec: Option<String>,
 
         /// Force a particular vulnerability provider
         #[arg(
@@ -705,6 +714,15 @@ pub enum Commands {
             help_heading = HELP_OUTPUT,
         )]
         output: Option<String>,
+
+        /// CycloneDX specVersion for inventory export (`1.6` or `1.7`)
+        #[arg(
+            long,
+            value_name = "SPEC",
+            value_parser = cyclonedx_spec_parser(),
+            help_heading = HELP_OUTPUT,
+        )]
+        cyclonedx_spec: Option<String>,
 
         /// Parallel dependency resolution limit (default: CPU count, max 32)
         #[arg(long, value_name = "N", help_heading = HELP_RESOLUTION)]
@@ -1780,6 +1798,63 @@ mod tests {
         assert!(*fail_fast);
         assert!(*offline);
         assert_eq!(project_id.as_deref(), Some("acme"));
+    }
+
+    #[test]
+    fn parse_scan_cyclonedx_spec_1_6() {
+        let cli = parse(&[
+            "scan",
+            "--cyclonedx-spec",
+            vlz_report::CYCLONEDX_SPEC_1_6,
+        ]);
+        let Commands::Scan { cyclonedx_spec, .. } = &cli.cmd else {
+            panic!("expected scan")
+        };
+        assert_eq!(
+            cyclonedx_spec.as_deref(),
+            Some(vlz_report::CYCLONEDX_SPEC_1_6)
+        );
+        let cli = parse(&["scan"]);
+        let Commands::Scan { cyclonedx_spec, .. } = &cli.cmd else {
+            panic!("expected scan")
+        };
+        assert!(cyclonedx_spec.is_none());
+    }
+
+    #[test]
+    fn parse_scan_cyclonedx_spec_invalid_is_error() {
+        let err =
+            Cli::try_parse_from(["vlz", "scan", "--cyclonedx-spec", "1.8"])
+                .expect_err("invalid cyclonedx spec");
+        assert_eq!(err.kind(), clap::error::ErrorKind::InvalidValue);
+    }
+
+    #[test]
+    fn parse_export_sbom_cyclonedx_spec_1_6() {
+        let cli = parse(&[
+            "export-sbom",
+            "--cyclonedx-spec",
+            vlz_report::CYCLONEDX_SPEC_1_6,
+        ]);
+        let Commands::ExportSbom { cyclonedx_spec, .. } = &cli.cmd else {
+            panic!("expected export-sbom")
+        };
+        assert_eq!(
+            cyclonedx_spec.as_deref(),
+            Some(vlz_report::CYCLONEDX_SPEC_1_6)
+        );
+    }
+
+    #[test]
+    fn parse_export_sbom_cyclonedx_spec_invalid_is_error() {
+        let err = Cli::try_parse_from([
+            "vlz",
+            "export-sbom",
+            "--cyclonedx-spec",
+            "1.7.2",
+        ])
+        .expect_err("invalid cyclonedx spec");
+        assert_eq!(err.kind(), clap::error::ErrorKind::InvalidValue);
     }
 
     #[test]

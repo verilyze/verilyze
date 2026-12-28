@@ -79,6 +79,17 @@ Generate additional typed report files:
 html, json, sarif, cyclonedx, spdx, openvex, markdown, gitlab, or plain
 (alias
 .Fl -summary-file ) .
+.It Fl -cyclonedx-spec Ar spec
+CycloneDX
+.Cm specVersion
+for
+.Fl -format Cm cyclonedx
+and
+.Fl -report Cm cyclonedx: Ns Ar path .
+.Cm 1.7
+(default) or
+.Cm 1.6 .
+Invalid values exit 2. SPDX and OpenVEX ignore this flag (FR-017).
 .It Fl -provider Ar name
 Force vulnerability provider (osv, nvd, github, sonatype when built with features).
 Overrides a file or
@@ -476,6 +487,12 @@ and emit a CycloneDX or SPDX SBOM without CVE matching or VEX packaging
 .Cm cyclonedx )
 and optional
 .Fl -output Ar file .
+CycloneDX inventory uses
+.Fl -cyclonedx-spec Ar spec
+(
+.Cm 1.7
+default or
+.Cm 1.6 ) .
 Resolution flags match
 .Nm scan
 /
@@ -589,6 +606,15 @@ Accepted false values:
 .Cm no ,
 .Cm off .
 Plain and JSON keep the full finding list.
+.It Ev VLZ_CYCLONEDX_SPEC
+CycloneDX
+.Cm specVersion
+(
+.Cm 1.7
+default or
+.Cm 1.6 ) .
+Overridden by
+.Fl -cyclonedx-spec .
 .It Ev VLZ_SCOPE_GATE
 .Cm all
 (default) or

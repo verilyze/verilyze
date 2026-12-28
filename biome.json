@@ -21,6 +21,7 @@
       "!!**/site-packages",
       "!!**/reports",
       "!!**/sbom",
+      "!!**/tests/scripts/fixtures/cyclonedx",
       "!!**/node_modules",
       "!!**/super-linter-output"
     ]

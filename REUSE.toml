@@ -269,3 +269,10 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Travis Post <post.travis@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Official CycloneDX JSON schemas (unmodified; Apache-2.0)
+[[annotations]]
+path = "tests/scripts/fixtures/cyclonedx/*.schema.json"
+precedence = "override"
+SPDX-FileCopyrightText = "CycloneDX"
+SPDX-License-Identifier = "Apache-2.0"

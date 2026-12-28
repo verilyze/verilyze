@@ -108,6 +108,11 @@ fn run_export_sbom_cyclonedx_lists_packages_without_vulns() {
                     .is_some_and(|a| a.is_empty()),
             "inventory export must not include CVE vulnerabilities: {vulns:?}"
         );
+        assert_eq!(
+            json["specVersion"],
+            vlz_report::DEFAULT_CYCLONEDX_SPEC,
+            "default export-sbom CycloneDX spec"
+        );
     });
 }
 
@@ -6423,5 +6428,224 @@ fn run_graphless_from_sbom_omits_paths() {
             .expect("graph-less SBOM finding");
         assert!(finding.get("dependency_paths").is_none());
         assert!(finding.get("scope").is_none());
+    });
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_cyclonedx_default_is_1_7_with_lowercase_severity() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        register_cve_returning_provider();
+        let out = dir.path().join("scan.cdx.json");
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--format",
+            "cyclonedx",
+            "--output",
+            out.to_str().unwrap(),
+            "--provider",
+            "cve_returning",
+        ]);
+        assert_eq!(code, 86);
+        let json = read_json(&out);
+        assert_eq!(json["specVersion"], vlz_report::DEFAULT_CYCLONEDX_SPEC);
+        assert_eq!(
+            json["vulnerabilities"][0]["ratings"][0]["severity"],
+            vlz_report::CYCLONEDX_SEVERITY_HIGH
+        );
+        assert!(json["vulnerabilities"][0].get("analysis").is_some());
+    });
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_cyclonedx_spec_1_6_and_report_share_selector() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        register_cve_returning_provider();
+        let primary = dir.path().join("scan.cdx.json");
+        let secondary = dir.path().join("report.cdx.json");
+        let code = run_async(&[
+            "scan",
+            dir.path().to_str().unwrap(),
+            "--format",
+            "cyclonedx",
+            "--output",
+            primary.to_str().unwrap(),
+            "--report",
+            &format!("cyclonedx:{}", secondary.display()),
+            "--cyclonedx-spec",
+            vlz_report::CYCLONEDX_SPEC_1_6,
+            "--provider",
+            "cve_returning",
+        ]);
+        assert_eq!(code, 86);
+        assert_eq!(
+            read_json(&primary)["specVersion"],
+            vlz_report::CYCLONEDX_SPEC_1_6
+        );
+        assert_eq!(
+            read_json(&secondary)["specVersion"],
+            vlz_report::CYCLONEDX_SPEC_1_6
+        );
+    });
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn run_export_sbom_cyclonedx_spec_1_6() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        let out = dir.path().join("bom.json");
+        let code = run_async(&[
+            "export-sbom",
+            dir.path().to_str().unwrap(),
+            "--format",
+            "cyclonedx",
+            "--output",
+            out.to_str().unwrap(),
+            "--cyclonedx-spec",
+            vlz_report::CYCLONEDX_SPEC_1_6,
+        ]);
+        assert_eq!(code, 0);
+        assert_eq!(
+            read_json(&out)["specVersion"],
+            vlz_report::CYCLONEDX_SPEC_1_6
+        );
+    });
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_cyclonedx_spec_env_opt_in_1_6() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        register_cve_returning_provider();
+        let out = dir.path().join("env.cdx.json");
+        temp_env::with_var(
+            "VLZ_CYCLONEDX_SPEC",
+            Some(vlz_report::CYCLONEDX_SPEC_1_6),
+            || {
+                let code = run_async(&[
+                    "scan",
+                    dir.path().to_str().unwrap(),
+                    "--format",
+                    "cyclonedx",
+                    "--output",
+                    out.to_str().unwrap(),
+                    "--provider",
+                    "cve_returning",
+                ]);
+                assert_eq!(code, 86);
+            },
+        );
+        assert_eq!(
+            read_json(&out)["specVersion"],
+            vlz_report::CYCLONEDX_SPEC_1_6
+        );
+    });
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn run_scan_cyclonedx_spec_cli_overrides_env() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        register_cve_returning_provider();
+        let out = dir.path().join("cli.cdx.json");
+        temp_env::with_var(
+            "VLZ_CYCLONEDX_SPEC",
+            Some(vlz_report::CYCLONEDX_SPEC_1_6),
+            || {
+                let code = run_async(&[
+                    "scan",
+                    dir.path().to_str().unwrap(),
+                    "--format",
+                    "cyclonedx",
+                    "--output",
+                    out.to_str().unwrap(),
+                    "--cyclonedx-spec",
+                    vlz_report::CYCLONEDX_SPEC_1_7,
+                    "--provider",
+                    "cve_returning",
+                ]);
+                assert_eq!(code, 86);
+            },
+        );
+        assert_eq!(
+            read_json(&out)["specVersion"],
+            vlz_report::CYCLONEDX_SPEC_1_7
+        );
+    });
+}
+
+#[test]
+fn run_scan_cyclonedx_spec_invalid_exits_2() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        assert_eq!(
+            run_async(&["scan", "--cyclonedx-spec", "1.8"]),
+            2,
+            "invalid --cyclonedx-spec exits 2"
+        );
+        assert_eq!(
+            run_async(&[
+                "scan",
+                "--format",
+                "json",
+                "--cyclonedx-spec",
+                "1.7.2",
+            ]),
+            2,
+            "invalid spec is rejected even when format is not cyclonedx"
+        );
+    });
+}
+
+#[test]
+fn run_export_sbom_cyclonedx_spec_invalid_exits_2() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        assert_eq!(
+            run_async(&["export-sbom", "--cyclonedx-spec", "1.8"]),
+            2,
+            "invalid export-sbom --cyclonedx-spec exits 2"
+        );
+    });
+}
+
+#[cfg(feature = "python")]
+#[test]
+fn run_export_sbom_spdx_ignores_cyclonedx_spec() {
+    let _ = env_logger::try_init();
+    with_temp_xdg(|| {
+        let dir = tempfile::tempdir().expect("tempdir");
+        write_requirements_with_pylock(dir.path(), "pkg", "1.0");
+        let out = dir.path().join("inv.spdx.json");
+        let code = run_async(&[
+            "export-sbom",
+            dir.path().to_str().unwrap(),
+            "--format",
+            "spdx",
+            "--output",
+            out.to_str().unwrap(),
+            "--cyclonedx-spec",
+            vlz_report::CYCLONEDX_SPEC_1_6,
+        ]);
+        assert_eq!(code, 0);
+        let json = read_json(&out);
+        assert_eq!(json["@type"], "SpdxDocument");
     });
 }

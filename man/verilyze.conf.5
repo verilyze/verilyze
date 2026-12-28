@@ -95,6 +95,12 @@ Default: all.
 Env: VLZ_SCOPE_GATE.
 CLI: --scope-gate.
 
+.It Va cyclonedx_spec
+CycloneDX specVersion for `vlz scan --format cyclonedx`, `--report cyclonedx:PATH`, and `vlz export-sbom --format cyclonedx`. `1.7` is the default. Use `1.6` for older consumers. Invalid values exit 2 even when the selected format is not CycloneDX. SPDX and OpenVEX ignore this key.
+Default: 1.7.
+Env: VLZ_CYCLONEDX_SPEC.
+CLI: --cyclonedx-spec.
+
 .It Va baseline
 Prior vlz scan --format json report; only CVEs absent from it count toward the CVSS/EPSS CVE exit, matched on ecosystem, package name and alias-aware advisory id (version and manifest path ignored). KEV exits still apply. Relative paths resolve against the current directory (FR-050; default unset).
 Env: VLZ_BASELINE.

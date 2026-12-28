@@ -651,6 +651,60 @@ class TestGenerateExampleConf:
         assert '# cache_db = "/path/to/db.redb"' in result
         assert '# ignore_db = "/path/to/vlz-ignore.json"' in result
 
+    def test_string_default_parsed_as_toml_number_is_quoted(self) -> None:
+        """Quote string defaults like 1.7 so config load keeps a string."""
+        import tomllib
+
+        config_list = {"cyclonedx_spec": "1.7"}
+        comments = {
+            "cyclonedx_spec": {
+                "description": "CycloneDX specVersion",
+                "type": "string",
+                "default": "1.7",
+            }
+        }
+        result = generate_config_example.generate_example_conf(
+            config_list, comments
+        )
+        assert '# cyclonedx_spec = "1.7"' in result
+        assert "# cyclonedx_spec = 1.7\n" not in result
+        parsed = tomllib.loads('cyclonedx_spec = "1.7"')
+        assert parsed["cyclonedx_spec"] == "1.7"
+
+    def test_integer_default_stays_unquoted_with_type(self) -> None:
+        """Integer keys keep a bare TOML number in the example."""
+        result = generate_config_example.generate_example_conf(
+            {"parallel_queries": "10"},
+            {
+                "parallel_queries": {
+                    "description": "Max queries",
+                    "type": "integer",
+                }
+            },
+        )
+        assert "# parallel_queries = 10" in result
+        assert '# parallel_queries = "10"' not in result
+
+    def test_plain_string_default_stays_unquoted_in_example(self) -> None:
+        """Bare identifiers remain unquoted; they already fail TOML parse."""
+        result = generate_config_example.generate_example_conf(
+            {"scope_gate": "all"},
+            {
+                "scope_gate": {
+                    "description": "Scope gate",
+                    "type": "string",
+                }
+            },
+        )
+        assert "# scope_gate = all" in result
+
+    def test_string_default_needs_toml_quotes_branches(self) -> None:
+        needs = generate_config_example._string_default_needs_toml_quotes
+        assert needs("") is False
+        assert needs("all") is False
+        assert needs("1.7") is True
+        assert needs("true") is True
+
 
 class TestGenerateConfigTable:
     """Tests for generate_config_table."""

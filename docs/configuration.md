@@ -43,6 +43,7 @@ flowchart TD
 | reachability_mode | string | best-available | `VLZ_REACHABILITY_MODE` | `--reachability-mode` |
 | exit_on_reachable | boolean | false | `VLZ_EXIT_ON_REACHABLE` | `--exit-on-reachable` |
 | scope_gate | string | all | `VLZ_SCOPE_GATE` | `--scope-gate` |
+| cyclonedx_spec | string | 1.7 | `VLZ_CYCLONEDX_SPEC` | `--cyclonedx-spec` |
 | baseline | string |  | `VLZ_BASELINE` | `--baseline` |
 | cache_ttl_secs | integer | 432000 | `VLZ_CACHE_TTL_SECS` | `--cache-ttl-secs` |
 | min_score | float | 0 | `VLZ_MIN_SCORE` | `--min-score` |

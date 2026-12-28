@@ -56,7 +56,7 @@ impl VexStatus {
         }
     }
 
-    /// CycloneDX 1.6 `analysis.state` value.
+    /// CycloneDX `analysis.state` value.
     pub fn as_cyclonedx_state(self) -> &'static str {
         match self {
             Self::NotAffected => "not_affected",
@@ -128,7 +128,7 @@ impl VexJustification {
     }
 }
 
-/// Map CISA justification to CycloneDX 1.6 `analysis.justification`.
+/// Map CISA justification to CycloneDX `analysis.justification`.
 pub fn cisa_to_cyclonedx_justification(j: VexJustification) -> &'static str {
     match j {
         VexJustification::VulnerableCodeNotPresent => "code_not_present",

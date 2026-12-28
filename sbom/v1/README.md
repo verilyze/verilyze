@@ -9,7 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 This directory holds **machine-generated** Software Bill of Materials files for
 the verilyze workspace, produced by dogfooding `vlz scan`:
 
-- `verilyze.cdx.json` -- CycloneDX 1.6 JSON
+- `verilyze.cdx.json` -- CycloneDX 1.7 JSON
 - `verilyze.spdx.json` -- SPDX 3.0 JSON
 
 Regenerate after dependency changes:

@@ -41,6 +41,7 @@ _arguments "${_arguments_options[@]}" : \
 '--output=[Write primary report to file instead of stdout]:PATH:_files' \
 '*-s+[Write additional report files\: e.g. html\:/tmp/out.html,cyclonedx\:/tmp/sbom.json]:TYPE:PATH:_default' \
 '*--report=[Write additional report files\: e.g. html\:/tmp/out.html,cyclonedx\:/tmp/sbom.json]:TYPE:PATH:_default' \
+'--cyclonedx-spec=[CycloneDX specVersion for scan and --report output (\`1.6\` or \`1.7\`)]:SPEC:(1.6 1.7)' \
 '--provider=[Force a particular vulnerability provider]:PROVIDER:(osv)' \
 '--providers=[Comma-separated CVE providers, or \`all\` (FR-019-EXT)]:LIST:_default' \
 '-j+[Parallel query limit (default 10, max 50)]:PARALLEL:_default' \
@@ -356,6 +357,7 @@ _arguments "${_arguments_options[@]}" : \
 '--format=[SBOM format (cyclonedx or spdx)]:FORMAT:(cyclonedx spdx)' \
 '-o+[Write SBOM to file instead of stdout]:PATH:_files' \
 '--output=[Write SBOM to file instead of stdout]:PATH:_files' \
+'--cyclonedx-spec=[CycloneDX specVersion for inventory export (\`1.6\` or \`1.7\`)]:SPEC:(1.6 1.7)' \
 '--parallel-resolutions=[Parallel dependency resolution limit (default\: CPU count, max 32)]:N:_default' \
 '*--scan-exclude-dir=[Exclude directory name from manifest discovery (repeatable)]:DIR:_files -/' \
 '*--lock-file=[Only discover/merge listed Python lock file basenames (repeatable)]:PATH:_files' \

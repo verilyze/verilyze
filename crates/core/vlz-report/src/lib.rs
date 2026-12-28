@@ -1393,13 +1393,89 @@ fn days_to_ymd(days: u64) -> (u64, u64, u64) {
     (y, m, d)
 }
 
-/// Reporter that outputs CycloneDX 1.6 BOM JSON (SEC-019, FR-008).
-#[derive(Debug, Default)]
-pub struct CycloneDxReporter;
+/// CycloneDX 1.6 `specVersion` (FR-017, SEC-019).
+pub const CYCLONEDX_SPEC_1_6: &str = "1.6";
+/// CycloneDX 1.7 `specVersion` (FR-017, SEC-019).
+pub const CYCLONEDX_SPEC_1_7: &str = "1.7";
+/// Default CycloneDX `specVersion` for scan and export-sbom.
+pub const DEFAULT_CYCLONEDX_SPEC: &str = CYCLONEDX_SPEC_1_7;
+
+/// CycloneDX `ratings.severity` values (official lowercase enum).
+pub const CYCLONEDX_SEVERITY_CRITICAL: &str = "critical";
+pub const CYCLONEDX_SEVERITY_HIGH: &str = "high";
+pub const CYCLONEDX_SEVERITY_MEDIUM: &str = "medium";
+pub const CYCLONEDX_SEVERITY_LOW: &str = "low";
+pub const CYCLONEDX_SEVERITY_UNKNOWN: &str = "unknown";
+
+/// Invalid CycloneDX spec selector (CLI, env, or config).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CycloneDxSpecError {
+    /// Rejected value as supplied.
+    pub value: String,
+}
+
+impl std::fmt::Display for CycloneDxSpecError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "Invalid CycloneDX spec '{}'; expected {} or {}",
+            self.value, CYCLONEDX_SPEC_1_6, CYCLONEDX_SPEC_1_7
+        )
+    }
+}
+
+impl std::error::Error for CycloneDxSpecError {}
+
+/// Parse a CycloneDX spec selector (`1.6` or `1.7`) after trim.
+pub fn parse_cyclonedx_spec(
+    value: &str,
+) -> Result<&'static str, CycloneDxSpecError> {
+    match value.trim() {
+        CYCLONEDX_SPEC_1_6 => Ok(CYCLONEDX_SPEC_1_6),
+        CYCLONEDX_SPEC_1_7 => Ok(CYCLONEDX_SPEC_1_7),
+        _ => Err(CycloneDxSpecError {
+            value: value.to_string(),
+        }),
+    }
+}
+
+fn cyclonedx_rating_severity(severity: Severity) -> &'static str {
+    match severity {
+        Severity::Critical => CYCLONEDX_SEVERITY_CRITICAL,
+        Severity::High => CYCLONEDX_SEVERITY_HIGH,
+        Severity::Medium => CYCLONEDX_SEVERITY_MEDIUM,
+        Severity::Low => CYCLONEDX_SEVERITY_LOW,
+        Severity::Unknown => CYCLONEDX_SEVERITY_UNKNOWN,
+    }
+}
+
+/// Reporter that outputs CycloneDX BOM JSON (SEC-019, FR-008).
+///
+/// Default `specVersion` is [`DEFAULT_CYCLONEDX_SPEC`]. Use [`Self::with_spec`]
+/// to emit 1.6 or 1.7.
+#[derive(Debug, Clone)]
+pub struct CycloneDxReporter {
+    spec_version: &'static str,
+}
+
+impl Default for CycloneDxReporter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl CycloneDxReporter {
     pub fn new() -> Self {
-        Self
+        Self {
+            spec_version: DEFAULT_CYCLONEDX_SPEC,
+        }
+    }
+
+    /// Build a reporter for an allow-listed CycloneDX spec.
+    pub fn with_spec(spec: &str) -> Result<Self, CycloneDxSpecError> {
+        Ok(Self {
+            spec_version: parse_cyclonedx_spec(spec)?,
+        })
     }
 }
 
@@ -1499,13 +1575,8 @@ impl Reporter for CycloneDxReporter {
                             Some(CvssVersion::V4) => "CVSSv4",
                             None => "CVSSv3",
                         };
-                        let severity_str = match severity {
-                            Severity::Critical => "Critical",
-                            Severity::High => "High",
-                            Severity::Medium => "Medium",
-                            Severity::Low => "Low",
-                            Severity::Unknown => "Unknown",
-                        };
+                        let severity_str =
+                            cyclonedx_rating_severity(*severity);
                         if let Some(obj) = vuln.as_object_mut() {
                             obj.insert(
                                 "ratings".to_string(),
@@ -1574,7 +1645,7 @@ impl Reporter for CycloneDxReporter {
         }
         let mut bom = serde_json::json!({
             "bomFormat": "CycloneDX",
-            "specVersion": "1.6",
+            "specVersion": self.spec_version,
             "version": 1,
             "metadata": metadata,
             "components": components,
@@ -3610,7 +3681,7 @@ mod tests {
             serde_json::from_str(String::from_utf8(buf).unwrap().trim())
                 .unwrap();
         assert_eq!(parsed.get("bomFormat").unwrap(), "CycloneDX");
-        assert_eq!(parsed.get("specVersion").unwrap(), "1.6");
+        assert_eq!(parsed.get("specVersion").unwrap(), DEFAULT_CYCLONEDX_SPEC);
         assert!(parsed.get("metadata").is_some());
         let components = parsed.get("components").unwrap().as_array().unwrap();
         assert!(components.is_empty());
@@ -3891,7 +3962,7 @@ mod tests {
             serde_json::from_str(String::from_utf8(buf).unwrap().trim())
                 .unwrap();
         assert_eq!(parsed.get("bomFormat").unwrap(), "CycloneDX");
-        assert_eq!(parsed.get("specVersion").unwrap(), "1.6");
+        assert_eq!(parsed.get("specVersion").unwrap(), DEFAULT_CYCLONEDX_SPEC);
         assert!(parsed.get("metadata").is_some());
         assert!(parsed.get("components").is_some());
         assert!(parsed.get("vulnerabilities").is_some());
@@ -4087,6 +4158,55 @@ mod tests {
         assert!(
             vulns.iter().all(|v| v["id"] != "CVE-SUPPRESSED"),
             "suppressed FP CVEs must not appear without VEX analysis"
+        );
+    }
+
+    #[tokio::test]
+    async fn cyclonedx_with_spec_1_6_emits_1_6() {
+        let data = sample_report_data_one_finding();
+        let mut buf = Vec::new();
+        CycloneDxReporter::with_spec(CYCLONEDX_SPEC_1_6)
+            .expect("1.6 is an allowed spec")
+            .render_to_writer(&data, &mut buf)
+            .await
+            .unwrap();
+        let parsed: serde_json::Value =
+            serde_json::from_str(String::from_utf8(buf).unwrap().trim())
+                .unwrap();
+        assert_eq!(parsed.get("specVersion").unwrap(), CYCLONEDX_SPEC_1_6);
+        let vulns = parsed["vulnerabilities"].as_array().unwrap();
+        assert!(vulns[0].get("analysis").is_some());
+    }
+
+    #[tokio::test]
+    async fn cyclonedx_ratings_severity_is_lowercase() {
+        let data = sample_report_data_one_finding();
+        let mut buf = Vec::new();
+        CycloneDxReporter::new()
+            .render_to_writer(&data, &mut buf)
+            .await
+            .unwrap();
+        let parsed: serde_json::Value =
+            serde_json::from_str(String::from_utf8(buf).unwrap().trim())
+                .unwrap();
+        let severity =
+            parsed["vulnerabilities"][0]["ratings"][0]["severity"].as_str();
+        assert_eq!(severity, Some(CYCLONEDX_SEVERITY_HIGH));
+    }
+
+    #[test]
+    fn parse_cyclonedx_spec_accepts_allowlist_and_rejects_others() {
+        assert_eq!(
+            parse_cyclonedx_spec(CYCLONEDX_SPEC_1_6).unwrap(),
+            CYCLONEDX_SPEC_1_6
+        );
+        assert_eq!(parse_cyclonedx_spec(" 1.7 ").unwrap(), CYCLONEDX_SPEC_1_7);
+        assert!(parse_cyclonedx_spec("1.7.2").is_err());
+        assert!(parse_cyclonedx_spec("1.8").is_err());
+        assert!(parse_cyclonedx_spec("").is_err());
+        assert!(
+            CycloneDxReporter::with_spec("1.7.2").is_err(),
+            "with_spec uses the same allow-list"
         );
     }
 

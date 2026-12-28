@@ -50,7 +50,8 @@ never suppresses findings by default.
 - **Fail closed:** For ecosystems marked exit 4, commit a usable lock (or use
   an explicit opt-in such as `--allow-direct-only-fallback` /
   `--allow-dependency-code-execution`) before expecting CI green.
-- **SBOM / VEX:** Scan export supports CycloneDX 1.6, SPDX 3.0, and OpenVEX.
+- **SBOM / VEX:** Scan export supports CycloneDX 1.7 by default (1.6 via
+  `--cyclonedx-spec 1.6`), SPDX 3.0, and OpenVEX.
   Inventory-only export (no CVE matching) uses `vlz export-sbom`. Scan and
   export emit a scan subject plus CycloneDX `dependencies` / SPDX
   `dependsOn` when the lock graph or direct roots are known, and

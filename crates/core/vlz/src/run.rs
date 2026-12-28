@@ -51,6 +51,14 @@ fn handle_stdout_write_error(e: std::io::Error) -> ! {
     panic!("failed printing to stdout: {}", e);
 }
 
+/// CycloneDX reporter for an already-validated spec (`1.6` or `1.7`).
+fn cyclonedx_reporter(spec: &str) -> Box<dyn vlz_report::Reporter> {
+    Box::new(
+        vlz_report::CycloneDxReporter::with_spec(spec)
+            .expect("cyclonedx spec already validated"),
+    )
+}
+
 /// Write to stdout; exit 0 on broken pipe (e.g. `| less` then `q`).
 /// Use for all user-facing stdout so every command handles piped output safely.
 pub fn write_stdout(s: &str) {
@@ -771,6 +779,7 @@ pub async fn run(args: Cli) -> Result<i32> {
             reachability_mode: _cli_reachability_mode_scan,
             exit_on_reachable,
             scope_gate: cli_scope_gate,
+            cyclonedx_spec: cli_cyclonedx_spec,
             scan_exclude_dir: cli_scan_exclude_dir_scan,
             lock_file: cli_lock_files_scan,
             from_sbom: cli_from_sbom_scan,
@@ -943,6 +952,18 @@ pub async fn run(args: Cli) -> Result<i32> {
             if let Some(gate) = cli_scope_gate {
                 match crate::config::parse_scope_gate(&gate, "--scope-gate") {
                     Ok(parsed) => effective.scope_gate = parsed,
+                    Err(err) => {
+                        error!("{err}");
+                        return Ok(EXIT_MISCONFIGURATION);
+                    }
+                }
+            }
+            if let Some(spec) = cli_cyclonedx_spec {
+                match crate::config::parse_cyclonedx_spec(
+                    &spec,
+                    "--cyclonedx-spec",
+                ) {
+                    Ok(parsed) => effective.cyclonedx_spec = parsed,
                     Err(err) => {
                         error!("{err}");
                         return Ok(EXIT_MISCONFIGURATION);
@@ -1241,6 +1262,10 @@ pub async fn run(args: Cli) -> Result<i32> {
                     cfg.exit_on_reachable
                 ));
                 write_stdout(&format!("scope_gate = {}\n", cfg.scope_gate));
+                write_stdout(&format!(
+                    "cyclonedx_spec = {}\n",
+                    cfg.cyclonedx_spec
+                ));
                 write_stdout(&format!(
                     "baseline = {}\n",
                     cfg.baseline
@@ -1828,6 +1853,7 @@ pub async fn run(args: Cli) -> Result<i32> {
             allow_direct_only_fallback,
             fail_fast,
             project_id: cli_project_id,
+            cyclonedx_spec: cli_cyclonedx_spec,
         } => {
             let mut effective =
                 crate::config::load_with_reachability_overrides(
@@ -1906,6 +1932,18 @@ pub async fn run(args: Cli) -> Result<i32> {
                 );
                 return Ok(2);
             }
+            if let Some(spec) = cli_cyclonedx_spec {
+                match crate::config::parse_cyclonedx_spec(
+                    &spec,
+                    "--cyclonedx-spec",
+                ) {
+                    Ok(parsed) => effective.cyclonedx_spec = parsed,
+                    Err(err) => {
+                        error!("{err}");
+                        return Ok(EXIT_MISCONFIGURATION);
+                    }
+                }
+            }
             let _ = db_backend;
             run_export_sbom(root, format, output, effective, args.verbose)
                 .await
@@ -1959,7 +1997,7 @@ async fn run_export_sbom(
         if format.eq_ignore_ascii_case("spdx") {
             Box::new(vlz_report::SpdxReporter::new())
         } else {
-            Box::new(vlz_report::CycloneDxReporter::new())
+            cyclonedx_reporter(&effective.cyclonedx_spec)
         };
 
     let report_data = vlz_report::ReportData {
@@ -2591,7 +2629,7 @@ async fn run_scan(
         } else if format.eq_ignore_ascii_case("sarif") {
             Box::new(vlz_report::SarifReporter::new())
         } else if format.eq_ignore_ascii_case("cyclonedx") {
-            Box::new(vlz_report::CycloneDxReporter::new())
+            cyclonedx_reporter(&effective.cyclonedx_spec)
         } else if format.eq_ignore_ascii_case("spdx") {
             Box::new(vlz_report::SpdxReporter::new())
         } else if format.eq_ignore_ascii_case("openvex") {
@@ -3168,7 +3206,7 @@ async fn run_scan(
             "html" => Box::new(vlz_report::HtmlReporter::new()),
             "json" => Box::new(vlz_report::JsonReporter::new()),
             "sarif" => Box::new(vlz_report::SarifReporter::new()),
-            "cyclonedx" => Box::new(vlz_report::CycloneDxReporter::new()),
+            "cyclonedx" => cyclonedx_reporter(&effective.cyclonedx_spec),
             "spdx" => Box::new(vlz_report::SpdxReporter::new()),
             "openvex" => Box::new(vlz_report::OpenVexReporter::new()),
             "markdown" => Box::new(vlz_report::MarkdownReporter::new()),

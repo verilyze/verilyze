@@ -50,6 +50,8 @@ markdown\t''
 gitlab\t''"
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -s o -l output -d 'Write primary report to file instead of stdout' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -s s -l report -d 'Write additional report files: e.g. html:/tmp/out.html,cyclonedx:/tmp/sbom.json' -r
+complete -c vlz -n "__fish_vlz_using_subcommand scan" -l cyclonedx-spec -d 'CycloneDX specVersion for scan and --report output (`1.6` or `1.7`)' -r -f -a "1.6\t''
+1.7\t''"
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l provider -d 'Force a particular vulnerability provider' -r -f -a "osv\t''"
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l providers -d 'Comma-separated CVE providers, or `all` (FR-019-EXT)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -s j -l parallel -d 'Parallel query limit (default 10, max 50)' -r
@@ -228,6 +230,8 @@ complete -c vlz -n "__fish_vlz_using_subcommand preload" -s h -l help -d 'Print 
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -s f -l format -d 'SBOM format (cyclonedx or spdx)' -r -f -a "cyclonedx\t''
 spdx\t''"
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -s o -l output -d 'Write SBOM to file instead of stdout' -r -F
+complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l cyclonedx-spec -d 'CycloneDX specVersion for inventory export (`1.6` or `1.7`)' -r -f -a "1.6\t''
+1.7\t''"
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l parallel-resolutions -d 'Parallel dependency resolution limit (default: CPU count, max 32)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l scan-exclude-dir -d 'Exclude directory name from manifest discovery (repeatable)' -r -f -a "(__fish_complete_directories)"
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l lock-file -d 'Only discover/merge listed Python lock file basenames (repeatable)' -r -F

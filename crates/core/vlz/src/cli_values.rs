@@ -127,6 +127,14 @@ pub fn db_show_format_parser() -> PossibleValuesParser {
     PossibleValuesParser::new(DB_SHOW_FORMATS)
 }
 
+/// `value_parser` for `--cyclonedx-spec` (`1.6` or `1.7`).
+pub fn cyclonedx_spec_parser() -> PossibleValuesParser {
+    PossibleValuesParser::new([
+        vlz_report::CYCLONEDX_SPEC_1_6,
+        vlz_report::CYCLONEDX_SPEC_1_7,
+    ])
+}
+
 /// `value_parser` for `scan --provider` and `preload --provider`.
 pub fn provider_parser() -> PossibleValuesParser {
     PossibleValuesParser::new(provider_names())
