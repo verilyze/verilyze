@@ -414,7 +414,7 @@ jobs:
         if: steps.fuzz_preflight.outputs.fuzz_needed == 'true'
         uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
         with:
-          tool: cargo-afl@0.19.0
+          tool: cargo-afl@0.19.2
 
       - name: Run make -j check (full Makefile gate)
         env:

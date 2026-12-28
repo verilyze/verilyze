@@ -7,7 +7,7 @@
 # Run AFL fuzz targets for verilyze (NFR-020, SEC-017).
 #
 # Prerequisites (only when targets will run):
-#   - cargo-afl:  cargo install cargo-afl
+#   - cargo-afl:  cargo install cargo-afl --locked --version 0.19.2
 #   - AFL++:      https://github.com/AFLplusplus/AFLplusplus
 #
 # Usage:
@@ -19,7 +19,7 @@
 #   ./scripts/fuzz.sh --coverage   # Run with cargo-llvm-cov integration
 #
 # FUZZ_TIMEOUT: per-target timeout in seconds. When unset: 30 (smoke) or 1800 (extended).
-# VLZ_AFL_TAG: AFL++ git tag for first-time cargo-afl bootstrap (default: v4.40c).
+# VLZ_AFL_TAG: AFL++ git tag for first-time cargo-afl bootstrap (default: v5.03c).
 #   Pinning avoids tracking AFLplusplus origin/stable tip, which can break
 #   `make clean install` when upstream merges large stable updates.
 # VLZ_AFL_VERBOSE=1: pass --verbose to cargo afl config (show make output).
@@ -92,8 +92,13 @@ if "$DO_DRY_RUN"; then
     exit 0
 fi
 
-# Ensure cargo-afl is available
-command -v cargo-afl >/dev/null 2>&1 || cargo install cargo-afl
+# cargo-afl 0.19.1+: skip the crates.io update nag on pinned installs.
+export AFLRS_NO_UPDATE_CHECK="${AFLRS_NO_UPDATE_CHECK:-1}"
+# AFL++ warns on unknown USE_* vars inherited from Bazel job environments.
+unset USE_BAZEL_FALLBACK_VERSION
+
+# Ensure cargo-afl is available at the CI pin (see .github/workflows/ci.yml).
+command -v cargo-afl >/dev/null 2>&1 || cargo install cargo-afl --locked --version 0.19.2
 
 # AFL++ must be installed; cargo afl build will fail with a clear error if not.
 
@@ -111,8 +116,8 @@ _afl_rs_data="${XDG_DATA_HOME:-$HOME/.local/share}/afl.rs"
 _afl_pp="${_afl_rs_data}/AFLplusplus"
 _rustc_stamp="${_afl_rs_data}/rustc-stamp-for-afl"
 _afl_tag_stamp="${_afl_rs_data}/afl-tag-stamp"
-# Newest v4 release; override with VLZ_AFL_TAG for deliberate upgrades.
-_afl_tag="${VLZ_AFL_TAG:-v4.40c}"
+# cargo-afl 0.19 baseline AFL++; override with VLZ_AFL_TAG for deliberate upgrades.
+_afl_tag="${VLZ_AFL_TAG:-v5.03c}"
 
 _afl_verbose=()
 if [[ "${VLZ_AFL_VERBOSE:-}" == "1" ]]; then

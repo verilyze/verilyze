@@ -2015,7 +2015,7 @@ AFL++ with ClusterFuzzLite.
 - **Prerequisites:** [cargo-afl](https://github.com/rust-fuzz/afl.rs) and
   [AFL++](https://github.com/AFLplusplus/AFLplusplus). The first fuzz run clones
   and builds AFL++ under the XDG data dir via cargo-afl (`cargo afl config
-  --build --update --tag`); the default tag is **v4.40c** (override with
+  --build --update --tag`); the default tag is **v5.03c** (override with
   `VLZ_AFL_TAG`) so CI does not track AFLplusplus `origin/stable` tip. An
   `afl-tag-stamp` next to the clone records the pin; changing `VLZ_AFL_TAG`
   (or a missing stamp) re-runs `--update --tag` so existing clones heal.
