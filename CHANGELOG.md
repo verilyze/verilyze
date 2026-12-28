@@ -37,6 +37,9 @@ Human-readable release notes for each version.
 
 ### Fixed
 
+- `verilyze.conf.example` quotes `cyclonedx_spec` so uncommenting the
+  default loads a TOML string.
+
 - CI installs the host-architecture gitleaks binary so the ARM
   reproducible-build nightly can run.
 

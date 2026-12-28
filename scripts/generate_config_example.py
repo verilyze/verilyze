@@ -415,7 +415,25 @@ def build_severity_data(
     return "\n".join(lines)
 
 
-def _example_scalar_value_line(key: str, default: str) -> str:
+def _string_default_needs_toml_quotes(default: str) -> bool:
+    """True when a bare TOML value would load as a non-string.
+
+    String keys such as cyclonedx_spec default to 1.7. Unquoted 1.7 is a
+    TOML float, and vlz rejects that type. Quote those defaults so the
+    example file loads as a string.
+    """
+    if not default:
+        return False
+    try:
+        tomllib.loads(f"value = {default}")
+    except tomllib.TOMLDecodeError:
+        return False
+    return True
+
+
+def _example_scalar_value_line(
+    key: str, default: str, value_type: str = ""
+) -> str:
     """Format one commented scalar assignment for verilyze.conf.example."""
     if key == "cache_db" and not default:
         return '# cache_db = "/path/to/db.redb"'
@@ -426,7 +444,12 @@ def _example_scalar_value_line(key: str, default: str) -> str:
         quoted = ", ".join(f'"{name}"' for name in names)
         return f"# {key} = [{quoted}]"
     path_keys = ("cache_db", "ignore_db")
-    val = f'"{default}"' if default and key in path_keys else default
+    if default and key in path_keys:
+        val = f'"{default}"'
+    elif value_type == "string" and _string_default_needs_toml_quotes(default):
+        val = json.dumps(default)
+    else:
+        val = default
     return f"# {key} = {val}"
 
 
@@ -450,7 +473,8 @@ def generate_example_conf(
             "default", ""
         )
         desc = comments.get(key, {}).get("description", "")
-        val_line = _example_scalar_value_line(key, default)
+        value_type = comments.get(key, {}).get("type", "")
+        val_line = _example_scalar_value_line(key, default, value_type)
         for comment_line in wrap_comment(desc):
             lines.append(comment_line)
         lines.append(val_line)
