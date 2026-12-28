@@ -129,8 +129,9 @@ suppress tool stderr (including `eprintln!` such as FR-022a), not only
   canonical form. See CONTRIBUTING "Copyright and licensing".
 - **DRY:** Avoid hard-coding values. Use constants (single `pub const` for shared
   values), configuration (for user-overridable values), or programmatic
-  derivation. Tests must use the same constants as production. See PRD NFR-024,
-  CONTRIBUTING "DRY (Don't Repeat Yourself)".
+  derivation. Tests must use the same constants as production. Shared tool and
+  CI pins live in one machine-readable file; consumers read that file. See PRD
+  NFR-024, CONTRIBUTING "Shared tool and CI pins", and `make check-ci-tool-pins`.
 - **Rust toolchain vs MSRV:** `rust-toolchain.toml` is the dev/CI toolchain
  (Renovate tracks latest stable); `rust-version` in the root `Cargo.toml` is the
  MSRV. Never raise `rust-version`, or require a newer `rust`/`cargo` in
@@ -219,6 +220,7 @@ Cloud Agents use [`.cursor/environment.json`](.cursor/environment.json):
 | OpenSSF Best Practices | [bestpractices.dev](https://www.bestpractices.dev/en/projects/12361) |
 | Copyright duplicates | `make check-header-duplicates`; CONTRIBUTING "Copyright and licensing"; `.mailmap` |
 | DRY / constants      | PRD NFR-024; CONTRIBUTING "DRY (Don't Repeat Yourself)"                              |
+| CI tool pins         | [`.github/ci-tool-versions.env`](.github/ci-tool-versions.env); CONTRIBUTING "Shared tool and CI pins"; `make check-ci-tool-pins` |
 | Parser selection     | PRD NFR-025 (manifest format compatibility, use existing vs in-house)               |
 | Super-linter         | CONTRIBUTING "Code style and checks" (Super-linter bullet; Biome file globs in [biome.json](biome.json)) |
 | Renovate             | [renovate.json](renovate.json); [`.github/workflows/renovate.yml`](.github/workflows/renovate.yml); GitHub App secrets `RENOVATE_APP_CLIENT_ID` / `RENOVATE_APP_PRIVATE_KEY`; Cargo workspace + `RENOVATE_ALLOWED_COMMANDS` (CONTRIBUTING Super-linter / Rust sections) |
