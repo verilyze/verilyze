@@ -13,7 +13,7 @@ from pathlib import Path
 import jsonschema
 
 from tests.scripts.repo_root import repo_root
-from tests.scripts.workspace_helpers import resolve_vlz_bin_for_tests
+from tests.scripts.workspace_helpers import resolve_production_vlz_bin
 
 SCHEMA_DIR = repo_root() / "tests" / "scripts" / "fixtures" / "cyclonedx"
 SCHEMA_1_6 = SCHEMA_DIR / "bom-1.6.schema.json"
@@ -26,26 +26,8 @@ FINDING_VERSION = "1.26.4"
 
 
 def _production_vlz_bin() -> Path:
-    """Return a vlz binary that queries the real OSV provider.
-
-    ``make coverage-quick`` leaves ``CARGO_TARGET_DIR`` at
-    ``target/llvm-cov``. That tree builds ``vlz`` with the ``testing``
-    feature, which replaces OSV with a mock that returns no findings.
-    Prefer the workspace release or debug binary used by ``make debug``.
-    """
-    env_bin = os.environ.get("VLZ_BIN")
-    if env_bin:
-        candidate = Path(env_bin)
-        if candidate.is_file():
-            return candidate
-    root = repo_root()
-    for candidate in (
-        root / "target" / "release" / "vlz",
-        root / "target" / "debug" / "vlz",
-    ):
-        if candidate.is_file():
-            return candidate
-    return resolve_vlz_bin_for_tests()
+    """Return a vlz binary that queries the real OSV provider."""
+    return resolve_production_vlz_bin()
 
 
 def _load_json(path: Path) -> dict:
