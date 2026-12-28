@@ -678,6 +678,11 @@ mod tests {
 
     #[test]
     fn resolver_metadata_is_stable() {
+        // PATH is process-global; serialize with fake-PATH tests on unix.
+        #[cfg(unix)]
+        let _guard = FAKE_DOTNET_PATH_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let resolver = DotnetResolver::new();
         assert_eq!(resolver.language_name(), "dotnet");
         assert!(!resolver.package_manager_hint().is_empty());
@@ -742,14 +747,17 @@ mod tests {
     static FAKE_DOTNET_PATH_LOCK: std::sync::Mutex<()> =
         std::sync::Mutex::new(());
 
+    /// Write an executable stub via rename-before-exec (avoids Linux ETXTBSY
+    /// when the final path is still open for write).
     #[cfg(unix)]
     fn write_fake_dotnet(bin_dir: &Path, script: &str) {
         use std::os::unix::fs::PermissionsExt;
         let bin_path = bin_dir.join("dotnet");
-        std::fs::write(&bin_path, script).unwrap();
-        let mut perms = std::fs::metadata(&bin_path).unwrap().permissions();
-        perms.set_mode(0o755);
-        std::fs::set_permissions(&bin_path, perms).unwrap();
+        let tmp = bin_path.with_extension("write-tmp");
+        std::fs::write(&tmp, script).unwrap();
+        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755))
+            .unwrap();
+        std::fs::rename(&tmp, &bin_path).unwrap();
     }
 
     #[cfg(unix)]
