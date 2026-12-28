@@ -29,13 +29,11 @@ fi
 
 python3 "${ROOT}/scripts/sync_deny_skips.py"
 
-CARGO_DENY_VERSION="$(
-  grep -E '^\s+CARGO_DENY_VERSION:' "${ROOT}/.github/workflows/ci.yml" \
-    | sed -E 's/.*"([^"]+)".*/\1/' \
-    | head -1
-)"
+# shellcheck source=lib/ci-tool-versions.sh
+source "${ROOT}/scripts/lib/ci-tool-versions.sh"
+CARGO_DENY_VERSION="$(vlz_ci_tool_version CARGO_DENY_VERSION)"
 if [[ -z "${CARGO_DENY_VERSION}" ]]; then
-  echo "ERROR: could not read CARGO_DENY_VERSION from .github/workflows/ci.yml" >&2
+  echo "ERROR: could not read CARGO_DENY_VERSION from .github/ci-tool-versions.env" >&2
   exit 1
 fi
 if ! command -v cargo-deny >/dev/null 2>&1 \

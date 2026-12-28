@@ -218,8 +218,39 @@ if [[ "${VLZ_COVERAGE_SCOPE}" == "all" || "${VLZ_COVERAGE_SCOPE}" == "rust" ]]; 
   _run_rust_coverage || ERR=1
 fi
 
+_prepare_pytest_vlz() {
+  # Coverage instruments a vlz/testing binary under CARGO_TARGET_DIR.
+  # Script tests that spawn vlz need an uninstrumented production binary
+  # in the default target/ tree, and schema scans need live OSV findings.
+  unset CARGO_TARGET_DIR
+  unset LLVM_PROFILE_FILE
+  unset CARGO_LLVM_COV
+  unset CARGO_LLVM_COV_TARGET_DIR
+  unset CARGO_LLVM_COV_BUILD_DIR
+  unset __CARGO_LLVM_COV_RUSTC_WRAPPER
+  unset __CARGO_LLVM_COV_RUSTC_WRAPPER_CRATE_NAMES
+  unset __CARGO_LLVM_COV_RUSTC_WRAPPER_RUSTFLAGS
+  if [[ "${RUSTC_WRAPPER:-}" == *llvm-cov* ]]; then
+    unset RUSTC_WRAPPER
+  fi
+  if [[ "${RUSTFLAGS:-}" == *instrument-coverage* ]] \
+    || [[ "${RUSTFLAGS:-}" == *llvm-cov* ]]; then
+    unset RUSTFLAGS
+  fi
+  if [[ "${RUSTDOCFLAGS:-}" == *instrument-coverage* ]] \
+    || [[ "${RUSTDOCFLAGS:-}" == *llvm-cov* ]]; then
+    unset RUSTDOCFLAGS
+  fi
+  _vlz_cov_phase "build production vlz for pytest"
+  cargo build -p vlz --locked
+}
+
 if [[ "${VLZ_COVERAGE_SCOPE}" == "all" || "${VLZ_COVERAGE_SCOPE}" == "python" ]]; then
-  _run_python_coverage || ERR=1
+  if _prepare_pytest_vlz; then
+    _run_python_coverage || ERR=1
+  else
+    ERR=1
+  fi
 fi
 
 if [[ "${VLZ_COVERAGE_SCOPE}" == "rust" ]]; then

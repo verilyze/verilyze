@@ -293,145 +293,107 @@ def test_renovate_cargo_post_upgrade_syncs_deny_skips() -> None:
     assert tasks["executionMode"] == "branch"
 
 
-def test_renovate_post_upgrade_licenses_reads_cargo_about_from_ci() -> None:
-    """License regen must install the same cargo-about pin as ci.yml."""
+def test_renovate_post_upgrade_licenses_reads_cargo_about_from_pin_file() -> None:
+    """License regen must install the same cargo-about pin as the shared file."""
     script = (
         _ROOT / "scripts" / "renovate-post-upgrade-licenses.sh"
     ).read_text(encoding="utf-8")
     assert 'CARGO_ABOUT_VERSION="0.8.4"' not in script
-    assert "cargo-about@[0-9]" in script or "cargo-about@" in script
-    assert ".github/workflows/ci.yml" in script
+    assert "ci-tool-versions.sh" in script
+    assert "CARGO_ABOUT_VERSION" in script
     assert "cargo-about --version" in script
     assert "--force" in script
-    ci_yml = (_ROOT / ".github" / "workflows" / "ci.yml").read_text(
-        encoding="utf-8"
-    )
-    ci_match = re.search(r"cargo-about@([^\s,]+)", ci_yml)
-    assert ci_match is not None
     makefile = (_ROOT / "Makefile").read_text(encoding="utf-8")
     about_block = makefile.split("setup-cargo-about:")[1].split(
         "setup-cargo-llvm-cov:"
     )[0]
-    assert ".github/workflows/ci.yml" in about_block
+    assert "ci-tool-versions.sh" in about_block
+    assert "CARGO_ABOUT_VERSION" in about_block
     assert "--version" in about_block
     assert "--features cli" in about_block
     assert "--force" in about_block
     llvm_cov_block = makefile.split("setup-cargo-llvm-cov:")[1].split(
         "setup-cargo-afl:"
     )[0]
-    assert ".github/workflows/ci.yml" in llvm_cov_block
+    assert "ci-tool-versions.sh" in llvm_cov_block
+    assert "CARGO_LLVM_COV_VERSION" in llvm_cov_block
     assert "cargo llvm-cov --version" in llvm_cov_block
     assert "--version" in llvm_cov_block
     assert "--force" in llvm_cov_block
+    deny_block = makefile.split("setup-cargo-deny:")[1].split(
+        "setup-cargo-about:"
+    )[0]
+    assert "ci-tool-versions.sh" in deny_block
+    assert "CARGO_DENY_VERSION" in deny_block
+    assert "--version" in deny_block
+    assert "--force" in deny_block
 
 
-def test_renovate_cargo_deny_manager_matches_ci_env_and_coverage_nightly() -> None:
-    """Renovate must bump CARGO_DENY_VERSION in ci.yml and coverage-nightly pin."""
+def _pin_file_manager(dep_name: str, datasource: str) -> dict:
     data = json.loads((_ROOT / "renovate.json").read_text(encoding="utf-8"))
     managers = data.get("customManagers", [])
-    deny = next(
+    match = next(
         (
             m
             for m in managers
-            if m.get("depNameTemplate") == "cargo-deny"
-            and m.get("datasourceTemplate") == "crate"
+            if m.get("depNameTemplate") == dep_name
+            and m.get("datasourceTemplate") == datasource
         ),
         None,
     )
-    assert deny is not None, "customManagers must include cargo-deny regex manager"
-    patterns = deny.get("managerFilePatterns", [])
-    assert any("ci\\.yml" in p for p in patterns)
-    assert any("coverage-nightly" in p for p in patterns)
+    assert match is not None, f"customManagers must include {dep_name}"
+    patterns = match.get("managerFilePatterns", [])
+    assert any("ci-tool-versions\\.env" in p for p in patterns)
+    assert not any("ci\\.yml" in p for p in patterns)
+    assert not any("coverage-nightly" in p for p in patterns)
+    return match
+
+
+def test_renovate_cargo_deny_manager_matches_pin_file() -> None:
+    """Renovate must bump CARGO_DENY_VERSION in the shared pin file."""
+    deny = _pin_file_manager("cargo-deny", "crate")
     match_strings = deny.get("matchStrings", [])
     assert any("CARGO_DENY_VERSION" in s for s in match_strings)
-    assert any("cargo-deny@" in s for s in match_strings)
-    ci_yml = (_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    env_match = re.search(r'CARGO_DENY_VERSION: "([^"]+)"', ci_yml)
-    assert env_match is not None
-    nightly = (
-        _ROOT / ".github" / "workflows" / "coverage-nightly.yml"
-    ).read_text(encoding="utf-8")
-    assert f"cargo-deny@{env_match.group(1)}" in nightly
 
 
-def test_renovate_cargo_afl_manager_matches_ci_and_coverage_nightly() -> None:
-    """Renovate must bump cargo-afl@ in both ci.yml and coverage-nightly.yml."""
+def test_renovate_cargo_afl_manager_matches_pin_file() -> None:
+    """Renovate must bump CARGO_AFL_VERSION in the shared pin file."""
+    afl = _pin_file_manager("cargo-afl", "crate")
+    match_strings = afl.get("matchStrings", [])
+    assert any("CARGO_AFL_VERSION" in s for s in match_strings)
+
+
+def test_renovate_cargo_llvm_cov_manager_matches_pin_file() -> None:
+    """Renovate must bump CARGO_LLVM_COV_VERSION in the shared pin file."""
+    llvm_cov = _pin_file_manager("cargo-llvm-cov", "crate")
+    match_strings = llvm_cov.get("matchStrings", [])
+    assert any("CARGO_LLVM_COV_VERSION" in s for s in match_strings)
+
+
+def test_renovate_cargo_about_manager_matches_pin_file() -> None:
+    """Renovate must bump CARGO_ABOUT_VERSION in the shared pin file."""
+    about = _pin_file_manager("cargo-about", "crate")
+    match_strings = about.get("matchStrings", [])
+    assert any("CARGO_ABOUT_VERSION" in s for s in match_strings)
+
+
+def test_renovate_aflplusplus_manager_matches_pin_file() -> None:
+    """Renovate must bump AFL_PLUSPLUS_TAG in the shared pin file."""
+    afl = _pin_file_manager("AFLplusplus/AFLplusplus", "github-tags")
+    match_strings = afl.get("matchStrings", [])
+    assert any("AFL_PLUSPLUS_TAG" in s for s in match_strings)
     data = json.loads((_ROOT / "renovate.json").read_text(encoding="utf-8"))
-    managers = data.get("customManagers", [])
-    afl = next(
+    rules = data.get("packageRules", [])
+    hold = next(
         (
-            m
-            for m in managers
-            if m.get("depNameTemplate") == "cargo-afl"
-            and m.get("datasourceTemplate") == "crate"
+            r
+            for r in rules
+            if r.get("matchPackageNames") == ["AFLplusplus/AFLplusplus"]
+            and r.get("automerge") is False
         ),
         None,
     )
-    assert afl is not None, "customManagers must include cargo-afl regex manager"
-    patterns = afl.get("managerFilePatterns", [])
-    assert any("ci\\.yml" in p for p in patterns)
-    assert any("coverage-nightly" in p for p in patterns)
-    ci_yml = (_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    nightly = (
-        _ROOT / ".github" / "workflows" / "coverage-nightly.yml"
-    ).read_text(encoding="utf-8")
-    ci_match = re.search(r"cargo-afl@([^\s,]+)", ci_yml)
-    assert ci_match is not None
-    assert f"cargo-afl@{ci_match.group(1)}" in nightly
-
-
-def test_renovate_cargo_llvm_cov_manager_matches_ci_and_coverage_nightly() -> None:
-    """Renovate must bump cargo-llvm-cov@ in both ci.yml and coverage-nightly.yml."""
-    data = json.loads((_ROOT / "renovate.json").read_text(encoding="utf-8"))
-    managers = data.get("customManagers", [])
-    llvm_cov = next(
-        (
-            m
-            for m in managers
-            if m.get("depNameTemplate") == "cargo-llvm-cov"
-            and m.get("datasourceTemplate") == "crate"
-        ),
-        None,
-    )
-    assert llvm_cov is not None, (
-        "customManagers must include cargo-llvm-cov regex manager"
-    )
-    patterns = llvm_cov.get("managerFilePatterns", [])
-    assert any("ci\\.yml" in p for p in patterns)
-    assert any("coverage-nightly" in p for p in patterns)
-    ci_yml = (_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    nightly = (
-        _ROOT / ".github" / "workflows" / "coverage-nightly.yml"
-    ).read_text(encoding="utf-8")
-    ci_match = re.search(r"cargo-llvm-cov@([^\s,]+)", ci_yml)
-    assert ci_match is not None
-    assert f"cargo-llvm-cov@{ci_match.group(1)}" in nightly
-
-
-def test_renovate_cargo_about_manager_matches_ci_and_coverage_nightly() -> None:
-    """Renovate must bump cargo-about@ in both ci.yml and coverage-nightly.yml."""
-    data = json.loads((_ROOT / "renovate.json").read_text(encoding="utf-8"))
-    managers = data.get("customManagers", [])
-    about = next(
-        (
-            m
-            for m in managers
-            if m.get("depNameTemplate") == "cargo-about"
-            and m.get("datasourceTemplate") == "crate"
-        ),
-        None,
-    )
-    assert about is not None, "customManagers must include cargo-about regex manager"
-    patterns = about.get("managerFilePatterns", [])
-    assert any("ci\\.yml" in p for p in patterns)
-    assert any("coverage-nightly" in p for p in patterns)
-    ci_yml = (_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    nightly = (
-        _ROOT / ".github" / "workflows" / "coverage-nightly.yml"
-    ).read_text(encoding="utf-8")
-    ci_match = re.search(r"cargo-about@([^\s,]+)", ci_yml)
-    assert ci_match is not None
-    assert f"cargo-about@{ci_match.group(1)}" in nightly
+    assert hold is not None, "AFL++ tag bumps must not automerge"
 
 
 def test_renovate_package_rule_groups_cargo_deny_workflow_pins() -> None:

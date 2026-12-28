@@ -37,51 +37,36 @@
     },
     {
       "customType": "regex",
-      "description": "CI taiki-e/install-action: cargo-llvm-cov (ci.yml and coverage-nightly)",
-      "managerFilePatterns": [
-        "/^\\.github\\/workflows\\/ci\\.yml$/",
-        "/^\\.github\\/workflows\\/coverage-nightly\\.yml$/"
-      ],
-      "matchStrings": ["cargo-llvm-cov@(?<currentValue>[^,\\s]+)"],
+      "description": "CI cargo-llvm-cov pin in .github/ci-tool-versions.env",
+      "managerFilePatterns": ["/^\\.github\\/ci-tool-versions\\.env$/"],
+      "matchStrings": ["CARGO_LLVM_COV_VERSION=(?<currentValue>[^\\s]+)"],
       "datasourceTemplate": "crate",
       "depNameTemplate": "cargo-llvm-cov",
       "versioningTemplate": "cargo"
     },
     {
       "customType": "regex",
-      "description": "CI cargo-deny: CARGO_DENY_VERSION env (ci.yml) and coverage-nightly tool pin",
-      "managerFilePatterns": [
-        "/^\\.github\\/workflows\\/ci\\.yml$/",
-        "/^\\.github\\/workflows\\/coverage-nightly\\.yml$/"
-      ],
-      "matchStrings": [
-        "CARGO_DENY_VERSION: \"(?<currentValue>[^\"]+)\"",
-        "cargo-deny@(?<currentValue>[^,\\s]+)"
-      ],
+      "description": "CI cargo-deny pin in .github/ci-tool-versions.env",
+      "managerFilePatterns": ["/^\\.github\\/ci-tool-versions\\.env$/"],
+      "matchStrings": ["CARGO_DENY_VERSION=(?<currentValue>[^\\s]+)"],
       "datasourceTemplate": "crate",
       "depNameTemplate": "cargo-deny",
       "versioningTemplate": "cargo"
     },
     {
       "customType": "regex",
-      "description": "CI taiki-e/install-action: cargo-afl (ci.yml and coverage-nightly)",
-      "managerFilePatterns": [
-        "/^\\.github\\/workflows\\/ci\\.yml$/",
-        "/^\\.github\\/workflows\\/coverage-nightly\\.yml$/"
-      ],
-      "matchStrings": ["cargo-afl@(?<currentValue>[^,\\s]+)"],
+      "description": "CI cargo-afl pin in .github/ci-tool-versions.env",
+      "managerFilePatterns": ["/^\\.github\\/ci-tool-versions\\.env$/"],
+      "matchStrings": ["CARGO_AFL_VERSION=(?<currentValue>[^\\s]+)"],
       "datasourceTemplate": "crate",
       "depNameTemplate": "cargo-afl",
       "versioningTemplate": "cargo"
     },
     {
       "customType": "regex",
-      "description": "CI taiki-e/install-action: cargo-about (ci.yml and coverage-nightly)",
-      "managerFilePatterns": [
-        "/^\\.github\\/workflows\\/ci\\.yml$/",
-        "/^\\.github\\/workflows\\/coverage-nightly\\.yml$/"
-      ],
-      "matchStrings": ["cargo-about@(?<currentValue>[^,\\s]+)"],
+      "description": "CI cargo-about pin in .github/ci-tool-versions.env",
+      "managerFilePatterns": ["/^\\.github\\/ci-tool-versions\\.env$/"],
+      "matchStrings": ["CARGO_ABOUT_VERSION=(?<currentValue>[^\\s]+)"],
       "datasourceTemplate": "crate",
       "depNameTemplate": "cargo-about",
       "versioningTemplate": "cargo"
@@ -121,6 +106,16 @@
       "packageNameTemplate": "flutter/flutter",
       "depNameTemplate": "flutter/flutter",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "AFL++ git tag pin in .github/ci-tool-versions.env",
+      "managerFilePatterns": ["/^\\.github\\/ci-tool-versions\\.env$/"],
+      "matchStrings": ["AFL_PLUSPLUS_TAG=(?<currentValue>v[^\\s]+)"],
+      "datasourceTemplate": "github-tags",
+      "packageNameTemplate": "AFLplusplus/AFLplusplus",
+      "depNameTemplate": "AFLplusplus/AFLplusplus",
+      "versioningTemplate": "loose"
     }
   ],
   "packageRules": [
@@ -150,19 +145,16 @@
       "groupName": "super-linter-slim-digest"
     },
     {
-      "description": "CI cargo tools (taiki-e/install-action): minor/patch in one PR",
+      "description": "CI cargo tools: minor/patch in one PR",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["crate"],
-      "matchFileNames": [
-        ".github/workflows/ci.yml",
-        ".github/workflows/coverage-nightly.yml"
-      ],
+      "matchFileNames": [".github/ci-tool-versions.env"],
       "matchPackageNames": ["cargo-llvm-cov", "cargo-afl", "cargo-about"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "ci-cargo-install-tools-minor-patch"
     },
     {
-      "description": "cargo-deny: ci.yml CARGO_DENY_VERSION and coverage-nightly tool pin",
+      "description": "cargo-deny pin in .github/ci-tool-versions.env",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["crate"],
       "matchPackageNames": ["cargo-deny"],
@@ -336,6 +328,12 @@
     {
       "description": "Major updates require manual review and merge",
       "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "description": "AFL++ tag bumps can break cargo afl config; review fuzz before merge",
+      "matchDatasources": ["github-tags"],
+      "matchPackageNames": ["AFLplusplus/AFLplusplus"],
       "automerge": false
     },
     {

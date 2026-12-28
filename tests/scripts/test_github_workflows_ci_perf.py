@@ -4,9 +4,6 @@
 
 """Contract: CI check job caches, linker env, and lazy AFL preflight."""
 
-import re
-from pathlib import Path
-
 from tests.scripts.repo_root import repo_root
 
 _CI = repo_root() / ".github" / "workflows" / "ci.yml"
@@ -20,10 +17,12 @@ def _check_job_block() -> str:
 
 
 def _cargo_deny_version() -> str:
-    block = _check_job_block()
-    match = re.search(r'CARGO_DENY_VERSION: "([^"]+)"', block)
-    assert match is not None, "check job must pin CARGO_DENY_VERSION for Renovate"
-    return match.group(1)
+    pin_file = repo_root() / ".github" / "ci-tool-versions.env"
+    for raw in pin_file.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line.startswith("CARGO_DENY_VERSION="):
+            return line.split("=", 1)[1]
+    raise AssertionError("pin file must set CARGO_DENY_VERSION")
 
 
 def test_check_job_sets_linker_env_at_job_level() -> None:
@@ -66,10 +65,18 @@ def test_check_job_runs_on_main_push_when_dco_jobs_skipped() -> None:
     assert "(success() || failure())" not in job_header
 
 
+def test_check_job_loads_shared_tool_pins_before_install() -> None:
+    block = _check_job_block()
+    load = block.index("Load CI tool versions")
+    install_tools = block.index("Install cargo tooling (llvm-cov, about)")
+    assert "./scripts/ci-load-tool-versions.sh" in block
+    assert load < install_tools
+    assert 'CARGO_DENY_VERSION: "' not in block.split("steps:")[0]
+
+
 def test_check_job_conditional_cargo_deny_install() -> None:
     block = _check_job_block()
-    deny_version = _cargo_deny_version()
-    assert f'CARGO_DENY_VERSION: "{deny_version}"' in block
+    _cargo_deny_version()
     assert "Ensure cargo-deny" in block
     assert "id: cargo_deny" in block
     assert "steps.cargo_deny.outputs.present != 'true'" in block
@@ -84,19 +91,18 @@ def test_check_job_conditional_cargo_deny_install() -> None:
 def test_check_job_always_installs_llvm_cov_about_not_bundled_afl() -> None:
     block = _check_job_block()
     deny_version = _cargo_deny_version()
-    assert (
-        re.search(
-            r"tool:\s*cargo-llvm-cov@[^,\s]+,cargo-about@[^,\s]+",
-            block,
-        )
-        is not None
-    )
+    assert "cargo-llvm-cov@${{ env.CARGO_LLVM_COV_VERSION }}" in block
+    assert "cargo-about@${{ env.CARGO_ABOUT_VERSION }}" in block
+    assert "cargo-afl@${{ env.CARGO_AFL_VERSION }}" in block
     install_tools = block.index("Install cargo tooling (llvm-cov, about)")
     install_afl = block.index("Install cargo-afl")
     assert install_tools < install_afl
     tools_section = block.split("Install cargo tooling")[1].split("Install cargo-afl")[0]
     assert "cargo-afl@" not in tools_section
     assert f"cargo-deny@{deny_version}" not in tools_section.split("Install cargo-deny")[0]
+    assert "cargo-llvm-cov@0." not in block
+    assert "cargo-about@0." not in block
+    assert "cargo-afl@0." not in block
 
 
 def test_check_job_runs_via_run_check_script() -> None:

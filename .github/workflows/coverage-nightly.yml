@@ -28,6 +28,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Load CI tool versions
+        run: ./scripts/ci-load-tool-versions.sh
+
       - name: Set up Python
         id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -101,11 +104,20 @@ jobs:
           cache-workspace-crates: true
           cache-on-failure: true
 
-      - name: Install cargo tooling (llvm-cov, deny, afl, about)
+      - name: Install cargo tooling (llvm-cov, about)
         uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
         with:
-          tool: >-
-            cargo-llvm-cov@0.9.0,cargo-deny@0.22.0,cargo-afl@0.19.0,cargo-about@0.9.0
+          tool: cargo-llvm-cov@${{ env.CARGO_LLVM_COV_VERSION }},cargo-about@${{ env.CARGO_ABOUT_VERSION }}
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        with:
+          tool: cargo-deny@${{ env.CARGO_DENY_VERSION }}
+
+      - name: Install cargo-afl
+        uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        with:
+          tool: cargo-afl@${{ env.CARGO_AFL_VERSION }}
 
       - name: Run make coverage-extended (fuzz + optional features + Cobertura)
         id: coverage

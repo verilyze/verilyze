@@ -12,6 +12,10 @@ Human-readable release notes for each version.
 
 ### Changed
 
+- CI cargo tool versions and the AFL++ tag now live in
+  `.github/ci-tool-versions.env`. Workflows, `make setup`, and fuzz
+  bootstrap read that file.
+
 - Default CycloneDX output is specVersion 1.7. Opt in to 1.6 with
   `--cyclonedx-spec 1.6`, config `cyclonedx_spec`, or
   `VLZ_CYCLONEDX_SPEC`. CycloneDX `ratings.severity` values are

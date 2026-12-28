@@ -4,8 +4,6 @@
 
 """Contract: coverage-nightly rust-cache aligns with ci.yml check job."""
 
-import re
-
 from tests.scripts.repo_root import repo_root
 
 _COVERAGE_NIGHTLY = repo_root() / ".github" / "workflows" / "coverage-nightly.yml"
@@ -38,38 +36,28 @@ def test_coverage_nightly_publish_badges_passes_step_outcome() -> None:
     assert "COVERAGE_STEP_OUTCOME: ${{ steps.coverage.outcome }}" in block
 
 
-def test_coverage_nightly_cargo_afl_pin_matches_ci() -> None:
-    """Nightly must use the same cargo-afl pin as ci.yml Install cargo-afl."""
+def test_coverage_nightly_loads_shared_tool_pins_before_install() -> None:
+    """Nightly and ci.yml must install cargo tools from the shared pin file."""
     ci = (repo_root() / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     nightly = _COVERAGE_NIGHTLY.read_text(encoding="utf-8")
-    # ci.yml: dedicated step; nightly: combined tool: line
-    ci_match = re.search(r"cargo-afl@([^\s,]+)", ci)
-    assert ci_match is not None, "ci.yml must pin cargo-afl@"
-    assert f"cargo-afl@{ci_match.group(1)}" in nightly, (
-        f"coverage-nightly must pin cargo-afl@{ci_match.group(1)} to match ci.yml"
-    )
-
-
-def test_coverage_nightly_cargo_about_pin_matches_ci() -> None:
-    """Nightly must use the same cargo-about pin as ci.yml install-action."""
-    ci = (repo_root() / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    nightly = _COVERAGE_NIGHTLY.read_text(encoding="utf-8")
-    ci_match = re.search(r"cargo-about@([^\s,]+)", ci)
-    assert ci_match is not None, "ci.yml must pin cargo-about@"
-    assert f"cargo-about@{ci_match.group(1)}" in nightly, (
-        f"coverage-nightly must pin cargo-about@{ci_match.group(1)} to match ci.yml"
-    )
-
-
-def test_coverage_nightly_cargo_llvm_cov_pin_matches_ci() -> None:
-    """Nightly must use the same cargo-llvm-cov pin as ci.yml install-action."""
-    ci = (repo_root() / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    nightly = _COVERAGE_NIGHTLY.read_text(encoding="utf-8")
-    ci_match = re.search(r"cargo-llvm-cov@([^\s,]+)", ci)
-    assert ci_match is not None, "ci.yml must pin cargo-llvm-cov@"
-    assert f"cargo-llvm-cov@{ci_match.group(1)}" in nightly, (
-        f"coverage-nightly must pin cargo-llvm-cov@{ci_match.group(1)} to match ci.yml"
-    )
+    assert "./scripts/ci-load-tool-versions.sh" in ci
+    assert "./scripts/ci-load-tool-versions.sh" in nightly
+    load = nightly.index("Load CI tool versions")
+    install = nightly.index("Install cargo tooling")
+    deny = nightly.index("Install cargo-deny")
+    afl = nightly.index("Install cargo-afl")
+    assert load < install < deny < afl
+    for tool_env in (
+        "cargo-llvm-cov@${{ env.CARGO_LLVM_COV_VERSION }}",
+        "cargo-deny@${{ env.CARGO_DENY_VERSION }}",
+        "cargo-afl@${{ env.CARGO_AFL_VERSION }}",
+        "cargo-about@${{ env.CARGO_ABOUT_VERSION }}",
+    ):
+        assert tool_env in nightly
+    assert "cargo-llvm-cov@0." not in nightly
+    assert "cargo-deny@0." not in nightly
+    assert "cargo-afl@0." not in nightly
+    assert "cargo-about@0." not in nightly
 
 
 def test_coverage_nightly_sets_afl_verbose_on_coverage_step() -> None:

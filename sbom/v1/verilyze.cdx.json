@@ -522,19 +522,6 @@
       "version": "1.1.2"
     },
     {
-      "bom-ref": "pkg:cargo/clap_mangen@0.3.4",
-      "name": "clap_mangen",
-      "properties": [
-        {
-          "name": "vlz:scope",
-          "value": "production"
-        }
-      ],
-      "purl": "pkg:cargo/clap_mangen@0.3.4",
-      "type": "library",
-      "version": "0.3.4"
-    },
-    {
       "bom-ref": "pkg:cargo/cmake@0.1.58",
       "name": "cmake",
       "properties": [
@@ -2379,19 +2366,6 @@
       "purl": "pkg:cargo/ring@0.17.14",
       "type": "library",
       "version": "0.17.14"
-    },
-    {
-      "bom-ref": "pkg:cargo/roff@1.1.1",
-      "name": "roff",
-      "properties": [
-        {
-          "name": "vlz:scope",
-          "value": "production"
-        }
-      ],
-      "purl": "pkg:cargo/roff@1.1.1",
-      "type": "library",
-      "version": "1.1.1"
     },
     {
       "bom-ref": "pkg:cargo/ruff_python_ast@0.0.25",
@@ -5063,13 +5037,6 @@
     },
     {
       "dependsOn": [
-        "pkg:cargo/clap@4.6.10",
-        "pkg:cargo/roff@1.1.1"
-      ],
-      "ref": "pkg:cargo/clap_mangen@0.3.4"
-    },
-    {
-      "dependsOn": [
         "pkg:cargo/cc@1.16.0"
       ],
       "ref": "pkg:cargo/cmake@0.1.58"
@@ -6071,10 +6038,6 @@
         "pkg:cargo/windows-sys@0.52.0"
       ],
       "ref": "pkg:cargo/ring@0.17.14"
-    },
-    {
-      "dependsOn": [],
-      "ref": "pkg:cargo/roff@1.1.1"
     },
     {
       "dependsOn": [
@@ -7131,7 +7094,6 @@
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/clap@4.6.10",
         "pkg:cargo/clap_complete@4.6.12",
-        "pkg:cargo/clap_mangen@0.3.4",
         "pkg:cargo/env_logger@0.11.13",
         "pkg:cargo/futures@0.3.34",
         "pkg:cargo/log@0.4.35",
@@ -7489,7 +7451,6 @@
         "pkg:cargo/base64@0.23.1",
         "pkg:cargo/clap@4.6.10",
         "pkg:cargo/clap_complete@4.6.12",
-        "pkg:cargo/clap_mangen@0.3.4",
         "pkg:cargo/cvssrust@1.1.0",
         "pkg:cargo/env_logger@0.11.13",
         "pkg:cargo/futures@0.3.34",

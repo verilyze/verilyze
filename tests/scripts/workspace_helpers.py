@@ -4,10 +4,12 @@
 
 """Shared version and OBS constants for script tests (DRY with Cargo.toml)."""
 
+import json
+import os
 import re
 import shutil
+import subprocess
 import tomllib
-import os
 from pathlib import Path
 
 from tests.scripts.repo_root import repo_root
@@ -140,12 +142,158 @@ def obs_dry_run_work_dir(test_key: str) -> Path:
     return work
 
 
+# Mock CVE provider registered only by vlz/testing builds.
+TESTING_PROVIDER_MARKER = "cve_returning"
+PRODUCTION_PROBE_PROVIDER = "vlz-production-probe"
+_LLVM_COV_DIR_PREFIX = "llvm-cov"
+_LLVM_COV_ENV_KEYS = (
+    "CARGO_TARGET_DIR",
+    "LLVM_PROFILE_FILE",
+    "CARGO_LLVM_COV",
+    "CARGO_LLVM_COV_TARGET_DIR",
+    "CARGO_LLVM_COV_BUILD_DIR",
+    "__CARGO_LLVM_COV_RUSTC_WRAPPER",
+    "__CARGO_LLVM_COV_RUSTC_WRAPPER_CRATE_NAMES",
+    "__CARGO_LLVM_COV_RUSTC_WRAPPER_RUSTFLAGS",
+)
+
+
+def _path_is_llvm_cov_tree(path: Path) -> bool:
+    return any(part.startswith(_LLVM_COV_DIR_PREFIX) for part in path.parts)
+
+
+def _strip_instrument_coverage_flags(rustflags: str) -> str:
+    tokens = rustflags.split()
+    kept: list[str] = []
+    skip_next = False
+    for index, token in enumerate(tokens):
+        if skip_next:
+            skip_next = False
+            continue
+        if token in {"-C", "--codegen"} and index + 1 < len(tokens):
+            nxt = tokens[index + 1]
+            if "instrument-coverage" in nxt or "llvm-cov" in nxt:
+                skip_next = True
+                continue
+        if "instrument-coverage" in token or "llvm-cov" in token:
+            continue
+        kept.append(token)
+    return " ".join(kept)
+
+
+def production_vlz_build_env(
+    base_env: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """Return an environment that builds uninstrumented production vlz."""
+    env = dict(os.environ if base_env is None else base_env)
+    for key in _LLVM_COV_ENV_KEYS:
+        env.pop(key, None)
+    wrapper = env.get("RUSTC_WRAPPER", "")
+    if "llvm-cov" in wrapper:
+        env.pop("RUSTC_WRAPPER", None)
+    rustflags = env.get("RUSTFLAGS")
+    if rustflags:
+        cleaned = _strip_instrument_coverage_flags(rustflags)
+        if cleaned:
+            env["RUSTFLAGS"] = cleaned
+        else:
+            env.pop("RUSTFLAGS", None)
+    rustdocflags = env.get("RUSTDOCFLAGS")
+    if rustdocflags:
+        cleaned = _strip_instrument_coverage_flags(rustdocflags)
+        if cleaned:
+            env["RUSTDOCFLAGS"] = cleaned
+        else:
+            env.pop("RUSTDOCFLAGS", None)
+    return env
+
+
+def _absolute_target_dir(raw: str) -> Path:
+    path = Path(raw)
+    if path.is_absolute():
+        return path
+    return _REPO_ROOT / path
+
+
+def production_vlz_search_paths() -> list[Path]:
+    """Candidate vlz binaries for live OSV scans, in preference order."""
+    paths: list[Path] = []
+    env_bin = os.environ.get("VLZ_BIN")
+    if env_bin:
+        paths.append(Path(env_bin))
+    paths.append(_REPO_ROOT / "target" / "release" / "vlz")
+    paths.append(_REPO_ROOT / "target" / "debug" / "vlz")
+    cargo_target = os.environ.get("CARGO_TARGET_DIR")
+    if cargo_target:
+        target_dir = _absolute_target_dir(cargo_target)
+        paths.append(target_dir / "release" / "vlz")
+        paths.append(target_dir / "debug" / "vlz")
+    unique: list[Path] = []
+    seen: set[Path] = set()
+    for path in paths:
+        if path in seen:
+            continue
+        seen.add(path)
+        unique.append(path)
+    return unique
+
+
+def is_production_vlz_bin(path: Path) -> bool:
+    """Return True when path is a vlz binary that queries live OSV."""
+    if not path.is_file() or _path_is_llvm_cov_tree(path):
+        return False
+    try:
+        proc = subprocess.run(
+            [
+                str(path),
+                "scan",
+                os.devnull,
+                "--offline",
+                "--provider",
+                PRODUCTION_PROBE_PROVIDER,
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    output = f"{proc.stdout}\n{proc.stderr}"
+    if "possible values:" not in output:
+        return False
+    return TESTING_PROVIDER_MARKER not in output
+
+
+def build_production_vlz() -> Path:
+    """Build vlz without the testing feature into the default target dir."""
+    cargo = shutil.which("cargo")
+    if cargo is None:
+        msg = "vlz binary not found; cargo not on PATH"
+        raise RuntimeError(msg)
+    subprocess.run(
+        [cargo, "build", "-p", "vlz", "--locked"],
+        cwd=_REPO_ROOT,
+        check=True,
+        env=production_vlz_build_env(),
+    )
+    candidate = _REPO_ROOT / "target" / "debug" / "vlz"
+    if not is_production_vlz_bin(candidate):
+        msg = f"production vlz build did not produce a usable binary: {candidate}"
+        raise RuntimeError(msg)
+    return candidate
+
+
+def resolve_production_vlz_bin() -> Path:
+    """Return a vlz binary that queries the real OSV provider."""
+    for candidate in production_vlz_search_paths():
+        if is_production_vlz_bin(candidate):
+            return candidate
+    return build_production_vlz()
+
+
 def resolve_vlz_bin_for_tests() -> Path:
     """Locate vlz for subprocess smoke tests (honors CARGO_TARGET_DIR)."""
-    import json
-    import shutil
-    import subprocess
-
     env_bin = os.environ.get("VLZ_BIN")
     if env_bin:
         candidate = Path(env_bin)

@@ -207,7 +207,6 @@ jobs:
     env:
       CC: gcc
       RUSTFLAGS: -Clink-arg=-fuse-ld=bfd
-      CARGO_DENY_VERSION: "0.22.0"
     # actions: write -- saving Actions cache entries (actions/cache, rust-cache)
     # requires the Actions cache API; see GitHub token permissions for workflows.
     permissions:
@@ -224,6 +223,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Load CI tool versions
+        run: ./scripts/ci-load-tool-versions.sh
 
       - name: Fetch base branch (fuzz change detection)
         if: github.event_name == 'pull_request'
@@ -364,7 +366,7 @@ jobs:
       - name: Install cargo tooling (llvm-cov, about)
         uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
         with:
-          tool: cargo-llvm-cov@0.9.0,cargo-about@0.9.0
+          tool: cargo-llvm-cov@${{ env.CARGO_LLVM_COV_VERSION }},cargo-about@${{ env.CARGO_ABOUT_VERSION }}
 
       # rust-cache restores ~/.cargo/bin; skip install-action when the pinned
       # binary is already present (avoids a ~2 min source rebuild every job).
@@ -414,7 +416,7 @@ jobs:
         if: steps.fuzz_preflight.outputs.fuzz_needed == 'true'
         uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
         with:
-          tool: cargo-afl@0.19.0
+          tool: cargo-afl@${{ env.CARGO_AFL_VERSION }}
 
       - name: Run make -j check (full Makefile gate)
         env:
