@@ -29,6 +29,19 @@ FUZZ_PARITY_PATH_RE = re.compile(
     r"|^scripts/check_fuzz_target_parity\.py$"
 )
 PYPROJECT_MANIFEST = "pyproject.toml"
+CI_TOOL_PIN_PATH_RE = re.compile(
+    r"^(\.github/ci-tool-versions\.env$"
+    r"|\.github/workflows/.*\.ya?ml$"
+    r"|Makefile$"
+    r"|renovate\.json$"
+    r"|scripts/check_ci_tool_pins\.py$"
+    r"|scripts/ci-load-tool-versions\.sh$"
+    r"|scripts/fuzz\.sh$"
+    r"|scripts/lib/ci-tool-versions\.sh$"
+    r"|scripts/lib/ensure-cargo-afl\.sh$"
+    r"|scripts/renovate-post-upgrade-licenses\.sh$"
+    r"|scripts/renovate-post-upgrade-deny-skips\.sh$)"
+)
 
 
 def touches_cargo_dependency_manifest(paths: list[str]) -> bool:
@@ -58,6 +71,11 @@ def touches_deny_policy(paths: list[str]) -> bool:
 def touches_pyproject_manifest(paths: list[str]) -> bool:
     """True when pyproject.toml changed."""
     return PYPROJECT_MANIFEST in paths
+
+
+def touches_ci_tool_pins(paths: list[str]) -> bool:
+    """True when shared CI tool pin consumers or the gate changed."""
+    return any(CI_TOOL_PIN_PATH_RE.search(p) for p in paths)
 
 
 TARGET_FMT_CLIPPY = "make fmt-check clippy"
@@ -209,12 +227,19 @@ def classify_changed_paths(paths: list[str]) -> list[str]:
         )
     if touches_pyproject_manifest(normalized):
         targets.append("make check-sbom")
-    if touches_fuzz_parity_paths(normalized):
-        targets.append("make check-fuzz-target-parity")
-    if any(SUPER_LINTER_PATH_RE.search(p) for p in normalized):
-        targets.append("make super-linter")
+    _append_gate_targets(normalized, targets)
 
     return list(dict.fromkeys(targets))
+
+
+def _append_gate_targets(normalized: list[str], targets: list[str]) -> None:
+    """Append remaining path-scoped make gates."""
+    if touches_fuzz_parity_paths(normalized):
+        targets.append("make check-fuzz-target-parity")
+    if touches_ci_tool_pins(normalized):
+        targets.append("make check-ci-tool-pins")
+    if any(SUPER_LINTER_PATH_RE.search(p) for p in normalized):
+        targets.append("make super-linter")
 
 
 def needs_super_linter(paths: list[str]) -> bool:
