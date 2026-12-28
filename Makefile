@@ -64,6 +64,7 @@ CARGO_FOR_CLEAN ?= cargo +stable
 .PHONY: sync-upload-sarif-example check-upload-sarif-example
 .PHONY: check-github-action-pin-comments
 .PHONY: check-renovate-rust-constraint
+.PHONY: check-ci-tool-pins
 .PHONY: check-fuzz-target-parity
 .PHONY: cli-contract
 
@@ -137,6 +138,7 @@ help:
 	@echo "    make check-upload-sarif-example - Verify example pin matches supply-chain"
 	@echo "    make check-github-action-pin-comments - Require # vX.Y.Z on action digest pins"
 	@echo "    make check-renovate-rust-constraint - Verify renovate.json rust pin matches toolchain"
+	@echo "    make check-ci-tool-pins - Verify CI cargo tools read the shared pin file"
 	@echo "    make check-fuzz-target-parity - AFL and cargo-fuzz target name parity"
 	@echo "    make generate-pylock-dev - Generate pylock.dev.toml (PEP 751, pip >= 25.1)"
 	@echo "    make check-pylock-dev  - Offline validate committed pylock.dev.toml"
@@ -592,6 +594,10 @@ check-upload-sarif-example:
 check-github-action-pin-comments:
 	@$(MAKE_RUN_LEAF) check-github-action-pin-comments -- bash -c 'PYTHONPATH=. python3 "$(SCRIPTS_DIR)/github_action_pin_comments.py" --check'
 
+# check-ci-tool-pins: fail when CI cargo tool consumers drift from the pin file.
+check-ci-tool-pins:
+	@$(MAKE_RUN_LEAF) check-ci-tool-pins -- bash -c 'cd "$(MKFILE_DIR)" && PYTHONPATH=. python3 "$(SCRIPTS_DIR)/check_ci_tool_pins.py"'
+
 # check-fuzz-target-parity: AFL [[bin]] names match cargo-fuzz fuzz_targets basenames.
 check-fuzz-target-parity:
 	@$(MAKE_RUN_LEAF) check-fuzz-target-parity -- \
@@ -725,6 +731,7 @@ check-fast-parallel: check-doc-diagrams \
             check-license-config \
             check-upload-sarif-example \
             check-github-action-pin-comments \
+            check-ci-tool-pins \
             check-renovate-rust-constraint \
             check-fuzz-target-parity \
             check-public-repo-pins \
@@ -751,6 +758,7 @@ check-parallel: check-doc-diagrams \
        check-distro-rust \
        check-completions \
        check-license-config \
+       check-ci-tool-pins \
        check-renovate-rust-constraint \
        check-fuzz-target-parity \
        check-public-repo-pins \

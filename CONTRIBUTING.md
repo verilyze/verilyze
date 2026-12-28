@@ -1811,6 +1811,32 @@ central location (PRD NFR-024):
   Cross-crate shared values live in the lowest common dependency (e.g. `vlz-db`
   or `vlz` config).
 
+#### Shared tool and CI pins
+
+A version, digest, or tag needed by more than one of workflow, Makefile,
+script, docs, or Renovate lives in one machine-readable file. Search for an
+existing source before adding a pin: `rust-toolchain.toml`, `rust-version`,
+config keys, and [`.github/ci-tool-versions.env`](.github/ci-tool-versions.env).
+
+- Consumers read that file or a generated companion. Workflows interpolate
+  env after `scripts/ci-load-tool-versions.sh`. Scripts source
+  `scripts/lib/ci-tool-versions.sh`.
+- Point Renovate `customManagers` at the source file only.
+- Docs name the file and key. `CHANGELOG.md` may mention a version as
+  history.
+- Tests read the pin or invoke the loader. Do not freeze the current
+  version string in a test.
+- If a committed copy is required, generate it and add a drift check, as
+  with `make sync-upload-sarif-example` and `make generate-packaging`.
+- A new shared pin needs its own source file, consumer reads, Renovate
+  targeting, and a drift check.
+- A new key in the CI pin file must be added to `VLZ_CI_TOOL_VERSION_KEYS`
+  and to `make check-ci-tool-pins`.
+- Do not copy a nearby duplicated pin, and do not treat a workflow file as
+  the version database.
+- Do not keep copies aligned with tests that assert the same literal in
+  two files.
+
 ### CLI output (stdout)
 
 In `vlz/src/main.rs`, use the `write_stdout()` helper for all user-facing

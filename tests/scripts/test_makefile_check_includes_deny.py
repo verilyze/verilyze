@@ -62,6 +62,40 @@ def test_check_fast_target_includes_deny_check() -> None:
     )
 
 
+def test_check_fast_includes_ci_tool_pins() -> None:
+    text = (repo_root() / "Makefile").read_text(encoding="utf-8")
+    block = _extract_prerequisite_block(text, "check-fast-parallel")
+    tokens = block.replace("\\", " ").split()
+    assert "check-ci-tool-pins" in tokens, (
+        "make check-fast must depend on check-ci-tool-pins "
+        "(shared CI cargo tool pins)"
+    )
+
+
+def test_check_includes_ci_tool_pins() -> None:
+    text = (repo_root() / "Makefile").read_text(encoding="utf-8")
+    block = _extract_prerequisite_block(text, "check-parallel")
+    tokens = block.replace("\\", " ").split()
+    assert "check-ci-tool-pins" in tokens, (
+        "make check must depend on check-ci-tool-pins; CI runs make -j check"
+    )
+
+
+def test_check_ci_tool_pins_uses_make_run_leaf() -> None:
+    text = (repo_root() / "Makefile").read_text(encoding="utf-8")
+    assert re.search(
+        r"^check-ci-tool-pins:\n"
+        r"\t@\$\(MAKE_RUN_LEAF\) check-ci-tool-pins -- "
+        r"bash -c 'cd \"\$\(MKFILE_DIR\)\" && PYTHONPATH=\. "
+        r"python3 \"\$\(SCRIPTS_DIR\)/check_ci_tool_pins\.py\"'",
+        text,
+        re.MULTILINE,
+    ), (
+        "check-ci-tool-pins must use MAKE_RUN_LEAF so CI brief mode "
+        "suppresses success chatter"
+    )
+
+
 def test_check_fast_includes_github_action_pin_comments() -> None:
     text = (repo_root() / "Makefile").read_text(encoding="utf-8")
     block = _extract_prerequisite_block(text, "check-fast-parallel")

@@ -16,6 +16,8 @@ Read and follow [AGENTS.md](AGENTS.md) for:
 - Quick links (exit codes, config precedence, adding plugins, etc.)
 
 **DRY:** Use constants or config for reused values; avoid hard-coding. See AGENTS.md.
+Shared tool and CI pins use the documented source file; consumers must read it.
+`make check-ci-tool-pins` enforces `.github/ci-tool-versions.env`.
 
 # TDD for AI Agents
 

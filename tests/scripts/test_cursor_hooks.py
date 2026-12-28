@@ -180,7 +180,31 @@ class TestClassifyChangedPaths:
         targets = cursor_validation.classify_changed_paths(
             [".github/workflows/ci.yml"]
         )
-        assert targets == ["make super-linter"]
+        assert targets == [
+            "make check-ci-tool-pins",
+            "make super-linter",
+        ]
+
+    def test_ci_tool_pin_file_triggers_pin_gate(self) -> None:
+        targets = cursor_validation.classify_changed_paths(
+            [".github/ci-tool-versions.env"]
+        )
+        assert "make check-ci-tool-pins" in targets
+
+    def test_ci_tool_pin_consumers_trigger_pin_gate(self) -> None:
+        for path in (
+            "Makefile",
+            "renovate.json",
+            "scripts/check_ci_tool_pins.py",
+            "scripts/fuzz.sh",
+            "scripts/lib/ci-tool-versions.sh",
+            "scripts/lib/ensure-cargo-afl.sh",
+            "scripts/ci-load-tool-versions.sh",
+            "scripts/renovate-post-upgrade-licenses.sh",
+            "scripts/renovate-post-upgrade-deny-skips.sh",
+        ):
+            targets = cursor_validation.classify_changed_paths([path])
+            assert "make check-ci-tool-pins" in targets, path
 
     def test_workflow_and_rust(self) -> None:
         paths = [_RUST_PATH, ".github/workflows/ci.yml"]

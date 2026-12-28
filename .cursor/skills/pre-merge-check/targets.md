@@ -15,7 +15,8 @@ See [agent-workflow.mdc](../../rules/agent-workflow.mdc).
 | `**/*.rs` (except `tests/fuzz/**`, `fuzz/**`) | `make fmt-check clippy`, `make cargo-test` (or scoped crate test); mem/Docker cache changes also `make cargo-test-mem`; cache seal (`vlz-integrity`, redb seals) changes also `make cargo-test-fips204` |
 | `tests/fuzz/fuzz_targets/**`, `tests/fuzz/Cargo.toml`, `fuzz/fuzz_targets/**`, `fuzz/Cargo.toml`, `scripts/check_fuzz_target_parity.py` | `make check-fuzz-target-parity` (see [fuzz-harness-parity.mdc](../../rules/fuzz-harness-parity.mdc)) |
 | `.clusterfuzzlite/**/*.sh` | `make lint-shell` |
-| `Makefile` | `make test-scripts` (structural pytest under `tests/scripts/` asserts recipe shape; `check-fast` alone is not enough) |
+| `Makefile` | `make test-scripts` (structural pytest under `tests/scripts/` asserts recipe shape; `check-fast` alone is not enough); pin-file consumers also `make check-ci-tool-pins` |
+| `.github/ci-tool-versions.env`, `.github/workflows/**`, `renovate.json`, `scripts/lib/ci-tool-versions.sh`, `scripts/lib/ensure-cargo-afl.sh`, `scripts/ci-load-tool-versions.sh`, `scripts/fuzz.sh`, `scripts/renovate-post-upgrade-licenses.sh`, `scripts/renovate-post-upgrade-deny-skips.sh`, `scripts/check_ci_tool_pins.py` | `make check-ci-tool-pins` |
 | `scripts/**/*.py`, `tests/scripts/**` | `make lint-python test-scripts` |
 | `scripts/crates_publish.py`, `scripts/check-crates-publish.sh`, `scripts/cargo-publish-release.sh` | `make check-crates-publish`, `make lint-python test-scripts` |
 | `scripts/**/*.sh` | `make lint-shell`; if the script is a Makefile check leaf that invokes tools, also `make test-scripts` covering quiet-by-default / `VLZ_CHECK_VERBOSE` stderr capture (see `tests/scripts/test_benchmark_gate.py`) |

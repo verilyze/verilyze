@@ -107,6 +107,7 @@ VLZ_COVERAGE_VERBOSE=1 make coverage-quick-python
 | `Cargo.toml`, `Cargo.lock`, `deny.toml` | `make cargo-check-locked`, `make deny-check`, `make check-third-party-licenses`, `make check-sbom` |
 | `pyproject.toml` | `make check-sbom`, `make check-pylock-dev` |
 | `.github/workflows/*.yml` (upload-sarif) | `make sync-upload-sarif-example`, `make check-upload-sarif-example` |
+| `.github/ci-tool-versions.env`, `.github/workflows/**`, `renovate.json`, Makefile setup pins, pin helpers, `scripts/fuzz.sh`, `scripts/check_ci_tool_pins.py` | `make check-ci-tool-pins` |
 | New source files | `make check-headers` |
 | Super-linter paths | `make super-linter` (also before every push) |
 

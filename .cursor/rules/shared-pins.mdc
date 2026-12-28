@@ -1,0 +1,17 @@
+---
+description: Keep shared tool and CI pins on one source file
+globs: ".github/**,scripts/**,tests/scripts/**,Makefile,renovate.json,CONTRIBUTING.md"
+alwaysApply: false
+---
+
+# Shared tool and CI pins
+
+Search for an existing source before adding a version, digest, or tag.
+CI cargo tools and the AFL++ tag live in `.github/ci-tool-versions.env`.
+Consumers read that file or `scripts/lib/ci-tool-versions.sh`. Do not copy
+the current pin into workflows, Makefile, scripts, docs, or tests.
+
+Follow CONTRIBUTING "Shared tool and CI pins". After edits to the pin
+file, workflows, pin helpers, Makefile setup targets, Renovate config,
+fuzz bootstrap, or `scripts/check_ci_tool_pins.py`, run
+`make check-ci-tool-pins`.
