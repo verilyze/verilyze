@@ -25,6 +25,29 @@ FINDING_PACKAGE = "urllib3"
 FINDING_VERSION = "1.26.4"
 
 
+def _production_vlz_bin() -> Path:
+    """Return a vlz binary that queries the real OSV provider.
+
+    ``make coverage-quick`` leaves ``CARGO_TARGET_DIR`` at
+    ``target/llvm-cov``. That tree builds ``vlz`` with the ``testing``
+    feature, which replaces OSV with a mock that returns no findings.
+    Prefer the workspace release or debug binary used by ``make debug``.
+    """
+    env_bin = os.environ.get("VLZ_BIN")
+    if env_bin:
+        candidate = Path(env_bin)
+        if candidate.is_file():
+            return candidate
+    root = repo_root()
+    for candidate in (
+        root / "target" / "release" / "vlz",
+        root / "target" / "debug" / "vlz",
+    ):
+        if candidate.is_file():
+            return candidate
+    return resolve_vlz_bin_for_tests()
+
+
 def _load_json(path: Path) -> dict:
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
@@ -90,7 +113,7 @@ class TestCycloneDxSchema:
     def test_default_scan_bom_with_findings_validates_against_1_7(
         self,
     ) -> None:
-        vlz = resolve_vlz_bin_for_tests()
+        vlz = _production_vlz_bin()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "proj"
             root.mkdir()
@@ -120,7 +143,7 @@ class TestCycloneDxSchema:
             _validator(SCHEMA_1_7).validate(document)
 
     def test_opt_in_1_6_scan_bom_validates_against_1_6(self) -> None:
-        vlz = resolve_vlz_bin_for_tests()
+        vlz = _production_vlz_bin()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "proj"
             root.mkdir()
@@ -145,6 +168,8 @@ class TestCycloneDxSchema:
             )
             document = _load_json(report)
             assert document["specVersion"] == SPEC_1_6
+            vulns = document.get("vulnerabilities") or []
+            assert vulns, "scan BOM must include findings for schema check"
             _validator(SCHEMA_1_6).validate(document)
 
     def test_workspace_sbom_validates_against_1_7(self) -> None:
