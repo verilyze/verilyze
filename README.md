@@ -33,8 +33,9 @@ control of CI exit codes, offline caches, and which providers you trust.
   default instead of silently under-scanning
 - **Reachability and exploitability signals** -- heuristic reachability tiers
   plus CISA KEV and FIRST EPSS; findings stay listed (not auto-suppressed)
-- **SBOM and VEX** -- emit CycloneDX 1.6, SPDX 3.0, and OpenVEX; consume VEX
-  suppressions and scan from an existing SBOM
+- **SBOM and VEX** -- emit CycloneDX 1.6, SPDX 3.0, and OpenVEX, including
+  a scan subject and known dependency graph; consume VEX suppressions and
+  scan from an existing SBOM
 - **Local remediation and editor support** -- `vlz fix` (dry-run or apply) and
   `vlz lsp` for diagnostics
 - **Airgap-ready cache** -- `vlz preload` and `vlz db import` for offline CI

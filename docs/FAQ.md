@@ -106,7 +106,12 @@ unsupported components are skipped with a warning. Empty but valid SBOMs
 complete as transitive coverage with zero packages (exit 0 when no CVEs).
 Malformed or unrecognized JSON exits **4** (`failed_parse`). Embedded BOM
 vulnerability sections are ignored; CVE lookup uses the configured provider.
-Scan **output** SBOMs remain CycloneDX 1.6 and SPDX 3.0 (FR-017). For
+Scan **output** SBOMs remain CycloneDX 1.6 and SPDX 3.0 (FR-017). When the
+scan graph is known, those SBOMs include a scan subject (no purl),
+dependency edges, and `vlz:scope`. `--from-sbom` recovers that graph when
+present. Graph-less third-party SBOMs still omit invented paths. Third-party
+scope is best-effort (`vlz:scope` or CycloneDX `component.scope=optional`).
+Optional graph parse failures keep the pin scan and warn. For
 inventory-only export without CVE matching, use `vlz export-sbom`
 (CycloneDX or SPDX).
 
@@ -237,8 +242,10 @@ Lock-first scans keep graph edges when the lock records them. JSON and
 SARIF emit `scope` (`production`, `development`, `optional`) and
 `dependency_paths` when known. Plain output appends `SCOPE=` and `PATH=`.
 Unknown scope and empty paths are omitted. Go, Gradle lockfiles, Dart
-lock transitives, Maven without a lock, and SBOM input omit invented
-paths.
+lock transitives, and Maven without a lock omit invented paths.
+Graph-less SBOM input also omits invented paths. A vlz SBOM that records
+the graph restores `scope` and `dependency_paths` on `--from-sbom`.
+Recovered `development` scope then applies to `--scope-gate production`.
 
 ### How do I fail CI only on production findings?
 
@@ -288,6 +295,10 @@ KEV/EPSS snapshot TTL is 1 day, so an ephemeral runner fetches current
 provider data. Airgap consumers import a corpus with `vlz db import` and
 add `--offline`. Exit 6 fails the job. `--exit-on-kev` is an opt-in; a
 baseline does not hide a KEV finding (FR-050).
+
+The recipes pin `vlz` 0.17.0. That binary re-scans SBOM pins. Graph and
+`vlz:scope` fields from W6-2 appear only after the installed `vlz`
+includes this work.
 
 An optional baseline uses the previous JSON report for this same released
 SBOM. Finding identity ignores version and path, so do not reuse one
@@ -577,7 +588,8 @@ manifest paths (prefix / exact). Empty paths keep project-wide scope
 
 Yes. `package_from_purl` keeps `?qualifiers` and `#subpath` on the package
 for round-trip fidelity. OSV queries and CVE cache identity still use
-name / version / ecosystem only.
+name / version / ecosystem only. Graph refs use the full purl so qualifier
+variants stay distinct.
 
 ## Advisory ranges (FR-039)
 

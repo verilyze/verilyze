@@ -12,6 +12,11 @@ Human-readable release notes for each version.
 
 ### Added
 
+- **SBOM dependency graph (roadmap W6-2):** CycloneDX and SPDX export
+  emit a scan subject, known dependency edges, and `vlz:scope`.
+  `--from-sbom` recovers graph and scope when the SBOM records them.
+  Graph-less SBOMs still omit invented paths.
+
 - **Dependency graph and scope (roadmap W6-1):** lock-first scans keep
   edges and prod / dev / optional scope. Findings emit `scope` and
   `dependency_paths` when known. `--scope-gate production` counts

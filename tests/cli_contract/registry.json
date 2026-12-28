@@ -541,6 +541,22 @@
       "stdout_forbids": ["No vulnerabilities found."]
     },
     {
+      "id": "sbom-from-sbom-graph-offline",
+      "category": "lock_parse",
+      "language": "sbom",
+      "modes": ["full"],
+      "fixture": "sbom/from-sbom-graph",
+      "args": [
+        "scan",
+        "{fixture}",
+        "--from-sbom",
+        "{fixture}/bom.json",
+        "--offline"
+      ],
+      "expect_exit": [6, 86],
+      "stdout_forbids": ["No vulnerabilities found."]
+    },
+    {
       "id": "sbom-spdx23-offline",
       "category": "lock_parse",
       "language": "sbom",

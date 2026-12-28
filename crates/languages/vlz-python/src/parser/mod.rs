@@ -146,6 +146,7 @@ impl Parser for RequirementsTxtParser {
                     manifest_path,
                     roots,
                     edges,
+                    ..Default::default()
                 });
             }
             let mut graph = graph_from_parsed(parsed, manifest_path);

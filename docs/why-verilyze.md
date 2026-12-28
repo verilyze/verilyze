@@ -75,7 +75,7 @@ pair it with a dedicated tool for those.
 | Homebrew, Scoop, winget, cargo-binstall, pre-commit | Yes |
 | Public-repo proof harness (findings, coverage, time) | Yes |
 | Dependency paths and dev / prod scope | Yes |
-| SBOM dependency graph | Planned (W6-2) |
+| SBOM dependency graph | Yes |
 | Maven resolution without a lock file | Planned (W6-3) |
 | Whole-ecosystem offline database | Planned (W6-4) |
 | Swift, CocoaPods, Hex, Conan, renv | Planned (W7-1) |

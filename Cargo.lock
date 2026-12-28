@@ -3080,6 +3080,7 @@ dependencies = [
  "thiserror",
  "tokio",
  "vlz-db",
+ "vlz-manifest-parser",
  "vlz-remediate",
 ]
 

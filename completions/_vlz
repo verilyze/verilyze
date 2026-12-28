@@ -50,7 +50,7 @@ _arguments "${_arguments_options[@]}" : \
 '--ignore-db=[Override ignore (false-positive) database path]:PATH:_files' \
 '*--scan-exclude-dir=[Exclude directory name from manifest discovery (repeatable)]:DIR:_files -/' \
 '*--lock-file=[Only discover/merge listed Python lock file basenames (repeatable)]:PATH:_files' \
-'*--from-sbom=[Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable)]:PATH:_files' \
+'*--from-sbom=[Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable). Recovers graph and vlz\:scope when present]:PATH:_files' \
 '*--from-vex=[Ingest OpenVEX / CycloneDX analysis as scan suppress input (FR-049; repeatable)]:PATH:_files' \
 '--cache-ttl-secs=[Default TTL in seconds for new cache entries (default\: 432000 = 5 days). Does not change existing entries; use \`vlz db set-ttl\` to update those]:SECS:_default' \
 '--min-score=[Minimum CVSS score to count toward exit code]:SCORE:_default' \
@@ -327,7 +327,7 @@ _arguments "${_arguments_options[@]}" : \
 '--cache-db=[Override cache database path]:PATH:_files' \
 '*--scan-exclude-dir=[Exclude directory name from manifest discovery (repeatable)]:DIR:_files -/' \
 '*--lock-file=[Only discover/merge listed Python lock file basenames (repeatable)]:PATH:_files' \
-'*--from-sbom=[Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable)]:PATH:_files' \
+'*--from-sbom=[Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable). Recovers graph and vlz\:scope when present]:PATH:_files' \
 '--cache-ttl-secs=[Default TTL in seconds for new cache entries (default\: 432000 = 5 days)]:SECS:_default' \
 '--backoff-base=[Base delay in ms for retry backoff (default 100)]:MS:_default' \
 '--backoff-max=[Maximum delay in ms for retry backoff (default 30000)]:MS:_default' \
@@ -359,7 +359,7 @@ _arguments "${_arguments_options[@]}" : \
 '--parallel-resolutions=[Parallel dependency resolution limit (default\: CPU count, max 32)]:N:_default' \
 '*--scan-exclude-dir=[Exclude directory name from manifest discovery (repeatable)]:DIR:_files -/' \
 '*--lock-file=[Only discover/merge listed Python lock file basenames (repeatable)]:PATH:_files' \
-'*--from-sbom=[Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable)]:PATH:_files' \
+'*--from-sbom=[Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable). Recovers graph and vlz\:scope when present]:PATH:_files' \
 '--project-id=[Project ID for report metadata (FR-015a)]:ID:_default' \
 '-c+[Override configuration file location]:PATH:_files' \
 '--config=[Override configuration file location]:PATH:_files' \
@@ -414,7 +414,7 @@ _vlz_commands() {
 'db:Inspect and maintain the vulnerability cache' \
 'fp:Manage false-positive vulnerability markings' \
 'preload:Resolve dependencies and warm the vulnerability cache (FR-021)' \
-'export-sbom:Export inventory SBOM without CVE matching (MOD-008)' \
+'export-sbom:Export inventory SBOM without CVE matching (MOD-008). Emits the known dependency graph when roots or lock edges exist' \
 'help:Open the full manual page' \
 'generate-completions:Generate shell completion scripts' \
     )

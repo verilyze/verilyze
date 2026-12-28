@@ -25,8 +25,10 @@ pub use declarations::{
 };
 pub use graph::{
     DependencyEdge, DependencyScope, GraphRoot, MAX_DEPENDENCY_PATHS,
-    PackageGraphView, PathHop, ResolvedGraph, classify_package,
-    match_root_to_resolved, packages_equivalent, resolve_roots,
+    PackageGraphView, PathHop, ResolvedGraph, VLZ_SBOM_SUBJECT_BOM_REF,
+    VLZ_SBOM_SUBJECT_SPDX_ID, VLZ_SCOPE_COMMENT_PREFIX, VLZ_SCOPE_PROPERTY,
+    classify_package, match_root_to_resolved, packages_equivalent,
+    resolve_roots,
 };
 pub use line_scan::{
     LockStanza, scan_toml_lock_stanzas, scan_toml_section_deps,
@@ -265,8 +267,9 @@ pub fn with_resolved_graph(
         result.graph.edges = parse_graph.edges.clone();
     }
     result.graph.warnings.extend(warnings);
-    result.graph.scope_hints =
-        resolve_roots(&result.graph.scope_hints, &result.packages);
+    let mut hints = parse_graph.scope_hints.clone();
+    hints.extend(result.graph.scope_hints.iter().cloned());
+    result.graph.scope_hints = resolve_roots(&hints, &result.packages);
     result
 }
 
@@ -309,6 +312,9 @@ pub struct DependencyGraph {
 
     /// Parent -> child edges known at parse time (W6-1).
     pub edges: Vec<DependencyEdge>,
+
+    /// Parse-time scopes that must not invent dependency paths (W6-2).
+    pub scope_hints: Vec<GraphRoot>,
 }
 
 /// Trait for parsing a manifest file into a dependency graph.
@@ -607,5 +613,45 @@ mod tests {
         let err =
             require_transitive_or_fallback(&graph, &ctx, None).unwrap_err();
         assert!(err.to_string().contains(FR_022_TRANSITIVE_ERROR_MESSAGE));
+    }
+
+    #[test]
+    fn with_resolved_graph_merges_parse_scope_hints() {
+        let hint_pkg = vlz_db::Package {
+            name: "spring-core".to_string(),
+            version: "5.0.5".to_string(),
+            ecosystem: Some("Maven".to_string()),
+            ..Default::default()
+        };
+        let parse_graph = DependencyGraph {
+            packages: vec![hint_pkg.clone()],
+            scope_hints: vec![GraphRoot {
+                package: hint_pkg.clone(),
+                scope: DependencyScope::Production,
+            }],
+            ..Default::default()
+        };
+        let resolved = ResolveResult {
+            packages: vec![hint_pkg.clone()],
+            depth: ResolutionDepth::Transitive,
+            ..Default::default()
+        };
+        let merged = with_resolved_graph(
+            resolved,
+            &parse_graph,
+            Vec::new(),
+            Vec::new(),
+        );
+        assert_eq!(merged.graph.scope_hints.len(), 1);
+        assert_eq!(
+            merged.graph.scope_hints[0].scope,
+            DependencyScope::Production
+        );
+        let view = merged.graph.view_for(&hint_pkg);
+        assert_eq!(view.scope, DependencyScope::Production);
+        assert!(
+            view.dependency_paths.is_empty(),
+            "scope hints must not invent paths"
+        );
     }
 }

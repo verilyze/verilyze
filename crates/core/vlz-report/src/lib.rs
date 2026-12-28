@@ -7,6 +7,7 @@
 mod baseline;
 mod gitlab;
 mod markdown;
+mod sbom_graph;
 mod vex;
 mod vex_ingest;
 
@@ -654,6 +655,8 @@ pub struct ReportData {
         std::collections::HashMap<Package, Vec<serde_json::Value>>,
     /// New / known state per CVE when `--baseline` is active (FR-050).
     pub baseline: Option<BaselineMarks>,
+    /// Retained lock / SBOM graph for CycloneDX and SPDX export (W6-2).
+    pub resolved_graph: vlz_manifest_parser::ResolvedGraph,
 }
 
 impl ReportData {
@@ -685,6 +688,7 @@ impl ReportData {
             provider_fetch_failed: self.provider_fetch_failed,
             raw_vulns_by_package: self.raw_vulns_by_package.clone(),
             baseline: self.baseline.clone(),
+            resolved_graph: self.resolved_graph.clone(),
         }
     }
 
@@ -1413,19 +1417,33 @@ impl Reporter for CycloneDxReporter {
             .unwrap_or_else(|| {
                 data.findings.iter().map(|f| &f.package).collect::<Vec<_>>()
             });
-        let components: Vec<serde_json::Value> = packages
+        let graph_emit = sbom_graph::build_sbom_graph_emit(data, &packages);
+        let mut components: Vec<serde_json::Value> = packages
             .iter()
             .map(|p| {
                 let bom_ref = purl_for_package(p);
-                serde_json::json!({
+                let mut component = serde_json::json!({
                     "type": "library",
                     "name": p.name,
                     "version": p.version,
                     "bom-ref": bom_ref,
                     "purl": bom_ref
-                })
+                });
+                if let Some(props) =
+                    sbom_graph::cyclonedx_scope_properties(&graph_emit, p)
+                    && let Some(obj) = component.as_object_mut()
+                {
+                    obj.insert("properties".to_string(), props);
+                }
+                component
             })
             .collect();
+        components.sort_by(|a, b| {
+            a["bom-ref"]
+                .as_str()
+                .unwrap_or("")
+                .cmp(b["bom-ref"].as_str().unwrap_or(""))
+        });
         let statements = if data.emit_vex {
             derive_vex_statements(
                 &data.findings,
@@ -1547,7 +1565,14 @@ impl Reporter for CycloneDxReporter {
                 "value": pid
             }]);
         }
-        let bom = serde_json::json!({
+        if graph_emit.emit {
+            metadata["component"] = serde_json::json!({
+                "type": "application",
+                "name": graph_emit.subject_name,
+                "bom-ref": vlz_manifest_parser::VLZ_SBOM_SUBJECT_BOM_REF
+            });
+        }
+        let mut bom = serde_json::json!({
             "bomFormat": "CycloneDX",
             "specVersion": "1.6",
             "version": 1,
@@ -1555,6 +1580,16 @@ impl Reporter for CycloneDxReporter {
             "components": components,
             "vulnerabilities": vulnerabilities
         });
+        if graph_emit.emit
+            && let Some(obj) = bom.as_object_mut()
+        {
+            obj.insert(
+                "dependencies".to_string(),
+                serde_json::Value::Array(sbom_graph::cyclonedx_dependencies(
+                    &graph_emit,
+                )),
+            );
+        }
         let s = serde_json::to_string_pretty(&bom)?;
         writeln!(w, "{}", s).map_err(ReportError::Io)?;
         w.flush()?;
@@ -1704,19 +1739,37 @@ impl Reporter for SpdxReporter {
             .unwrap_or_else(|| {
                 data.findings.iter().map(|f| &f.package).collect::<Vec<_>>()
             });
-        let pkg_elements: Vec<serde_json::Value> = packages
+        let graph_emit = sbom_graph::build_sbom_graph_emit(data, &packages);
+        let mut pkg_elements: Vec<serde_json::Value> = packages
             .iter()
             .map(|p| {
                 let sid = spdx_id_pkg(p);
-                serde_json::json!({
+                let mut element = serde_json::json!({
                     "@type": "Package",
                     "spdxId": sid,
                     "name": p.name,
                     "versionInfo": p.version,
                     "packageUrl": purl_for_package(p)
-                })
+                });
+                if let Some(comment) =
+                    sbom_graph::spdx_scope_comment(&graph_emit, p)
+                    && let Some(obj) = element.as_object_mut()
+                {
+                    obj.insert(
+                        "comment".to_string(),
+                        serde_json::Value::String(comment),
+                    );
+                }
+                element
             })
             .collect();
+        if graph_emit.emit {
+            pkg_elements.push(serde_json::json!({
+                "@type": "Package",
+                "spdxId": vlz_manifest_parser::VLZ_SBOM_SUBJECT_SPDX_ID,
+                "name": graph_emit.subject_name
+            }));
+        }
         let vuln_elements: Vec<serde_json::Value> = data
             .findings
             .iter()
@@ -1749,7 +1802,7 @@ impl Reporter for SpdxReporter {
                 })
             })
             .collect();
-        let relationships: Vec<serde_json::Value> = data
+        let mut relationships: Vec<serde_json::Value> = data
             .findings
             .iter()
             .flat_map(|finding| {
@@ -1777,8 +1830,6 @@ impl Reporter for SpdxReporter {
                 })
             })
             .collect();
-        let elements: Vec<serde_json::Value> =
-            pkg_elements.into_iter().chain(vuln_elements).collect();
         let doc_id = format!(
             "urn:spdx.dev:doc-{}",
             std::time::SystemTime::now()
@@ -1786,6 +1837,69 @@ impl Reporter for SpdxReporter {
                 .unwrap()
                 .as_secs()
         );
+        if graph_emit.emit {
+            relationships.push(serde_json::json!({
+                "@type": "Relationship",
+                "relationshipType": "describes",
+                "from": doc_id,
+                "to": [vlz_manifest_parser::VLZ_SBOM_SUBJECT_SPDX_ID]
+            }));
+            let subject_children: Vec<String> = graph_emit
+                .subject_depends_on
+                .iter()
+                .filter_map(|purl| {
+                    packages.iter().find(|p| purl_for_package(p) == *purl)
+                })
+                .map(|p| spdx_id_pkg(p))
+                .collect();
+            if !subject_children.is_empty() {
+                relationships.push(serde_json::json!({
+                    "@type": "Relationship",
+                    "relationshipType": "dependsOn",
+                    "from": vlz_manifest_parser::VLZ_SBOM_SUBJECT_SPDX_ID,
+                    "to": subject_children
+                }));
+            }
+            for (from_purl, child_purls) in &graph_emit.library_depends_on {
+                let Some(from_pkg) = packages
+                    .iter()
+                    .find(|p| purl_for_package(p) == *from_purl)
+                else {
+                    continue;
+                };
+                let to: Vec<String> = child_purls
+                    .iter()
+                    .filter_map(|purl| {
+                        packages.iter().find(|p| purl_for_package(p) == *purl)
+                    })
+                    .map(|p| spdx_id_pkg(p))
+                    .collect();
+                relationships.push(serde_json::json!({
+                    "@type": "Relationship",
+                    "relationshipType": "dependsOn",
+                    "from": spdx_id_pkg(from_pkg),
+                    "to": to
+                }));
+            }
+        }
+        relationships.sort_by(|a, b| {
+            let key = |v: &serde_json::Value| {
+                (
+                    v["relationshipType"].as_str().unwrap_or("").to_string(),
+                    v["from"].as_str().unwrap_or("").to_string(),
+                    v["to"].to_string(),
+                )
+            };
+            key(a).cmp(&key(b))
+        });
+        let mut elements: Vec<serde_json::Value> =
+            pkg_elements.into_iter().chain(vuln_elements).collect();
+        elements.sort_by(|a, b| {
+            a["spdxId"]
+                .as_str()
+                .unwrap_or("")
+                .cmp(b["spdxId"].as_str().unwrap_or(""))
+        });
         let mut spdx = serde_json::json!({
             "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
             "@type": "SpdxDocument",
@@ -1798,6 +1912,11 @@ impl Reporter for SpdxReporter {
             "element": elements,
             "relationship": relationships
         });
+        if graph_emit.emit {
+            spdx["rootElement"] = serde_json::json!(
+                vlz_manifest_parser::VLZ_SBOM_SUBJECT_SPDX_ID
+            );
+        }
         if let Some(ref pid) = data.project_id {
             spdx["projectId"] = serde_json::json!(pid);
         }
@@ -2322,7 +2441,26 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         }
+    }
+
+    #[test]
+    fn report_data_carries_resolved_graph() {
+        let mut data = sample_report_data_empty();
+        data.resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: Package {
+                    name: "foo".to_string(),
+                    version: "1.0".to_string(),
+                    ..Default::default()
+                },
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            });
+        assert_eq!(data.resolved_graph.roots.len(), 1);
+        let copied = data.with_findings(Vec::new());
+        assert_eq!(copied.resolved_graph.roots.len(), 1);
     }
 
     fn sample_report_data_one_finding() -> ReportData {
@@ -2374,6 +2512,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         }
     }
 
@@ -2409,6 +2548,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         }
     }
 
@@ -2468,6 +2608,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         }
     }
 
@@ -2534,6 +2675,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         assert!(data.has_degraded_coverage());
         assert!(!data.is_analysis_incomplete());
@@ -2576,6 +2718,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         assert!(data.has_degraded_coverage());
         assert!(data.is_analysis_incomplete());
@@ -2608,6 +2751,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         let mut buf = Vec::new();
         DefaultReporter::new()
@@ -3083,6 +3227,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         let mut buf = Vec::new();
         HtmlReporter::new()
@@ -3164,6 +3309,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         let mut buf = Vec::new();
         SarifReporter::new()
@@ -3252,6 +3398,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         let mut buf = Vec::new();
         SarifReporter::new()
@@ -3337,6 +3484,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         let mut buf = Vec::new();
         SarifReporter::new()
@@ -3451,6 +3599,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         let mut buf = Vec::new();
         CycloneDxReporter::new()
@@ -3544,6 +3693,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         let mut buf = Vec::new();
         CycloneDxReporter::new()
@@ -3588,6 +3738,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         let mut buf = Vec::new();
         CycloneDxReporter::new()
@@ -3634,6 +3785,7 @@ mod tests {
                 provider_fetch_failed: false,
                 raw_vulns_by_package: std::collections::HashMap::new(),
                 baseline: None,
+                resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
             };
             let mut buf = Vec::new();
             CycloneDxReporter::new()
@@ -3696,6 +3848,7 @@ mod tests {
                 provider_fetch_failed: false,
                 raw_vulns_by_package: std::collections::HashMap::new(),
                 baseline: None,
+                resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
             };
             let mut buf = Vec::new();
             SpdxReporter::new()
@@ -3760,6 +3913,7 @@ mod tests {
             provider_fetch_failed: false,
             raw_vulns_by_package: std::collections::HashMap::new(),
             baseline: None,
+            resolved_graph: vlz_manifest_parser::ResolvedGraph::default(),
         };
         let mut buf = Vec::new();
         SpdxReporter::new()
@@ -3830,11 +3984,10 @@ mod tests {
             .count();
         assert_eq!(vuln_count, 1);
         let rels = parsed.get("relationship").unwrap().as_array().unwrap();
-        assert!(!rels.is_empty());
-        assert_eq!(
-            rels[0].get("relationshipType").unwrap(),
-            "hasAssociatedVulnerability"
-        );
+        assert!(rels.iter().any(|r| {
+            r.get("relationshipType").and_then(|t| t.as_str())
+                == Some("hasAssociatedVulnerability")
+        }));
     }
 
     #[tokio::test]
@@ -3974,5 +4127,302 @@ mod tests {
             .await
             .unwrap_err();
         assert!(err.to_string().contains("product_id"));
+    }
+
+    fn graph_pkg(name: &str, version: &str) -> Package {
+        Package {
+            name: name.to_string(),
+            version: version.to_string(),
+            ecosystem: Some(CRATES_IO_ECOSYSTEM.to_string()),
+            ..Default::default()
+        }
+    }
+
+    fn sample_report_data_with_lock_graph() -> ReportData {
+        let parent = graph_pkg("serde", "1.0.2");
+        let child = graph_pkg("libc", "0.2.0");
+        let unknown = graph_pkg("orphan", "9.9.9");
+        let mut data = sample_report_data_empty();
+        data.all_packages = Some(vec![parent.clone(), child.clone(), unknown]);
+        data.project_id = Some("demo".to_string());
+        data.resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: parent.clone(),
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            });
+        data.resolved_graph
+            .edges
+            .push(vlz_manifest_parser::DependencyEdge {
+                from: parent,
+                to: child,
+            });
+        data
+    }
+
+    fn sample_report_data_with_roots_only() -> ReportData {
+        let root = graph_pkg("serde", "1.0.2");
+        let unknown = graph_pkg("transitive", "0.1.0");
+        let mut data = sample_report_data_empty();
+        data.all_packages = Some(vec![root.clone(), unknown]);
+        data.project_id = Some("demo".to_string());
+        data.resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: root,
+                scope: vlz_manifest_parser::DependencyScope::Development,
+            });
+        data
+    }
+
+    async fn render_cyclonedx(data: &ReportData) -> serde_json::Value {
+        let mut buf = Vec::new();
+        CycloneDxReporter::new()
+            .render_to_writer(data, &mut buf)
+            .await
+            .unwrap();
+        serde_json::from_str(String::from_utf8(buf).unwrap().trim()).unwrap()
+    }
+
+    async fn render_spdx(data: &ReportData) -> serde_json::Value {
+        let mut buf = Vec::new();
+        SpdxReporter::new()
+            .render_to_writer(data, &mut buf)
+            .await
+            .unwrap();
+        serde_json::from_str(String::from_utf8(buf).unwrap().trim()).unwrap()
+    }
+
+    #[tokio::test]
+    async fn cyclonedx_emits_subject_and_root_depends_on_without_lock_edges() {
+        let parsed =
+            render_cyclonedx(&sample_report_data_with_roots_only()).await;
+        let subject = &parsed["metadata"]["component"];
+        assert_eq!(subject["bom-ref"], "vlz:subject");
+        assert_eq!(subject["name"], "demo");
+        assert!(subject.get("purl").is_none());
+        let deps = parsed["dependencies"].as_array().expect("dependencies");
+        let subject_dep = deps
+            .iter()
+            .find(|d| d["ref"] == "vlz:subject")
+            .expect("subject dependency");
+        let depends = subject_dep["dependsOn"].as_array().unwrap();
+        assert!(depends.iter().any(|r| r == "pkg:cargo/serde@1.0.2"));
+        let serde_dep = deps
+            .iter()
+            .find(|d| d["ref"] == "pkg:cargo/serde@1.0.2")
+            .expect("root leaf");
+        assert_eq!(serde_dep["dependsOn"].as_array().unwrap().len(), 0);
+        assert!(
+            deps.iter()
+                .all(|d| d["ref"] != "pkg:cargo/transitive@0.1.0"),
+            "unknown graph membership must omit dependencies entries: {deps:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn cyclonedx_emits_library_edges_and_scope() {
+        let parsed =
+            render_cyclonedx(&sample_report_data_with_lock_graph()).await;
+        let deps = parsed["dependencies"].as_array().expect("dependencies");
+        let serde_dep = deps
+            .iter()
+            .find(|d| d["ref"] == "pkg:cargo/serde@1.0.2")
+            .expect("parent");
+        assert!(
+            serde_dep["dependsOn"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r == "pkg:cargo/libc@0.2.0")
+        );
+        let libc_dep = deps
+            .iter()
+            .find(|d| d["ref"] == "pkg:cargo/libc@0.2.0")
+            .expect("leaf");
+        assert_eq!(libc_dep["dependsOn"].as_array().unwrap().len(), 0);
+        assert!(
+            deps.iter().all(|d| d["ref"] != "pkg:cargo/orphan@9.9.9"),
+            "mixed graph must omit unknown packages: {deps:?}"
+        );
+        let serde = parsed["components"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == "serde")
+            .unwrap();
+        let props = serde["properties"].as_array().expect("scope property");
+        assert!(props.iter().any(|p| {
+            p["name"] == "vlz:scope" && p["value"] == "production"
+        }));
+        let orphan = parsed["components"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == "orphan")
+            .unwrap();
+        assert!(orphan.get("properties").is_none());
+        let refs: Vec<&str> =
+            deps.iter().filter_map(|d| d["ref"].as_str()).collect();
+        let mut sorted = refs.clone();
+        sorted.sort();
+        assert_eq!(refs, sorted);
+    }
+
+    #[tokio::test]
+    async fn cyclonedx_omits_graph_when_no_roots_or_edges() {
+        let mut data = sample_report_data_empty();
+        data.all_packages = Some(vec![graph_pkg("solo", "1.0.0")]);
+        let parsed = render_cyclonedx(&data).await;
+        assert!(parsed.get("dependencies").is_none());
+        assert!(parsed["metadata"].get("component").is_none());
+    }
+
+    #[tokio::test]
+    async fn spdx_emits_describes_depends_on_and_scope_comment() {
+        let parsed = render_spdx(&sample_report_data_with_lock_graph()).await;
+        assert_eq!(parsed["rootElement"], "urn:spdx.dev:pkg-vlz-subject");
+        let rels = parsed["relationship"].as_array().unwrap();
+        assert!(rels.iter().any(|r| {
+            r["relationshipType"] == "describes"
+                && r["from"] == parsed["spdxId"]
+        }));
+        assert!(rels.iter().any(|r| {
+            r["relationshipType"] == "dependsOn"
+                && r["from"] == "urn:spdx.dev:pkg-vlz-subject"
+        }));
+        assert!(rels.iter().any(|r| {
+            r["relationshipType"] == "dependsOn"
+                && r["from"].as_str().is_some_and(|s| s.contains("serde"))
+        }));
+        let elements = parsed["element"].as_array().unwrap();
+        let serde = elements
+            .iter()
+            .find(|e| e["name"] == "serde")
+            .expect("serde package");
+        assert_eq!(serde["comment"], "vlz:scope=production");
+        let subject = elements
+            .iter()
+            .find(|e| e["spdxId"] == "urn:spdx.dev:pkg-vlz-subject")
+            .expect("subject");
+        assert!(subject.get("packageUrl").is_none());
+    }
+
+    #[tokio::test]
+    async fn cyclonedx_omits_parent_when_child_missing_from_inventory() {
+        let parent = graph_pkg("serde", "1.0.2");
+        let missing = graph_pkg("libc", "0.2.0");
+        let mut data = sample_report_data_empty();
+        data.all_packages = Some(vec![parent.clone()]);
+        data.project_id = Some("demo".to_string());
+        data.resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: parent.clone(),
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            });
+        data.resolved_graph
+            .edges
+            .push(vlz_manifest_parser::DependencyEdge {
+                from: parent,
+                to: missing,
+            });
+        let parsed = render_cyclonedx(&data).await;
+        let deps = parsed["dependencies"].as_array().expect("dependencies");
+        assert!(
+            deps.iter().all(|d| d["ref"] != "pkg:cargo/serde@1.0.2"),
+            "incomplete parent must stay out of dependencies: {deps:?}"
+        );
+        let subject = deps
+            .iter()
+            .find(|d| d["ref"] == "vlz:subject")
+            .expect("subject");
+        assert!(
+            subject["dependsOn"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r == "pkg:cargo/serde@1.0.2")
+        );
+    }
+
+    #[test]
+    fn sbom_subject_name_falls_back_to_root_basename_or_scan() {
+        let mut data = sample_report_data_empty();
+        data.project_id = Some("   ".to_string());
+        data.root_path = Some(std::path::PathBuf::from("/tmp/demo-app"));
+        assert_eq!(crate::sbom_graph::sbom_subject_name(&data), "demo-app");
+        data.root_path = None;
+        assert_eq!(crate::sbom_graph::sbom_subject_name(&data), "scan");
+    }
+
+    #[test]
+    fn sbom_graph_skips_ambiguous_self_and_missing_endpoints() {
+        let serde = graph_pkg("serde", "1.0.2");
+        let libc = graph_pkg("libc", "0.2.0");
+        let missing = graph_pkg("ghost", "0.0.1");
+        let packages = [&serde, &serde, &libc];
+        let mut data = sample_report_data_empty();
+        data.project_id = Some("demo".to_string());
+        data.resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: missing.clone(),
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            });
+        data.resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: libc.clone(),
+                scope: vlz_manifest_parser::DependencyScope::Unknown,
+            });
+        data.resolved_graph
+            .edges
+            .push(vlz_manifest_parser::DependencyEdge {
+                from: serde.clone(),
+                to: serde.clone(),
+            });
+        data.resolved_graph
+            .edges
+            .push(vlz_manifest_parser::DependencyEdge {
+                from: missing,
+                to: libc.clone(),
+            });
+        data.resolved_graph
+            .edges
+            .push(vlz_manifest_parser::DependencyEdge {
+                from: libc.clone(),
+                to: libc.clone(),
+            });
+        let emit = crate::sbom_graph::build_sbom_graph_emit(&data, &packages);
+        assert!(emit.emit);
+        assert!(
+            emit.library_depends_on
+                .get("pkg:cargo/libc@0.2.0")
+                .is_some_and(|deps| deps.is_empty()),
+            "self-edge parent stays a known leaf: {:?}",
+            emit.library_depends_on
+        );
+        assert!(
+            !emit
+                .library_depends_on
+                .contains_key("pkg:cargo/serde@1.0.2"),
+            "ambiguous inventory refs must not emit: {:?}",
+            emit.library_depends_on
+        );
+
+        let mut empty = sample_report_data_empty();
+        empty
+            .resolved_graph
+            .roots
+            .push(vlz_manifest_parser::GraphRoot {
+                package: graph_pkg("gone", "1.0.0"),
+                scope: vlz_manifest_parser::DependencyScope::Production,
+            });
+        let skipped = crate::sbom_graph::build_sbom_graph_emit(
+            &empty,
+            &[&graph_pkg("solo", "1.0.0")],
+        );
+        assert!(!skipped.emit);
     }
 }

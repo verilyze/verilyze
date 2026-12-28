@@ -11,6 +11,18 @@ use vlz_db::{NUGET_ECOSYSTEM, PYPI_ECOSYSTEM, Package};
 /// Maximum shortest paths retained per package (NFR-024).
 pub const MAX_DEPENDENCY_PATHS: usize = 8;
 
+/// CycloneDX `bom-ref` / `dependencies.ref` for the scan subject (W6-2).
+pub const VLZ_SBOM_SUBJECT_BOM_REF: &str = "vlz:subject";
+
+/// SPDX 3.0 subject package id for the scan subject (W6-2).
+pub const VLZ_SBOM_SUBJECT_SPDX_ID: &str = "urn:spdx.dev:pkg-vlz-subject";
+
+/// CycloneDX property and SPDX comment name for recovered scope (W6-2).
+pub const VLZ_SCOPE_PROPERTY: &str = "vlz:scope";
+
+/// SPDX comment prefix for `vlz:scope=<token>` (W6-2).
+pub const VLZ_SCOPE_COMMENT_PREFIX: &str = "vlz:scope=";
+
 /// Finding / package scope derived from lock-graph roots (W6-1).
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default,
@@ -158,6 +170,17 @@ impl ResolvedGraph {
         }
         view
     }
+
+    /// Scope for `package` without enumerating dependency paths (W6-2).
+    pub fn scope_for(&self, package: &Package) -> DependencyScope {
+        let mut scope = classify_scope(package, &self.roots, &self.edges);
+        for hint in &self.scope_hints {
+            if packages_equivalent(&hint.package, package) {
+                scope = scope.merge(hint.scope);
+            }
+        }
+        scope
+    }
 }
 
 type PackageKey = (Option<String>, String, String);
@@ -233,21 +256,7 @@ pub fn classify_package(
         return PackageGraphView::default();
     }
 
-    let mut adj: HashMap<PackageKey, Vec<Package>> = HashMap::new();
-    for edge in edges {
-        adj.entry(pkg_key(&edge.from))
-            .or_default()
-            .push(edge.to.clone());
-    }
-    for children in adj.values_mut() {
-        children.sort_by(|a, b| {
-            a.name
-                .cmp(&b.name)
-                .then(a.version.cmp(&b.version))
-                .then(a.ecosystem.cmp(&b.ecosystem))
-        });
-        children.dedup();
-    }
+    let adj = adjacency(edges);
 
     let target = pkg_key(package);
     let mut scope = DependencyScope::Unknown;
@@ -274,6 +283,74 @@ pub fn classify_package(
         scope,
         dependency_paths: paths,
     }
+}
+
+fn adjacency(edges: &[DependencyEdge]) -> HashMap<PackageKey, Vec<Package>> {
+    let mut adj: HashMap<PackageKey, Vec<Package>> = HashMap::new();
+    for edge in edges {
+        adj.entry(pkg_key(&edge.from))
+            .or_default()
+            .push(edge.to.clone());
+    }
+    for children in adj.values_mut() {
+        children.sort_by(|a, b| {
+            a.name
+                .cmp(&b.name)
+                .then(a.version.cmp(&b.version))
+                .then(a.ecosystem.cmp(&b.ecosystem))
+        });
+        children.dedup();
+    }
+    adj
+}
+
+fn classify_scope(
+    package: &Package,
+    roots: &[GraphRoot],
+    edges: &[DependencyEdge],
+) -> DependencyScope {
+    if roots.is_empty() && edges.is_empty() {
+        return DependencyScope::Unknown;
+    }
+    let adj = adjacency(edges);
+    let target = pkg_key(package);
+    let mut scope = DependencyScope::Unknown;
+    for root in roots {
+        if reachable(&root.package, &target, &adj) {
+            scope = scope.merge(root.scope);
+        }
+    }
+    scope
+}
+
+fn reachable(
+    start: &Package,
+    target: &PackageKey,
+    adj: &HashMap<PackageKey, Vec<Package>>,
+) -> bool {
+    let start_key = pkg_key(start);
+    if &start_key == target {
+        return true;
+    }
+    let mut seen = HashSet::new();
+    seen.insert(start_key.clone());
+    let mut queue = VecDeque::new();
+    queue.push_back(start_key);
+    while let Some(node) = queue.pop_front() {
+        let Some(children) = adj.get(&node) else {
+            continue;
+        };
+        for child in children {
+            let child_key = pkg_key(child);
+            if &child_key == target {
+                return true;
+            }
+            if seen.insert(child_key.clone()) {
+                queue.push_back(child_key);
+            }
+        }
+    }
+    false
 }
 
 fn shortest_paths(
@@ -612,6 +689,39 @@ mod tests {
         ];
         let mapped = resolve_roots(&roots, &resolved);
         assert_eq!(mapped[0].package.version, "4.17.21");
+    }
+
+    #[test]
+    fn scope_for_matches_view_scope_without_enumerating_paths() {
+        let graph = ResolvedGraph {
+            roots: vec![root("app", "1.0.0", DependencyScope::Production)],
+            edges: vec![
+                edge(("app", "1.0.0"), ("mid", "1.0.0")),
+                edge(("mid", "1.0.0"), ("leaf", "1.0.0")),
+            ],
+            scope_hints: vec![root(
+                "hinted",
+                "2.0.0",
+                DependencyScope::Development,
+            )],
+            ..Default::default()
+        };
+        assert_eq!(
+            graph.scope_for(&pkg("leaf", "1.0.0")),
+            graph.view_for(&pkg("leaf", "1.0.0")).scope
+        );
+        assert_eq!(
+            graph.scope_for(&pkg("app", "1.0.0")),
+            DependencyScope::Production
+        );
+        assert_eq!(
+            graph.scope_for(&pkg("hinted", "2.0.0")),
+            DependencyScope::Development
+        );
+        assert_eq!(
+            graph.scope_for(&pkg("other", "1.0.0")),
+            DependencyScope::Unknown
+        );
     }
 
     #[test]

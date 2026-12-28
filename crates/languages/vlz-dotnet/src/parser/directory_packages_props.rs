@@ -175,6 +175,7 @@ pub fn graph_with_central_package_versions(
         manifest_path: graph.manifest_path.clone(),
         roots: graph.roots.clone(),
         edges: graph.edges.clone(),
+        scope_hints: graph.scope_hints.clone(),
     }
 }
 

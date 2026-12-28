@@ -40,6 +40,43 @@ def test_normalize_spdx_replaces_doc_id_and_created() -> None:
     assert out["creationInfo"]["created"] == SBOM_METADATA_TIMESTAMP
 
 
+def test_normalize_spdx_rewrites_describes_document_id() -> None:
+    old_id = "urn:spdx.dev:doc-1783317726"
+    data = {
+        "spdxId": old_id,
+        "creationInfo": {"created": "3996-07-06T06:02:06Z"},
+        "element": [],
+        "relationship": [
+            {
+                "relationshipType": "describes",
+                "from": old_id,
+                "to": ["urn:spdx.dev:pkg-vlz-subject"],
+            }
+        ],
+        "rootElement": "urn:spdx.dev:pkg-vlz-subject",
+    }
+    out = normalize_spdx(data)
+    assert out["spdxId"] == SBOM_SPDX_DOC_ID
+    assert out["relationship"][0]["from"] == SBOM_SPDX_DOC_ID
+    assert out["relationship"][0]["to"] == ["urn:spdx.dev:pkg-vlz-subject"]
+    assert out["rootElement"] == "urn:spdx.dev:pkg-vlz-subject"
+
+
+def test_normalize_spdx_rewrites_relationship_to_document_id() -> None:
+    old_id = "urn:spdx.dev:doc-volatile"
+    data = {
+        "spdxId": old_id,
+        "creationInfo": {"created": "3996-07-06T06:02:06Z"},
+        "relationship": [
+            {"relationshipType": "describedBy", "from": "SPDXRef-pkg", "to": old_id},
+            {"relationshipType": "describedBy", "from": "SPDXRef-pkg", "to": [old_id]},
+        ],
+    }
+    out = normalize_spdx(data)
+    assert out["relationship"][0]["to"] == SBOM_SPDX_DOC_ID
+    assert out["relationship"][1]["to"] == [SBOM_SPDX_DOC_ID]
+
+
 def test_normalize_spdx_replaces_relationship_annotation_dates() -> None:
     data = {
         "spdxId": "urn:spdx.dev:doc-volatile",

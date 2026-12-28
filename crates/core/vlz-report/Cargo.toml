@@ -20,6 +20,7 @@ description = "Reporting trait for verilyze -- renders JSON, SARIF, HTML, etc."
 async-trait.workspace = true
 thiserror.workspace = true
 vlz-db.workspace = true
+vlz-manifest-parser.workspace = true
 vlz-remediate.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true

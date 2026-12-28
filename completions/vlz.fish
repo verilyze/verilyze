@@ -37,7 +37,7 @@ complete -c vlz -n "__fish_vlz_needs_command" -f -a "config" -d 'Show or set con
 complete -c vlz -n "__fish_vlz_needs_command" -f -a "db" -d 'Inspect and maintain the vulnerability cache'
 complete -c vlz -n "__fish_vlz_needs_command" -f -a "fp" -d 'Manage false-positive vulnerability markings'
 complete -c vlz -n "__fish_vlz_needs_command" -f -a "preload" -d 'Resolve dependencies and warm the vulnerability cache (FR-021)'
-complete -c vlz -n "__fish_vlz_needs_command" -f -a "export-sbom" -d 'Export inventory SBOM without CVE matching (MOD-008)'
+complete -c vlz -n "__fish_vlz_needs_command" -f -a "export-sbom" -d 'Export inventory SBOM without CVE matching (MOD-008). Emits the known dependency graph when roots or lock edges exist'
 complete -c vlz -n "__fish_vlz_needs_command" -f -a "help" -d 'Open the full manual page'
 complete -c vlz -n "__fish_vlz_needs_command" -f -a "generate-completions" -d 'Generate shell completion scripts'
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -s f -l format -d 'Output format (plain, json, sarif, cyclonedx, spdx, openvex, markdown, gitlab)' -r -f -a "plain\t''
@@ -58,7 +58,7 @@ complete -c vlz -n "__fish_vlz_using_subcommand scan" -l cache-db -d 'Override c
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l ignore-db -d 'Override ignore (false-positive) database path' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l scan-exclude-dir -d 'Exclude directory name from manifest discovery (repeatable)' -r -f -a "(__fish_complete_directories)"
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l lock-file -d 'Only discover/merge listed Python lock file basenames (repeatable)' -r -F
-complete -c vlz -n "__fish_vlz_using_subcommand scan" -l from-sbom -d 'Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable)' -r -F
+complete -c vlz -n "__fish_vlz_using_subcommand scan" -l from-sbom -d 'Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable). Recovers graph and vlz:scope when present' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l from-vex -d 'Ingest OpenVEX / CycloneDX analysis as scan suppress input (FR-049; repeatable)' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l cache-ttl-secs -d 'Default TTL in seconds for new cache entries (default: 432000 = 5 days). Does not change existing entries; use `vlz db set-ttl` to update those' -r
 complete -c vlz -n "__fish_vlz_using_subcommand scan" -l min-score -d 'Minimum CVSS score to count toward exit code' -r
@@ -208,7 +208,7 @@ complete -c vlz -n "__fish_vlz_using_subcommand preload" -l parallel-resolutions
 complete -c vlz -n "__fish_vlz_using_subcommand preload" -l cache-db -d 'Override cache database path' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand preload" -l scan-exclude-dir -d 'Exclude directory name from manifest discovery (repeatable)' -r -f -a "(__fish_complete_directories)"
 complete -c vlz -n "__fish_vlz_using_subcommand preload" -l lock-file -d 'Only discover/merge listed Python lock file basenames (repeatable)' -r -F
-complete -c vlz -n "__fish_vlz_using_subcommand preload" -l from-sbom -d 'Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable)' -r -F
+complete -c vlz -n "__fish_vlz_using_subcommand preload" -l from-sbom -d 'Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable). Recovers graph and vlz:scope when present' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand preload" -l cache-ttl-secs -d 'Default TTL in seconds for new cache entries (default: 432000 = 5 days)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand preload" -l backoff-base -d 'Base delay in ms for retry backoff (default 100)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand preload" -l backoff-max -d 'Maximum delay in ms for retry backoff (default 30000)' -r
@@ -231,7 +231,7 @@ complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -s o -l output -d '
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l parallel-resolutions -d 'Parallel dependency resolution limit (default: CPU count, max 32)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l scan-exclude-dir -d 'Exclude directory name from manifest discovery (repeatable)' -r -f -a "(__fish_complete_directories)"
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l lock-file -d 'Only discover/merge listed Python lock file basenames (repeatable)' -r -F
-complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l from-sbom -d 'Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable)' -r -F
+complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l from-sbom -d 'Scan SBOM inventory file (CycloneDX 1.x / SPDX 2.x or 3.0 JSON; repeatable). Recovers graph and vlz:scope when present' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l project-id -d 'Project ID for report metadata (FR-015a)' -r
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -s c -l config -d 'Override configuration file location' -r -F
 complete -c vlz -n "__fish_vlz_using_subcommand export-sbom" -l offline -d 'Disable network access (fail closed without usable locks)'
