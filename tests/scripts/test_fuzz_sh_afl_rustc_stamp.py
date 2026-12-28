@@ -6,6 +6,7 @@
 
 """Contract: fuzz.sh keeps cargo-afl LLVM runtime in sync with the active rustc (NFR-020)."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -69,8 +70,8 @@ def test_fuzz_sh_resolves_targets_before_afl_bootstrap() -> None:
 def test_fuzz_sh_pins_aflplusplus_release_tag_on_bootstrap() -> None:
     """Bootstrap must pin AFL++ via --tag (not origin/stable tip)."""
     text = _fuzz_sh_text()
-    assert "${VLZ_AFL_TAG:-v4.40c}" in text, (
-        "fuzz.sh must default VLZ_AFL_TAG to v4.40c"
+    assert "${VLZ_AFL_TAG:-v5.03c}" in text, (
+        "fuzz.sh must default VLZ_AFL_TAG to v5.03c"
     )
     assert '--build --update --tag "$_afl_tag"' in text, (
         "fuzz.sh must pass --build --update --tag on AFLplusplus bootstrap"
@@ -89,4 +90,48 @@ def test_fuzz_sh_pins_aflplusplus_release_tag_on_bootstrap() -> None:
     wrapper_end = text.index("}", wrapper_start)
     wrapper = text[wrapper_start:wrapper_end]
     assert "-u RUSTFLAGS" in wrapper or "env -u CC -u RUSTFLAGS" in wrapper
+
+
+def test_fuzz_sh_installs_cargo_afl_at_ci_pin() -> None:
+    """Local bootstrap must install the same cargo-afl version CI pins."""
+    ci = (repo_root() / ".github" / "workflows" / "ci.yml").read_text(
+        encoding="utf-8"
+    )
+    match = re.search(r"cargo-afl@([0-9]+\.[0-9]+\.[0-9]+)", ci)
+    assert match is not None, "ci.yml must pin cargo-afl@"
+    version = match.group(1)
+    text = _fuzz_sh_text()
+    assert f"cargo install cargo-afl --locked --version {version}" in text, (
+        f"fuzz.sh must install cargo-afl {version} to match ci.yml"
+    )
+    assert "cargo install cargo-afl\n" not in text, (
+        "fuzz.sh must not install an unpinned cargo-afl"
+    )
+
+
+def test_fuzz_sh_disables_cargo_afl_update_check() -> None:
+    text = _fuzz_sh_text()
+    assert 'AFLRS_NO_UPDATE_CHECK="${AFLRS_NO_UPDATE_CHECK:-1}"' in text, (
+        "fuzz.sh must default AFLRS_NO_UPDATE_CHECK so cargo-afl stays quiet"
+    )
+
+
+def test_fuzz_sh_unsets_bazel_fallback_before_afl_fuzz() -> None:
+    text = _fuzz_sh_text()
+    unset_pos = text.index("unset USE_BAZEL_FALLBACK_VERSION")
+    fuzz_pos = text.index("cargo afl fuzz")
+    assert unset_pos < fuzz_pos, (
+        "fuzz.sh must unset USE_BAZEL_FALLBACK_VERSION before cargo afl fuzz"
+    )
+
+
+def test_fuzz_sh_keeps_missing_crashes_override() -> None:
+    text = _fuzz_sh_text()
+    assert (
+        'AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES="${AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES:-1}"'
+        in text
+    )
+    assert "/proc/sys/kernel/core_pattern" not in text, (
+        "fuzz.sh must leave host core_pattern unchanged"
+    )
 
