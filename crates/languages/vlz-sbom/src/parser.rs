@@ -432,8 +432,8 @@ mod tests {
     }
 
     #[test]
-    fn parse_cyclonedx_1_4_and_1_5() {
-        for spec in ["1.4", "1.5"] {
+    fn parse_cyclonedx_1_4_through_1_7() {
+        for spec in ["1.4", "1.5", "1.6", "1.7"] {
             let json = serde_json::json!({
                 "bomFormat": "CycloneDX",
                 "specVersion": spec,
@@ -511,6 +511,31 @@ mod tests {
         assert_eq!(pkgs.len(), 1);
         assert_eq!(pkgs[0].name, "serde");
         assert_eq!(pkgs[0].ecosystem.as_deref(), Some(CRATES_IO_ECOSYSTEM));
+    }
+
+    #[test]
+    fn skips_1_7_component_with_version_range_and_no_version() {
+        let json = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.7",
+            "components": [
+                {
+                    "type": "library",
+                    "name": "range-only",
+                    "versionRange": "vers:npm/>=1.0.0|<2.0.0",
+                    "purl": "pkg:npm/range-only"
+                },
+                {
+                    "type": "library",
+                    "name": "lodash",
+                    "version": "4.17.21",
+                    "purl": "pkg:npm/lodash@4.17.21"
+                }
+            ]
+        });
+        let pkgs = parse_sbom_json(&json).unwrap();
+        assert_eq!(pkgs.len(), 1);
+        assert_eq!(pkgs[0].name, "lodash");
     }
 
     #[test]

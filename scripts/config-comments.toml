@@ -92,6 +92,18 @@ env = "VLZ_SCOPE_GATE"
 cli = "--scope-gate"
 default = "all"
 
+[cyclonedx_spec]
+description = """
+CycloneDX specVersion for `vlz scan --format cyclonedx`, `--report
+cyclonedx:PATH`, and `vlz export-sbom --format cyclonedx`. `1.7` is the
+default. Use `1.6` for older consumers. Invalid values exit 2 even when
+the selected format is not CycloneDX. SPDX and OpenVEX ignore this key
+"""
+type = "string"
+env = "VLZ_CYCLONEDX_SPEC"
+cli = "--cyclonedx-spec"
+default = "1.7"
+
 [baseline]
 description = """
 Prior vlz scan --format json report; only CVEs absent from it count toward

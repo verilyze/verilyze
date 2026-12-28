@@ -106,20 +106,23 @@ unsupported components are skipped with a warning. Empty but valid SBOMs
 complete as transitive coverage with zero packages (exit 0 when no CVEs).
 Malformed or unrecognized JSON exits **4** (`failed_parse`). Embedded BOM
 vulnerability sections are ignored; CVE lookup uses the configured provider.
-Scan **output** SBOMs remain CycloneDX 1.6 and SPDX 3.0 (FR-017). When the
-scan graph is known, those SBOMs include a scan subject (no purl),
-dependency edges, and `vlz:scope`. `--from-sbom` recovers that graph when
-present. Graph-less third-party SBOMs still omit invented paths. Third-party
-scope is best-effort (`vlz:scope` or CycloneDX `component.scope=optional`).
-Optional graph parse failures keep the pin scan and warn. For
-inventory-only export without CVE matching, use `vlz export-sbom`
-(CycloneDX or SPDX).
+Scan **output** SBOMs default to CycloneDX 1.7 and SPDX 3.0 (FR-017).
+Pass `--cyclonedx-spec 1.6`, set `cyclonedx_spec = "1.6"`, or export
+`VLZ_CYCLONEDX_SPEC=1.6` when a consumer still requires 1.6. Invalid
+spec values exit 2. When the scan graph is known, those SBOMs include a
+scan subject (no purl), dependency edges, and `vlz:scope`. `--from-sbom`
+recovers that graph when present. Graph-less third-party SBOMs still omit
+invented paths. Third-party scope is best-effort (`vlz:scope` or CycloneDX
+`component.scope=optional`). Optional graph parse failures keep the pin
+scan and warn. For inventory-only export without CVE matching, use
+`vlz export-sbom` (CycloneDX or SPDX).
 
 ```sh
 vlz scan --from-sbom sbom.cdx.json
 vlz scan --from-sbom inventory.spdx.json /path/to/project
 vlz preload --from-sbom bom.json
 vlz export-sbom --format cyclonedx -o inventory.cdx.json
+vlz export-sbom --format cyclonedx --cyclonedx-spec 1.6 -o inventory.cdx.json
 vlz export-sbom --format spdx -o inventory.spdx.json
 ```
 

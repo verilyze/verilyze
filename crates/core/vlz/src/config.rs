@@ -193,6 +193,9 @@ pub struct EffectiveConfig {
     pub exit_on_reachable: bool,
     /// `all` (default) or `production`. Production counts production, optional, and unknown.
     pub scope_gate: String,
+    /// CycloneDX `specVersion` for scan and export-sbom (`1.6` or `1.7`;
+    /// default `1.7`).
+    pub cyclonedx_spec: String,
     /// Prior JSON report for the baseline gate (FR-050). Relative paths
     /// resolve against the current working directory.
     pub baseline: Option<PathBuf>,
@@ -249,6 +252,7 @@ impl Default for EffectiveConfig {
             reachability_mode: DEFAULT_REACHABILITY_MODE,
             exit_on_reachable: false,
             scope_gate: DEFAULT_SCOPE_GATE.to_string(),
+            cyclonedx_spec: vlz_report::DEFAULT_CYCLONEDX_SPEC.to_string(),
             baseline: None,
             vex: vlz_report::VexConfig::default(),
             no_vex: false,
@@ -303,6 +307,8 @@ struct FileConfig {
     exit_on_reachable: Option<bool>,
     #[serde(rename = "scope_gate")]
     scope_gate: Option<String>,
+    #[serde(rename = "cyclonedx_spec")]
+    cyclonedx_spec: Option<String>,
     #[serde(rename = "baseline")]
     baseline: Option<String>,
     #[serde(rename = "keep_ephemeral_venv")]
@@ -352,6 +358,11 @@ pub enum ConfigError {
     )]
     InvalidScopeGate { value: String, origin: String },
 
+    #[error(
+        "Invalid CycloneDX spec '{value}' (from {origin}); expected 1.6 or 1.7"
+    )]
+    InvalidCycloneDxSpec { value: String, origin: String },
+
     #[error("Invalid exploitability setting: {message}")]
     InvalidExploitability { message: String },
 
@@ -391,6 +402,7 @@ const KNOWN_FILE_CONFIG_KEYS: &[&str] = &[
     "reachability_mode",
     "exit_on_reachable",
     "scope_gate",
+    "cyclonedx_spec",
     "baseline",
     "keep_ephemeral_venv",
     "allow_dependency_code_execution",
@@ -501,6 +513,9 @@ fn apply_file_config_inner(
     }
     if let Some(gate) = parsed.scope_gate {
         cfg.scope_gate = parse_scope_gate(&gate, source)?;
+    }
+    if let Some(spec) = parsed.cyclonedx_spec {
+        cfg.cyclonedx_spec = parse_cyclonedx_spec(&spec, source)?;
     }
     if let Some(p) = parsed.baseline {
         cfg.baseline = nonempty_path(&p);
@@ -850,6 +865,19 @@ fn apply_toml_severity_table(
             thresholds.low_min = v as f32;
         }
     }
+}
+
+/// Parse `cyclonedx_spec` (`1.6` or `1.7`) after trim.
+pub fn parse_cyclonedx_spec(
+    value: &str,
+    origin: &str,
+) -> Result<String, ConfigError> {
+    vlz_report::parse_cyclonedx_spec(value)
+        .map(str::to_string)
+        .map_err(|err| ConfigError::InvalidCycloneDxSpec {
+            value: err.value,
+            origin: origin.to_string(),
+        })
 }
 
 /// Parse `scope_gate` (`all` or `production`).
@@ -1391,6 +1419,9 @@ pub fn load_with_reachability_overrides(
     if let Some(gate) = env_scope_gate()? {
         cfg.scope_gate = gate;
     }
+    if let Some(spec) = env_cyclonedx_spec()? {
+        cfg.cyclonedx_spec = spec;
+    }
     if let Some(p) = env_baseline() {
         cfg.baseline = Some(p);
     }
@@ -1790,6 +1821,17 @@ pub fn env_exit_on_reachable() -> Option<bool> {
     } else {
         None
     }
+}
+
+/// `VLZ_CYCLONEDX_SPEC` (`1.6` or `1.7`). Invalid values fail closed.
+pub fn env_cyclonedx_spec() -> Result<Option<String>, ConfigError> {
+    let Ok(v) = std::env::var("VLZ_CYCLONEDX_SPEC") else {
+        return Ok(None);
+    };
+    if v.trim().is_empty() {
+        return Ok(None);
+    }
+    parse_cyclonedx_spec(&v, "VLZ_CYCLONEDX_SPEC").map(Some)
 }
 
 /// `VLZ_SCOPE_GATE` (`all` or `production`). Invalid values fail closed.
@@ -4254,6 +4296,85 @@ ttl_secs = 3600
             assert!(matches!(
                 env_scope_gate(),
                 Err(ConfigError::InvalidScopeGate { .. })
+            ));
+        });
+    }
+
+    #[test]
+    fn cyclonedx_spec_default_is_1_7() {
+        temp_env::with_var_unset("VLZ_CYCLONEDX_SPEC", || {
+            let cfg = load_with_reachability(None, None, None, None);
+            assert_eq!(cfg.cyclonedx_spec, vlz_report::DEFAULT_CYCLONEDX_SPEC);
+        });
+    }
+
+    #[test]
+    fn cyclonedx_spec_from_config_file() {
+        let dir = test_tempdir();
+        let config_path = dir.path().join("verilyze.conf");
+        std::fs::write(
+            &config_path,
+            format!(
+                "cyclonedx_spec = \"{}\"\n",
+                vlz_report::CYCLONEDX_SPEC_1_6
+            ),
+        )
+        .expect("write config");
+        let cfg = load_with_reachability(
+            Some(config_path.to_str().expect("path utf-8")),
+            None,
+            None,
+            None,
+        );
+        assert_eq!(cfg.cyclonedx_spec, vlz_report::CYCLONEDX_SPEC_1_6);
+    }
+
+    #[test]
+    fn cyclonedx_spec_env_overrides_config_file() {
+        let dir = test_tempdir();
+        let config_path = dir.path().join("verilyze.conf");
+        std::fs::write(&config_path, "cyclonedx_spec = \"1.7\"\n")
+            .expect("write config");
+        temp_env::with_var(
+            "VLZ_CYCLONEDX_SPEC",
+            Some(vlz_report::CYCLONEDX_SPEC_1_6),
+            || {
+                let cfg = load_with_reachability(
+                    Some(config_path.to_str().expect("path utf-8")),
+                    None,
+                    None,
+                    None,
+                );
+                assert_eq!(cfg.cyclonedx_spec, vlz_report::CYCLONEDX_SPEC_1_6);
+            },
+        );
+    }
+
+    #[test]
+    fn cyclonedx_spec_invalid_file_value_returns_error() {
+        let dir = test_tempdir();
+        let config_path = dir.path().join("verilyze.conf");
+        std::fs::write(&config_path, "cyclonedx_spec = \"1.8\"\n")
+            .expect("write config");
+        let result = load_parallel_test(
+            Some(config_path.to_str().expect("path utf-8")),
+            None,
+            None,
+            None,
+            None,
+        );
+        assert!(matches!(
+            result,
+            Err(ConfigError::InvalidCycloneDxSpec { .. })
+        ));
+    }
+
+    #[test]
+    fn env_cyclonedx_spec_invalid_returns_error() {
+        temp_env::with_var("VLZ_CYCLONEDX_SPEC", Some("1.7.2"), || {
+            assert!(matches!(
+                env_cyclonedx_spec(),
+                Err(ConfigError::InvalidCycloneDxSpec { .. })
             ));
         });
     }

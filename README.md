@@ -33,9 +33,9 @@ control of CI exit codes, offline caches, and which providers you trust.
   default instead of silently under-scanning
 - **Reachability and exploitability signals** -- heuristic reachability tiers
   plus CISA KEV and FIRST EPSS; findings stay listed (not auto-suppressed)
-- **SBOM and VEX** -- emit CycloneDX 1.6, SPDX 3.0, and OpenVEX, including
-  a scan subject and known dependency graph; consume VEX suppressions and
-  scan from an existing SBOM
+- **SBOM and VEX** -- emit CycloneDX 1.7 (1.6 opt-in via `--cyclonedx-spec`),
+  SPDX 3.0, and OpenVEX, including a scan subject and known dependency graph;
+  consume VEX suppressions and scan from an existing SBOM
 - **Local remediation and editor support** -- `vlz fix` (dry-run or apply) and
   `vlz lsp` for diagnostics
 - **Airgap-ready cache** -- `vlz preload` and `vlz db import` for offline CI
@@ -179,7 +179,9 @@ Options resolve in this order (each overrides the ones below):
 Full key table: [docs/configuration.md](docs/configuration.md). Effective
 values: `vlz config --list`. Opt-in `--scope-gate production` counts only
 production, optional, and unknown findings toward exit 86; development
-findings stay listed (FR-052).
+findings stay listed (FR-052). CycloneDX output defaults to specVersion
+`1.7`; pass `--cyclonedx-spec 1.6` or set `VLZ_CYCLONEDX_SPEC=1.6` for
+older consumers.
 
 ## CLI summary
 

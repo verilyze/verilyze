@@ -620,6 +620,32 @@ mod tests {
     }
 
     #[test]
+    fn cyclonedx_1_7_analysis_not_affected_suppresses() {
+        let doc = serde_json::json!({
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.7",
+            "version": 1,
+            "vulnerabilities": [{
+                "id": "CVE-2024-17",
+                "analysis": {
+                    "state": "not_affected",
+                    "justification": "code_not_present",
+                    "detail": "triaged"
+                },
+                "affects": [{ "ref": "pkg:npm/left-pad@1.0.0" }]
+            }]
+        });
+        let policy = VexIngestPolicy::default();
+        let parsed =
+            parse_vex_ingest_value(&doc, Path::new("bom17.cdx.json"), &policy);
+        assert_eq!(parsed.kind, Some(VexIngestKind::CycloneDxAnalysis));
+        let mut warnings = Vec::new();
+        let keys =
+            suppress_vuln_ids(&parsed.statements, &policy, &mut warnings);
+        assert!(keys.contains("CVE-2024-17"));
+    }
+
+    #[test]
     fn cyclonedx_without_analysis_does_not_suppress() {
         let doc = serde_json::json!({
             "bomFormat": "CycloneDX",
