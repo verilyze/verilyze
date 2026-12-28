@@ -49,7 +49,7 @@ jobs:
     permissions:
       contents: read
     env:
-      VLZ_VERSION: "0.17.0"
+      VLZ_VERSION: "0.18.0"
       # Committed inventory from the default-branch checkout.
       RELEASED_SBOM: releases/current/inventory.cdx.json
       RELEASED_VEX: releases/current/inventory.openvex.json

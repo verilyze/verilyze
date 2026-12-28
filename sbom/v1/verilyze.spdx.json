@@ -2208,232 +2208,232 @@
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz",
-      "packageUrl": "pkg:cargo/vlz@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-cve-client",
-      "packageUrl": "pkg:cargo/vlz-cve-client@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-cve-client@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-cve-provider-github",
-      "packageUrl": "pkg:cargo/vlz-cve-provider-github@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-github-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-cve-provider-github@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-github-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-cve-provider-nvd",
-      "packageUrl": "pkg:cargo/vlz-cve-provider-nvd@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-nvd-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-cve-provider-nvd@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-nvd-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-cve-provider-sonatype",
-      "packageUrl": "pkg:cargo/vlz-cve-provider-sonatype@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-sonatype-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-cve-provider-sonatype@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-sonatype-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-dart",
-      "packageUrl": "pkg:cargo/vlz-dart@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-dart-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-dart@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-dart-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-db",
-      "packageUrl": "pkg:cargo/vlz-db@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-db@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-db-mem",
-      "packageUrl": "pkg:cargo/vlz-db-mem@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-db-mem-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-db-mem@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-db-mem-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-db-redb",
-      "packageUrl": "pkg:cargo/vlz-db-redb@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-db-redb-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-db-redb@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-db-redb-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-dotnet",
-      "packageUrl": "pkg:cargo/vlz-dotnet@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-dotnet@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-exploitability",
-      "packageUrl": "pkg:cargo/vlz-exploitability@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-exploitability@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "name": "vlz-fuzz",
-      "packageUrl": "pkg:cargo/vlz-fuzz@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-fuzz-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-fuzz@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-fuzz-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-go",
-      "packageUrl": "pkg:cargo/vlz-go@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-go-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-go@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-go-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-integrity",
-      "packageUrl": "pkg:cargo/vlz-integrity@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-integrity-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-integrity@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-integrity-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-java",
-      "packageUrl": "pkg:cargo/vlz-java@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-java-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-java@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-java-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-javascript",
-      "packageUrl": "pkg:cargo/vlz-javascript@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-javascript-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-javascript@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-javascript-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-lsp",
-      "packageUrl": "pkg:cargo/vlz-lsp@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-lsp-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-lsp@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-lsp-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-manifest-finder",
-      "packageUrl": "pkg:cargo/vlz-manifest-finder@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-manifest-finder@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-manifest-parser",
-      "packageUrl": "pkg:cargo/vlz-manifest-parser@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-manifest-parser@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-php",
-      "packageUrl": "pkg:cargo/vlz-php@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-php-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-php@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-php-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-plugin-macro",
-      "packageUrl": "pkg:cargo/vlz-plugin-macro@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-plugin-macro-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-plugin-macro@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-plugin-macro-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-python",
-      "packageUrl": "pkg:cargo/vlz-python@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-python-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-python@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-python-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-reachability",
-      "packageUrl": "pkg:cargo/vlz-reachability@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-reachability-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-reachability@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-reachability-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-reachability-trait",
-      "packageUrl": "pkg:cargo/vlz-reachability-trait@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-reachability-trait@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-remediate",
-      "packageUrl": "pkg:cargo/vlz-remediate@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-remediate-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-remediate@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-remediate-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-report",
-      "packageUrl": "pkg:cargo/vlz-report@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-report-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-report@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-report-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-ruby",
-      "packageUrl": "pkg:cargo/vlz-ruby@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-ruby-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-ruby@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-ruby-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-rust",
-      "packageUrl": "pkg:cargo/vlz-rust@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-rust-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-rust@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-rust-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "vlz-sbom",
-      "packageUrl": "pkg:cargo/vlz-sbom@0.17.0",
-      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-sbom-0-17-0",
-      "versionInfo": "0.17.0"
+      "packageUrl": "pkg:cargo/vlz-sbom@0.18.0",
+      "spdxId": "urn:spdx.dev:pkg-cargo-vlz-sbom-0-18-0",
+      "versionInfo": "0.18.0"
     },
     {
       "@type": "Package",
@@ -5499,7 +5499,7 @@
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-anyhow-1-0-105",
@@ -5517,39 +5517,39 @@
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
         "urn:spdx.dev:pkg-cargo-toml-1-2-3+spec-1-1-0",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-github-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-nvd-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-sonatype-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-dart-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-mem-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-redb-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-go-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-integrity-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-java-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-javascript-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-lsp-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-php-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-plugin-macro-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-python-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-remediate-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-report-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-ruby-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-rust-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-sbom-0-17-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-github-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-nvd-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-sonatype-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-dart-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-mem-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-redb-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-go-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-integrity-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-java-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-javascript-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-lsp-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-php-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-plugin-macro-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-python-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-remediate-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-report-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-ruby-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-rust-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-sbom-0-18-0",
         "urn:spdx.dev:pkg-cargo-wiremock-0-6-5"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5565,14 +5565,14 @@
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-rustls-0-26-6",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0",
         "urn:spdx.dev:pkg-cargo-wiremock-0-6-5"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-github-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-github-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5581,14 +5581,14 @@
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
         "urn:spdx.dev:pkg-cargo-temp-env-0-3-6",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
         "urn:spdx.dev:pkg-cargo-wiremock-0-6-5"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-nvd-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-nvd-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5597,14 +5597,14 @@
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
         "urn:spdx.dev:pkg-cargo-wiremock-0-6-5"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-sonatype-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-cve-provider-sonatype-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5614,14 +5614,14 @@
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
         "urn:spdx.dev:pkg-cargo-temp-env-0-3-6",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
         "urn:spdx.dev:pkg-cargo-wiremock-0-6-5"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-dart-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-dart-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5630,15 +5630,15 @@
         "urn:spdx.dev:pkg-cargo-serde-norway-0-9-42",
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5653,20 +5653,20 @@
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-db-mem-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-db-mem-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
         "urn:spdx.dev:pkg-cargo-serde-1-0-230",
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-db-redb-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-db-redb-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5675,13 +5675,13 @@
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5693,47 +5693,47 @@
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-serde-1-0-230",
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-fuzz-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-fuzz-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-afl-0-17-1",
-        "urn:spdx.dev:pkg-cargo-vlz-dart-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-go-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-java-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-javascript-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-php-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-python-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-ruby-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-rust-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-sbom-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-dart-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-go-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-java-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-javascript-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-php-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-python-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-ruby-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-rust-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-sbom-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-go-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-go-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5742,15 +5742,15 @@
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-integrity-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-integrity-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5760,12 +5760,12 @@
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-java-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-java-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5777,15 +5777,15 @@
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
         "urn:spdx.dev:pkg-cargo-toml-1-2-3+spec-1-1-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-javascript-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-javascript-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5797,15 +5797,15 @@
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-lsp-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-lsp-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-anyhow-1-0-105",
@@ -5818,7 +5818,7 @@
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5828,19 +5828,19 @@
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-php-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-php-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5851,15 +5851,15 @@
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-plugin-macro-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-plugin-macro-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
@@ -5869,7 +5869,7 @@
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-python-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-python-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-anyhow-1-0-105",
@@ -5886,38 +5886,38 @@
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
         "urn:spdx.dev:pkg-cargo-toml-1-2-3+spec-1-1-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-reachability-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-reachability-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-serde-1-0-230",
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
         "urn:spdx.dev:pkg-cargo-temp-env-0-3-6",
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-remediate-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-remediate-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-semver-1-0-28",
@@ -5926,12 +5926,12 @@
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-toml-1-2-3+spec-1-1-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-report-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-report-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5939,14 +5939,14 @@
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-remediate-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-remediate-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-ruby-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-ruby-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5955,15 +5955,15 @@
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-rust-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-rust-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5977,15 +5977,15 @@
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-27",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
         "urn:spdx.dev:pkg-cargo-toml-1-2-3+spec-1-1-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0"
       ]
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-vlz-sbom-0-17-0",
+      "from": "urn:spdx.dev:pkg-cargo-vlz-sbom-0-18-0",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-async-trait-0-1-95",
@@ -5993,9 +5993,9 @@
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0"
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0"
       ]
     },
     {
@@ -6448,34 +6448,34 @@
         "urn:spdx.dev:pkg-cargo-tokio-1-55-1",
         "urn:spdx.dev:pkg-cargo-toml-1-2-3+spec-1-1-0",
         "urn:spdx.dev:pkg-cargo-url-2-5-9",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-github-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-nvd-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-sonatype-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-dart-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-mem-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-redb-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-db-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-go-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-integrity-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-java-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-javascript-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-lsp-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-php-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-plugin-macro-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-python-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-reachability-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-remediate-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-report-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-ruby-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-rust-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-sbom-0-17-0",
-        "urn:spdx.dev:pkg-cargo-vlz-0-17-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-client-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-github-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-nvd-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-cve-provider-sonatype-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-dart-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-mem-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-redb-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-db-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-dotnet-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-exploitability-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-go-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-integrity-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-java-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-javascript-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-lsp-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-finder-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-manifest-parser-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-php-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-plugin-macro-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-python-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-trait-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-reachability-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-remediate-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-report-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-ruby-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-rust-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-sbom-0-18-0",
+        "urn:spdx.dev:pkg-cargo-vlz-0-18-0",
         "urn:spdx.dev:pkg-cargo-wiremock-0-6-5",
         "urn:spdx.dev:pkg-pypi-bandit-1-9-4",
         "urn:spdx.dev:pkg-pypi-black-26-12-0",

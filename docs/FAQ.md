@@ -267,7 +267,7 @@ the usual precedence.
 
 Copy [examples/github-action-vlz-sbom-monitor.yml](../examples/github-action-vlz-sbom-monitor.yml)
 or [examples/gitlab-ci-vlz-sbom-monitor.yml](../examples/gitlab-ci-vlz-sbom-monitor.yml)
-and enable the job. The recipes install `vlz` 0.17.0, verify the archive
+and enable the job. The recipes install `vlz` 0.18.0, verify the archive
 checksum and Cosign bundles, then scan an empty directory with absolute
 `--from-sbom` and `--from-vex` paths. Scanning the checkout would also
 discover locks and allowlisted SBOM names. Relative `--from-sbom` paths
@@ -299,9 +299,9 @@ provider data. Airgap consumers import a corpus with `vlz db import` and
 add `--offline`. Exit 6 fails the job. `--exit-on-kev` is an opt-in; a
 baseline does not hide a KEV finding (FR-050).
 
-The recipes pin `vlz` 0.17.0. That binary re-scans SBOM pins. Graph and
-`vlz:scope` fields from W6-2 appear only after the installed `vlz`
-includes this work.
+The recipes pin `vlz` 0.18.0. That binary re-scans SBOM pins and, with
+W6-2, emits graph and `vlz:scope` fields when the released SBOM records
+them.
 
 An optional baseline uses the previous JSON report for this same released
 SBOM. Finding identity ignores version and path, so do not reuse one
