@@ -1502,8 +1502,9 @@ PR create, issue intake) use `GH_TOKEN` when set.
   by `setup-system-deps` / `check-fast`), and installs `cargo-llvm-cov`,
   `cargo-deny`,
   `cargo-afl`, and `cargo-about` with [taiki-e/install-action](https://github.com/taiki-e/install-action)
-  at a pinned action SHA and tool versions listed there (`cargo-deny` matches
-  the Quick setup pin below). Rust for `check` is pinned in
+  at a pinned action SHA and tool versions from
+  [`.github/ci-tool-versions.env`](.github/ci-tool-versions.env)
+  (`cargo-deny` matches the Quick setup pin below). Rust for `check` is pinned in
   [`rust-toolchain.toml`](rust-toolchain.toml) (dev/CI toolchain; the MSRV is
   `rust-version` in `Cargo.toml`, see "Rust toolchain and MSRV policy"); CI and
   release workflows use the
@@ -1529,8 +1530,9 @@ PR create, issue intake) use `GH_TOKEN` when set.
   schedule (07:00 UTC) write to that scope. Nightly coverage uses the same
   `shared-key: check` and `CC` / `RUSTFLAGS` as the `check` job so exact-key
   rust-cache hits align across PR CI, push CI, and nightly. `cargo-deny` is installed only when missing from the restored
-  `~/.cargo/bin` (pinned `CARGO_DENY_VERSION` in `ci.yml`; install-action provides
-  a prebuilt binary for cold starts). The workflow logs `Rust cache exact key hit`
+  `~/.cargo/bin` (pinned `CARGO_DENY_VERSION` in
+  [`.github/ci-tool-versions.env`](.github/ci-tool-versions.env); install-action
+  provides a prebuilt binary for cold starts). The workflow logs `Rust cache exact key hit`
   and `cargo-deny present (skip install)` after restore.
 - **OpenSSF Scorecard (`scorecards.yml`):** Nightly and
   **workflow_dispatch**; runs [OSSF Scorecard](https://github.com/ossf/scorecard-action)
@@ -1611,13 +1613,13 @@ PR create, issue intake) use `GH_TOKEN` when set.
   a **regex** custom manager to open PRs when the digest for
   `ghcr.io/super-linter/super-linter:slim-latest` changes. Another set of
   **regex** rules tracks **crates.io** versions for
-  `cargo-llvm-cov`, `cargo-afl`, and `cargo-about` in the
-  `taiki-e/install-action` `tool:` line in
-  [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (**minor** and **patch**
-  bumps are grouped into one PR). **`cargo-deny`** is pinned separately as job
-  env `CARGO_DENY_VERSION` in `ci.yml` (install step uses that env) and as
-  `cargo-deny@…` in [`.github/workflows/coverage-nightly.yml`](.github/workflows/coverage-nightly.yml);
-  Renovate bumps both in one PR (`cargo-deny-workflow-pins`). A **regex** rule tracks the stable
+  `cargo-llvm-cov`, `cargo-afl`, `cargo-about`, and `cargo-deny` in
+  [`.github/ci-tool-versions.env`](.github/ci-tool-versions.env). CI workflows
+  load that file before `taiki-e/install-action`, and local `make setup`
+  reads the same keys (**minor** and **patch** cargo-tool bumps are grouped
+  into one PR). **`cargo-deny`** uses the same pin file
+  (`cargo-deny-workflow-pins`). AFL++ uses `AFL_PLUSPLUS_TAG` in that file;
+  Renovate can open tag bumps, and those PRs do not automerge. A **regex** rule tracks the stable
   **channel** in [`rust-toolchain.toml`](rust-toolchain.toml) using the
   **github-tags** datasource for `rust-lang/rust` (**minor** and **patch**
   bumps are grouped into one PR; **major** upgrades stay separate). That bump
@@ -2015,7 +2017,8 @@ AFL++ with ClusterFuzzLite.
 - **Prerequisites:** [cargo-afl](https://github.com/rust-fuzz/afl.rs) and
   [AFL++](https://github.com/AFLplusplus/AFLplusplus). The first fuzz run clones
   and builds AFL++ under the XDG data dir via cargo-afl (`cargo afl config
-  --build --update --tag`); the default tag is **v5.03c** (override with
+  --build --update --tag`); the default tag is `AFL_PLUSPLUS_TAG` in
+  [`.github/ci-tool-versions.env`](.github/ci-tool-versions.env) (override with
   `VLZ_AFL_TAG`) so CI does not track AFLplusplus `origin/stable` tip. An
   `afl-tag-stamp` next to the clone records the pin; changing `VLZ_AFL_TAG`
   (or a missing stamp) re-runs `--update --tag` so existing clones heal.

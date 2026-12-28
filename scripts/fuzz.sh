@@ -7,7 +7,7 @@
 # Run AFL fuzz targets for verilyze (NFR-020, SEC-017).
 #
 # Prerequisites (only when targets will run):
-#   - cargo-afl:  pin from .github/workflows/ci.yml (see Makefile setup-cargo-afl)
+#   - cargo-afl:  pin from .github/ci-tool-versions.env (see Makefile setup-cargo-afl)
 #   - AFL++:      https://github.com/AFLplusplus/AFLplusplus
 #
 # Usage:
@@ -19,7 +19,8 @@
 #   ./scripts/fuzz.sh --coverage   # Run with cargo-llvm-cov integration
 #
 # FUZZ_TIMEOUT: per-target timeout in seconds. When unset: 30 (smoke) or 1800 (extended).
-# VLZ_AFL_TAG: AFL++ git tag for first-time cargo-afl bootstrap (default: v5.03c).
+# VLZ_AFL_TAG: AFL++ git tag for first-time cargo-afl bootstrap. When unset,
+#   the default comes from AFL_PLUSPLUS_TAG in .github/ci-tool-versions.env.
 #   Pinning avoids tracking AFLplusplus origin/stable tip, which can break
 #   `make clean install` when upstream merges large stable updates.
 # VLZ_AFL_VERBOSE=1: pass --verbose to cargo afl config (show make output).
@@ -35,6 +36,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "${SCRIPT_DIR}/lib/fuzz-resolve-targets.sh"
 # shellcheck source=lib/ensure-cargo-afl.sh
 source "${SCRIPT_DIR}/lib/ensure-cargo-afl.sh"
+# shellcheck source=lib/ci-tool-versions.sh
+source "${SCRIPT_DIR}/lib/ci-tool-versions.sh"
 
 # FUZZ_TARGETS_FILE: path to target-to-path map (FUZZ_TARGETS_ENV is a legacy alias).
 FUZZ_TARGETS_FILE="${FUZZ_TARGETS_FILE:-${FUZZ_TARGETS_ENV:-$SCRIPT_DIR/fuzz-targets.map}}"
@@ -99,7 +102,7 @@ export AFLRS_NO_UPDATE_CHECK="${AFLRS_NO_UPDATE_CHECK:-1}"
 # AFL++ warns on unknown USE_* vars inherited from Bazel job environments.
 unset USE_BAZEL_FALLBACK_VERSION
 
-# Ensure cargo-afl is available at the CI pin (see .github/workflows/ci.yml).
+# Ensure cargo-afl is available at the shared pin file version.
 vlz_ensure_cargo_afl
 
 # AFL++ must be installed; cargo afl build will fail with a clear error if not.
@@ -118,8 +121,12 @@ _afl_rs_data="${XDG_DATA_HOME:-$HOME/.local/share}/afl.rs"
 _afl_pp="${_afl_rs_data}/AFLplusplus"
 _rustc_stamp="${_afl_rs_data}/rustc-stamp-for-afl"
 _afl_tag_stamp="${_afl_rs_data}/afl-tag-stamp"
-# cargo-afl 0.19 baseline AFL++; override with VLZ_AFL_TAG for deliberate upgrades.
-_afl_tag="${VLZ_AFL_TAG:-v5.03c}"
+# Default AFL++ tag comes from the shared pin file; VLZ_AFL_TAG overrides it.
+if [[ -n "${VLZ_AFL_TAG:-}" ]]; then
+    _afl_tag="${VLZ_AFL_TAG}"
+else
+    _afl_tag="$(vlz_ci_tool_version AFL_PLUSPLUS_TAG)"
+fi
 
 _afl_verbose=()
 if [[ "${VLZ_AFL_VERBOSE:-}" == "1" ]]; then

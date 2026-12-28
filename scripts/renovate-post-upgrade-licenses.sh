@@ -8,8 +8,7 @@
 # make generate-third-party-licenses).
 #
 # cargo-about: that script expects cargo-about on PATH; install a version
-# aligned with .github/workflows/ci.yml (taiki-e/install-action tool line) when
-# absent.
+# aligned with .github/ci-tool-versions.env when absent.
 
 set -euo pipefail
 
@@ -23,15 +22,12 @@ if ! command -v cargo >/dev/null 2>&1; then
   exit 1
 fi
 
-# Pinned to match CI install-action list in .github/workflows/ci.yml.
-CARGO_ABOUT_VERSION="$(
-  grep -oE 'cargo-about@[0-9]+\.[0-9]+\.[0-9]+' \
-    "${ROOT}/.github/workflows/ci.yml" \
-    | head -1 \
-    | cut -d@ -f2
-)"
+# Pinned to match .github/ci-tool-versions.env.
+# shellcheck source=lib/ci-tool-versions.sh
+source "${ROOT}/scripts/lib/ci-tool-versions.sh"
+CARGO_ABOUT_VERSION="$(vlz_ci_tool_version CARGO_ABOUT_VERSION)"
 if [[ -z "${CARGO_ABOUT_VERSION}" ]]; then
-  echo "ERROR: could not read cargo-about pin from .github/workflows/ci.yml" >&2
+  echo "ERROR: could not read CARGO_ABOUT_VERSION from .github/ci-tool-versions.env" >&2
   exit 1
 fi
 if ! command -v cargo-about >/dev/null 2>&1 \

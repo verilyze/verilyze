@@ -225,20 +225,21 @@ setup-system-deps:
 setup-dev-tools: setup-cargo-deny setup-cargo-about setup-cargo-llvm-cov setup-cargo-afl
 
 setup-cargo-deny:
-	@command -v cargo-deny >/dev/null 2>&1 || \
-		$(MAKE_RUN_LEAF) setup-cargo-deny -- cargo install cargo-deny --locked
+	@$(MAKE_RUN_LEAF) setup-cargo-deny -- bash -c 'source "$(SCRIPTS_DIR)/lib/ci-tool-versions.sh" && ver=$$(vlz_ci_tool_version CARGO_DENY_VERSION) && \
+	if ! command -v cargo-deny >/dev/null 2>&1 \
+		|| ! cargo deny --version 2>/dev/null | grep -Fq "$$ver"; then \
+		cargo install cargo-deny --locked --version "$$ver" --force; \
+	fi'
 
 setup-cargo-about:
-	@$(MAKE_RUN_LEAF) setup-cargo-about -- bash -c 'ver=$$(grep -oE '\''cargo-about@[0-9]+\.[0-9]+\.[0-9]+'\'' .github/workflows/ci.yml | head -1 | cut -d@ -f2); \
-	test -n "$$ver" || (echo "error: cargo-about pin missing in .github/workflows/ci.yml" >&2; exit 1); \
+	@$(MAKE_RUN_LEAF) setup-cargo-about -- bash -c 'source "$(SCRIPTS_DIR)/lib/ci-tool-versions.sh" && ver=$$(vlz_ci_tool_version CARGO_ABOUT_VERSION) && \
 	if ! command -v cargo-about >/dev/null 2>&1 \
 		|| ! cargo-about --version 2>/dev/null | grep -Fq "$$ver"; then \
 		cargo install cargo-about --locked --version "$$ver" --features cli --force; \
 	fi'
 
 setup-cargo-llvm-cov:
-	@$(MAKE_RUN_LEAF) setup-cargo-llvm-cov -- bash -c 'ver=$$(grep -oE '\''cargo-llvm-cov@[0-9]+\.[0-9]+\.[0-9]+'\'' .github/workflows/ci.yml | head -1 | cut -d@ -f2); \
-	test -n "$$ver" || (echo "error: cargo-llvm-cov pin missing in .github/workflows/ci.yml" >&2; exit 1); \
+	@$(MAKE_RUN_LEAF) setup-cargo-llvm-cov -- bash -c 'source "$(SCRIPTS_DIR)/lib/ci-tool-versions.sh" && ver=$$(vlz_ci_tool_version CARGO_LLVM_COV_VERSION) && \
 	if ! command -v cargo-llvm-cov >/dev/null 2>&1 \
 		|| ! cargo llvm-cov --version 2>/dev/null | grep -Fq "$$ver"; then \
 		cargo install cargo-llvm-cov --locked --version "$$ver" --force; \

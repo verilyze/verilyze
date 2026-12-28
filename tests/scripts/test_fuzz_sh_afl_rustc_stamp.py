@@ -70,8 +70,14 @@ def test_fuzz_sh_resolves_targets_before_afl_bootstrap() -> None:
 def test_fuzz_sh_pins_aflplusplus_release_tag_on_bootstrap() -> None:
     """Bootstrap must pin AFL++ via --tag (not origin/stable tip)."""
     text = _fuzz_sh_text()
-    assert "${VLZ_AFL_TAG:-v5.03c}" in text, (
-        "fuzz.sh must default VLZ_AFL_TAG to v5.03c"
+    assert "AFL_PLUSPLUS_TAG" in text, (
+        "fuzz.sh must default the AFL++ tag from the shared pin file"
+    )
+    assert "v5.03c" not in text, (
+        "fuzz.sh must not hardcode the AFL++ tag"
+    )
+    assert "VLZ_AFL_TAG" in text, (
+        "fuzz.sh must still allow VLZ_AFL_TAG to override the pin"
     )
     assert '--build --update --tag "$_afl_tag"' in text, (
         "fuzz.sh must pass --build --update --tag on AFLplusplus bootstrap"
@@ -93,7 +99,7 @@ def test_fuzz_sh_pins_aflplusplus_release_tag_on_bootstrap() -> None:
 
 
 def test_fuzz_sh_ensures_cargo_afl_from_ci_pin() -> None:
-    """Local bootstrap must follow the ci.yml pin instead of a second copy."""
+    """Local bootstrap must follow the shared pin file instead of a second copy."""
     text = _fuzz_sh_text()
     assert "ensure-cargo-afl.sh" in text, (
         "fuzz.sh must source the shared cargo-afl pin helper"

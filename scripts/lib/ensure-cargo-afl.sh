@@ -2,30 +2,19 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Install or refresh cargo-afl at the pin from .github/workflows/ci.yml.
+# Install or refresh cargo-afl at the pin from .github/ci-tool-versions.env.
 # Sourced by scripts/fuzz.sh and Makefile setup-cargo-afl.
 #
 # shellcheck shell=bash
 
-# Print the cargo-afl crate version pinned in ci.yml.
-# Optional first argument: path to a workflow file (tests).
+_vlz_ensure_cargo_afl_lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/ci-tool-versions.sh
+source "${_vlz_ensure_cargo_afl_lib_dir}/ci-tool-versions.sh"
+unset _vlz_ensure_cargo_afl_lib_dir
+
+# Print the cargo-afl crate version pinned in the shared pin file.
 vlz_ci_cargo_afl_pin() {
-  local ci_yml="${1:-}"
-  local lib_dir pin_line pin
-  if [[ -z "${ci_yml}" ]]; then
-    lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    ci_yml="${lib_dir}/../../.github/workflows/ci.yml"
-  fi
-  pin_line="$(
-    grep -oE 'cargo-afl@[0-9]+\.[0-9]+\.[0-9]+' "${ci_yml}" 2>/dev/null \
-      | head -n 1 || true
-  )"
-  pin="${pin_line#cargo-afl@}"
-  if [[ -z "${pin}" || "${pin}" == "${pin_line}" ]]; then
-    echo "error: cargo-afl pin missing in ${ci_yml}" >&2
-    return 1
-  fi
-  printf '%s\n' "${pin}"
+  vlz_ci_tool_version CARGO_AFL_VERSION
 }
 
 # True when cargo-afl is on PATH and reports the requested crate version.
@@ -39,11 +28,10 @@ vlz_cargo_afl_matches_pin() {
   [[ "${version_out}" == *"cargo-afl ${pin}"* ]]
 }
 
-# Ensure cargo-afl matches the ci.yml pin, reinstalling on mismatch.
-# Optional first argument: path to a workflow file (tests).
+# Ensure cargo-afl matches the shared pin, reinstalling on mismatch.
 vlz_ensure_cargo_afl() {
   local pin
-  pin="$(vlz_ci_cargo_afl_pin "${1:-}")" || return 1
+  pin="$(vlz_ci_cargo_afl_pin)" || return 1
   if vlz_cargo_afl_matches_pin "${pin}"; then
     return 0
   fi
