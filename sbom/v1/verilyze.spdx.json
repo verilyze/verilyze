@@ -1896,9 +1896,9 @@
       "@type": "Package",
       "comment": "vlz:scope=production",
       "name": "syn",
-      "packageUrl": "pkg:cargo/syn@3.0.10",
-      "spdxId": "urn:spdx.dev:pkg-cargo-syn-3-0-10",
-      "versionInfo": "3.0.10"
+      "packageUrl": "pkg:cargo/syn@3.0.11",
+      "spdxId": "urn:spdx.dev:pkg-cargo-syn-3-0-11",
+      "versionInfo": "3.0.11"
     },
     {
       "@type": "Package",
@@ -3192,7 +3192,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -3378,7 +3378,7 @@
         "urn:spdx.dev:pkg-cargo-heck-0-5-0",
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -3572,7 +3572,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -3728,7 +3728,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -3766,7 +3766,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -4132,7 +4132,7 @@
         "urn:spdx.dev:pkg-cargo-jiff-core-1-1-1",
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -4159,7 +4159,7 @@
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
         "urn:spdx.dev:pkg-cargo-rustc-version-0-4-1",
         "urn:spdx.dev:pkg-cargo-simd-cesu8-1-2-1",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -4962,7 +4962,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -4996,7 +4996,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -5168,7 +5168,7 @@
     },
     {
       "@type": "Relationship",
-      "from": "urn:spdx.dev:pkg-cargo-syn-3-0-10",
+      "from": "urn:spdx.dev:pkg-cargo-syn-3-0-11",
       "relationshipType": "dependsOn",
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
@@ -5201,7 +5201,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -5265,7 +5265,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -5333,7 +5333,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -5895,7 +5895,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -6002,7 +6002,7 @@
         "urn:spdx.dev:pkg-cargo-regex-1-13-2",
         "urn:spdx.dev:pkg-cargo-serde-1-0-230",
         "urn:spdx.dev:pkg-cargo-serde-json-1-0-157",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10",
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11",
         "urn:spdx.dev:pkg-cargo-temp-env-0-3-6",
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-24",
@@ -6080,7 +6080,7 @@
         "urn:spdx.dev:pkg-cargo-bumpalo-3-20-4",
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10",
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11",
         "urn:spdx.dev:pkg-cargo-wasm-bindgen-shared-0-2-131"
       ]
     },
@@ -6323,7 +6323,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10",
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11",
         "urn:spdx.dev:pkg-cargo-synstructure-0-14-0"
       ]
     },
@@ -6342,7 +6342,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10",
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11",
         "urn:spdx.dev:pkg-cargo-synstructure-0-14-0"
       ]
     },
@@ -6379,7 +6379,7 @@
       "to": [
         "urn:spdx.dev:pkg-cargo-proc-macro2-1-0-113",
         "urn:spdx.dev:pkg-cargo-quote-1-0-47",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10"
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11"
       ]
     },
     {
@@ -6472,7 +6472,7 @@
         "urn:spdx.dev:pkg-cargo-serde-norway-0-9-42",
         "urn:spdx.dev:pkg-cargo-sha2-0-11-3",
         "urn:spdx.dev:pkg-cargo-stacker-0-1-25",
-        "urn:spdx.dev:pkg-cargo-syn-3-0-10",
+        "urn:spdx.dev:pkg-cargo-syn-3-0-11",
         "urn:spdx.dev:pkg-cargo-temp-env-0-3-6",
         "urn:spdx.dev:pkg-cargo-tempfile-3-27-0",
         "urn:spdx.dev:pkg-cargo-thiserror-2-0-24",
