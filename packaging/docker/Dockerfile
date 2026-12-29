@@ -11,7 +11,6 @@ FROM rust:slim@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     musl-tools=1.2.* \
-    && rustup target add x86_64-unknown-linux-musl \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /vlz-docker-home/.cache /vlz-docker-home/.local/share \
     && chown -R 1000:1000 /vlz-docker-home \
@@ -20,8 +19,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /build
 COPY . .
 
+# rust-toolchain.toml may pin a newer rustc than rust:slim. Add musl std
+# after COPY so cargo uses that compiler, not the image default.
 # THIRD-PARTY-LICENSES is committed (default-features variant; superset of docker deps).
-RUN RUSTFLAGS="${RUSTFLAGS:-} -Dwarnings" \
+RUN rustup target add x86_64-unknown-linux-musl && \
+    RUSTFLAGS="${RUSTFLAGS:-} -Dwarnings" \
     cargo build --release --locked --no-default-features --features docker \
     --target x86_64-unknown-linux-musl && \
     strip target/x86_64-unknown-linux-musl/release/vlz
