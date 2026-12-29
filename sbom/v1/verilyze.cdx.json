@@ -3564,7 +3564,7 @@
       "version": "1.0.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-cve-client@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-cve-client@0.18.0",
       "name": "vlz-cve-client",
       "properties": [
         {
@@ -3572,12 +3572,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-cve-client@0.17.0",
+      "purl": "pkg:cargo/vlz-cve-client@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-cve-provider-github@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-cve-provider-github@0.18.0",
       "name": "vlz-cve-provider-github",
       "properties": [
         {
@@ -3585,12 +3585,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-cve-provider-github@0.17.0",
+      "purl": "pkg:cargo/vlz-cve-provider-github@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-cve-provider-nvd@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-cve-provider-nvd@0.18.0",
       "name": "vlz-cve-provider-nvd",
       "properties": [
         {
@@ -3598,12 +3598,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-cve-provider-nvd@0.17.0",
+      "purl": "pkg:cargo/vlz-cve-provider-nvd@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-cve-provider-sonatype@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-cve-provider-sonatype@0.18.0",
       "name": "vlz-cve-provider-sonatype",
       "properties": [
         {
@@ -3611,12 +3611,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-cve-provider-sonatype@0.17.0",
+      "purl": "pkg:cargo/vlz-cve-provider-sonatype@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-dart@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-dart@0.18.0",
       "name": "vlz-dart",
       "properties": [
         {
@@ -3624,12 +3624,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-dart@0.17.0",
+      "purl": "pkg:cargo/vlz-dart@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-db-mem@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-db-mem@0.18.0",
       "name": "vlz-db-mem",
       "properties": [
         {
@@ -3637,12 +3637,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-db-mem@0.17.0",
+      "purl": "pkg:cargo/vlz-db-mem@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-db-redb@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-db-redb@0.18.0",
       "name": "vlz-db-redb",
       "properties": [
         {
@@ -3650,12 +3650,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-db-redb@0.17.0",
+      "purl": "pkg:cargo/vlz-db-redb@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-db@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-db@0.18.0",
       "name": "vlz-db",
       "properties": [
         {
@@ -3663,12 +3663,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-db@0.17.0",
+      "purl": "pkg:cargo/vlz-db@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-dotnet@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-dotnet@0.18.0",
       "name": "vlz-dotnet",
       "properties": [
         {
@@ -3676,12 +3676,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-dotnet@0.17.0",
+      "purl": "pkg:cargo/vlz-dotnet@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-exploitability@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-exploitability@0.18.0",
       "name": "vlz-exploitability",
       "properties": [
         {
@@ -3689,19 +3689,19 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-exploitability@0.17.0",
+      "purl": "pkg:cargo/vlz-exploitability@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-fuzz@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-fuzz@0.18.0",
       "name": "vlz-fuzz",
-      "purl": "pkg:cargo/vlz-fuzz@0.17.0",
+      "purl": "pkg:cargo/vlz-fuzz@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-go@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-go@0.18.0",
       "name": "vlz-go",
       "properties": [
         {
@@ -3709,12 +3709,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-go@0.17.0",
+      "purl": "pkg:cargo/vlz-go@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-integrity@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-integrity@0.18.0",
       "name": "vlz-integrity",
       "properties": [
         {
@@ -3722,12 +3722,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-integrity@0.17.0",
+      "purl": "pkg:cargo/vlz-integrity@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-java@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-java@0.18.0",
       "name": "vlz-java",
       "properties": [
         {
@@ -3735,12 +3735,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-java@0.17.0",
+      "purl": "pkg:cargo/vlz-java@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-javascript@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-javascript@0.18.0",
       "name": "vlz-javascript",
       "properties": [
         {
@@ -3748,12 +3748,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-javascript@0.17.0",
+      "purl": "pkg:cargo/vlz-javascript@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-lsp@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-lsp@0.18.0",
       "name": "vlz-lsp",
       "properties": [
         {
@@ -3761,12 +3761,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-lsp@0.17.0",
+      "purl": "pkg:cargo/vlz-lsp@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-manifest-finder@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-manifest-finder@0.18.0",
       "name": "vlz-manifest-finder",
       "properties": [
         {
@@ -3774,12 +3774,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-manifest-finder@0.17.0",
+      "purl": "pkg:cargo/vlz-manifest-finder@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-manifest-parser@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-manifest-parser@0.18.0",
       "name": "vlz-manifest-parser",
       "properties": [
         {
@@ -3787,12 +3787,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-manifest-parser@0.17.0",
+      "purl": "pkg:cargo/vlz-manifest-parser@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-php@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-php@0.18.0",
       "name": "vlz-php",
       "properties": [
         {
@@ -3800,12 +3800,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-php@0.17.0",
+      "purl": "pkg:cargo/vlz-php@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-plugin-macro@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-plugin-macro@0.18.0",
       "name": "vlz-plugin-macro",
       "properties": [
         {
@@ -3813,12 +3813,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-plugin-macro@0.17.0",
+      "purl": "pkg:cargo/vlz-plugin-macro@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-python@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-python@0.18.0",
       "name": "vlz-python",
       "properties": [
         {
@@ -3826,12 +3826,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-python@0.17.0",
+      "purl": "pkg:cargo/vlz-python@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-reachability-trait@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-reachability-trait@0.18.0",
       "name": "vlz-reachability-trait",
       "properties": [
         {
@@ -3839,12 +3839,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-reachability-trait@0.17.0",
+      "purl": "pkg:cargo/vlz-reachability-trait@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-reachability@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-reachability@0.18.0",
       "name": "vlz-reachability",
       "properties": [
         {
@@ -3852,12 +3852,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-reachability@0.17.0",
+      "purl": "pkg:cargo/vlz-reachability@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-remediate@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-remediate@0.18.0",
       "name": "vlz-remediate",
       "properties": [
         {
@@ -3865,12 +3865,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-remediate@0.17.0",
+      "purl": "pkg:cargo/vlz-remediate@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-report@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-report@0.18.0",
       "name": "vlz-report",
       "properties": [
         {
@@ -3878,12 +3878,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-report@0.17.0",
+      "purl": "pkg:cargo/vlz-report@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-ruby@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-ruby@0.18.0",
       "name": "vlz-ruby",
       "properties": [
         {
@@ -3891,12 +3891,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-ruby@0.17.0",
+      "purl": "pkg:cargo/vlz-ruby@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-rust@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-rust@0.18.0",
       "name": "vlz-rust",
       "properties": [
         {
@@ -3904,12 +3904,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-rust@0.17.0",
+      "purl": "pkg:cargo/vlz-rust@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz-sbom@0.17.0",
+      "bom-ref": "pkg:cargo/vlz-sbom@0.18.0",
       "name": "vlz-sbom",
       "properties": [
         {
@@ -3917,12 +3917,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz-sbom@0.17.0",
+      "purl": "pkg:cargo/vlz-sbom@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
-      "bom-ref": "pkg:cargo/vlz@0.17.0",
+      "bom-ref": "pkg:cargo/vlz@0.18.0",
       "name": "vlz",
       "properties": [
         {
@@ -3930,9 +3930,9 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/vlz@0.17.0",
+      "purl": "pkg:cargo/vlz@0.18.0",
       "type": "library",
-      "version": "0.17.0"
+      "version": "0.18.0"
     },
     {
       "bom-ref": "pkg:cargo/want@0.3.2",
@@ -6708,11 +6708,11 @@
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio-rustls@0.26.6",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0",
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0",
         "pkg:cargo/wiremock@0.6.5"
       ],
-      "ref": "pkg:cargo/vlz-cve-client@0.17.0"
+      "ref": "pkg:cargo/vlz-cve-client@0.18.0"
     },
     {
       "dependsOn": [
@@ -6722,11 +6722,11 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-cve-client@0.17.0",
-        "pkg:cargo/vlz-db@0.17.0",
+        "pkg:cargo/vlz-cve-client@0.18.0",
+        "pkg:cargo/vlz-db@0.18.0",
         "pkg:cargo/wiremock@0.6.5"
       ],
-      "ref": "pkg:cargo/vlz-cve-provider-github@0.17.0"
+      "ref": "pkg:cargo/vlz-cve-provider-github@0.18.0"
     },
     {
       "dependsOn": [
@@ -6736,11 +6736,11 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-cve-client@0.17.0",
-        "pkg:cargo/vlz-db@0.17.0",
+        "pkg:cargo/vlz-cve-client@0.18.0",
+        "pkg:cargo/vlz-db@0.18.0",
         "pkg:cargo/wiremock@0.6.5"
       ],
-      "ref": "pkg:cargo/vlz-cve-provider-nvd@0.17.0"
+      "ref": "pkg:cargo/vlz-cve-provider-nvd@0.18.0"
     },
     {
       "dependsOn": [
@@ -6751,11 +6751,11 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-cve-client@0.17.0",
-        "pkg:cargo/vlz-db@0.17.0",
+        "pkg:cargo/vlz-cve-client@0.18.0",
+        "pkg:cargo/vlz-db@0.18.0",
         "pkg:cargo/wiremock@0.6.5"
       ],
-      "ref": "pkg:cargo/vlz-cve-provider-sonatype@0.17.0"
+      "ref": "pkg:cargo/vlz-cve-provider-sonatype@0.18.0"
     },
     {
       "dependsOn": [
@@ -6765,12 +6765,12 @@
         "pkg:cargo/serde_norway@0.9.42",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-dart@0.17.0"
+      "ref": "pkg:cargo/vlz-dart@0.18.0"
     },
     {
       "dependsOn": [
@@ -6778,10 +6778,10 @@
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-cve-client@0.17.0",
-        "pkg:cargo/vlz-db@0.17.0"
+        "pkg:cargo/vlz-cve-client@0.18.0",
+        "pkg:cargo/vlz-db@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-db-mem@0.17.0"
+      "ref": "pkg:cargo/vlz-db-mem@0.18.0"
     },
     {
       "dependsOn": [
@@ -6791,10 +6791,10 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-cve-client@0.17.0",
-        "pkg:cargo/vlz-db@0.17.0"
+        "pkg:cargo/vlz-cve-client@0.18.0",
+        "pkg:cargo/vlz-db@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-db-redb@0.17.0"
+      "ref": "pkg:cargo/vlz-db-redb@0.18.0"
     },
     {
       "dependsOn": [
@@ -6807,7 +6807,7 @@
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1"
       ],
-      "ref": "pkg:cargo/vlz-db@0.17.0"
+      "ref": "pkg:cargo/vlz-db@0.18.0"
     },
     {
       "dependsOn": [
@@ -6820,12 +6820,12 @@
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-dotnet@0.17.0"
+      "ref": "pkg:cargo/vlz-dotnet@0.18.0"
     },
     {
       "dependsOn": [
@@ -6833,27 +6833,27 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.27",
-        "pkg:cargo/vlz-db@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-exploitability@0.17.0"
+      "ref": "pkg:cargo/vlz-exploitability@0.18.0"
     },
     {
       "dependsOn": [
         "pkg:cargo/afl@0.17.1",
-        "pkg:cargo/vlz-dart@0.17.0",
-        "pkg:cargo/vlz-dotnet@0.17.0",
-        "pkg:cargo/vlz-exploitability@0.17.0",
-        "pkg:cargo/vlz-go@0.17.0",
-        "pkg:cargo/vlz-java@0.17.0",
-        "pkg:cargo/vlz-javascript@0.17.0",
-        "pkg:cargo/vlz-php@0.17.0",
-        "pkg:cargo/vlz-python@0.17.0",
-        "pkg:cargo/vlz-ruby@0.17.0",
-        "pkg:cargo/vlz-rust@0.17.0",
-        "pkg:cargo/vlz-sbom@0.17.0",
-        "pkg:cargo/vlz@0.17.0"
+        "pkg:cargo/vlz-dart@0.18.0",
+        "pkg:cargo/vlz-dotnet@0.18.0",
+        "pkg:cargo/vlz-exploitability@0.18.0",
+        "pkg:cargo/vlz-go@0.18.0",
+        "pkg:cargo/vlz-java@0.18.0",
+        "pkg:cargo/vlz-javascript@0.18.0",
+        "pkg:cargo/vlz-php@0.18.0",
+        "pkg:cargo/vlz-python@0.18.0",
+        "pkg:cargo/vlz-ruby@0.18.0",
+        "pkg:cargo/vlz-rust@0.18.0",
+        "pkg:cargo/vlz-sbom@0.18.0",
+        "pkg:cargo/vlz@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-fuzz@0.17.0"
+      "ref": "pkg:cargo/vlz-fuzz@0.18.0"
     },
     {
       "dependsOn": [
@@ -6863,12 +6863,12 @@
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-go@0.17.0"
+      "ref": "pkg:cargo/vlz-go@0.18.0"
     },
     {
       "dependsOn": [
@@ -6879,9 +6879,9 @@
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-integrity@0.17.0"
+      "ref": "pkg:cargo/vlz-integrity@0.18.0"
     },
     {
       "dependsOn": [
@@ -6894,12 +6894,12 @@
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-java@0.17.0"
+      "ref": "pkg:cargo/vlz-java@0.18.0"
     },
     {
       "dependsOn": [
@@ -6912,12 +6912,12 @@
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-javascript@0.17.0"
+      "ref": "pkg:cargo/vlz-javascript@0.18.0"
     },
     {
       "dependsOn": [
@@ -6928,7 +6928,7 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/url@2.5.9"
       ],
-      "ref": "pkg:cargo/vlz-lsp@0.17.0"
+      "ref": "pkg:cargo/vlz-lsp@0.18.0"
     },
     {
       "dependsOn": [
@@ -6936,7 +6936,7 @@
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1"
       ],
-      "ref": "pkg:cargo/vlz-manifest-finder@0.17.0"
+      "ref": "pkg:cargo/vlz-manifest-finder@0.18.0"
     },
     {
       "dependsOn": [
@@ -6944,9 +6944,9 @@
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-manifest-parser@0.17.0"
+      "ref": "pkg:cargo/vlz-manifest-parser@0.18.0"
     },
     {
       "dependsOn": [
@@ -6958,12 +6958,12 @@
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-php@0.17.0"
+      "ref": "pkg:cargo/vlz-php@0.18.0"
     },
     {
       "dependsOn": [
@@ -6971,7 +6971,7 @@
         "pkg:cargo/quote@1.0.47",
         "pkg:cargo/syn@3.0.12"
       ],
-      "ref": "pkg:cargo/vlz-plugin-macro@0.17.0"
+      "ref": "pkg:cargo/vlz-plugin-macro@0.18.0"
     },
     {
       "dependsOn": [
@@ -6989,19 +6989,19 @@
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-python@0.17.0"
+      "ref": "pkg:cargo/vlz-python@0.18.0"
     },
     {
       "dependsOn": [
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/vlz-db@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-reachability-trait@0.17.0"
+      "ref": "pkg:cargo/vlz-reachability-trait@0.18.0"
     },
     {
       "dependsOn": [
@@ -7009,11 +7009,11 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/vlz-cve-client@0.17.0",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-cve-client@0.18.0",
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-reachability@0.17.0"
+      "ref": "pkg:cargo/vlz-reachability@0.18.0"
     },
     {
       "dependsOn": [
@@ -7023,9 +7023,9 @@
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
-        "pkg:cargo/vlz-db@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-remediate@0.17.0"
+      "ref": "pkg:cargo/vlz-remediate@0.18.0"
     },
     {
       "dependsOn": [
@@ -7034,11 +7034,11 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-remediate@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-remediate@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-report@0.17.0"
+      "ref": "pkg:cargo/vlz-report@0.18.0"
     },
     {
       "dependsOn": [
@@ -7048,12 +7048,12 @@
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-ruby@0.17.0"
+      "ref": "pkg:cargo/vlz-ruby@0.18.0"
     },
     {
       "dependsOn": [
@@ -7068,12 +7068,12 @@
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-rust@0.17.0"
+      "ref": "pkg:cargo/vlz-rust@0.18.0"
     },
     {
       "dependsOn": [
@@ -7082,11 +7082,11 @@
         "pkg:cargo/serde_json@1.0.157",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0"
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0"
       ],
-      "ref": "pkg:cargo/vlz-sbom@0.17.0"
+      "ref": "pkg:cargo/vlz-sbom@0.18.0"
     },
     {
       "dependsOn": [
@@ -7105,36 +7105,36 @@
         "pkg:cargo/thiserror@2.0.27",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
-        "pkg:cargo/vlz-cve-client@0.17.0",
-        "pkg:cargo/vlz-cve-provider-github@0.17.0",
-        "pkg:cargo/vlz-cve-provider-nvd@0.17.0",
-        "pkg:cargo/vlz-cve-provider-sonatype@0.17.0",
-        "pkg:cargo/vlz-dart@0.17.0",
-        "pkg:cargo/vlz-db-mem@0.17.0",
-        "pkg:cargo/vlz-db-redb@0.17.0",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-dotnet@0.17.0",
-        "pkg:cargo/vlz-exploitability@0.17.0",
-        "pkg:cargo/vlz-go@0.17.0",
-        "pkg:cargo/vlz-integrity@0.17.0",
-        "pkg:cargo/vlz-java@0.17.0",
-        "pkg:cargo/vlz-javascript@0.17.0",
-        "pkg:cargo/vlz-lsp@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-php@0.17.0",
-        "pkg:cargo/vlz-plugin-macro@0.17.0",
-        "pkg:cargo/vlz-python@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0",
-        "pkg:cargo/vlz-reachability@0.17.0",
-        "pkg:cargo/vlz-remediate@0.17.0",
-        "pkg:cargo/vlz-report@0.17.0",
-        "pkg:cargo/vlz-ruby@0.17.0",
-        "pkg:cargo/vlz-rust@0.17.0",
-        "pkg:cargo/vlz-sbom@0.17.0",
+        "pkg:cargo/vlz-cve-client@0.18.0",
+        "pkg:cargo/vlz-cve-provider-github@0.18.0",
+        "pkg:cargo/vlz-cve-provider-nvd@0.18.0",
+        "pkg:cargo/vlz-cve-provider-sonatype@0.18.0",
+        "pkg:cargo/vlz-dart@0.18.0",
+        "pkg:cargo/vlz-db-mem@0.18.0",
+        "pkg:cargo/vlz-db-redb@0.18.0",
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-dotnet@0.18.0",
+        "pkg:cargo/vlz-exploitability@0.18.0",
+        "pkg:cargo/vlz-go@0.18.0",
+        "pkg:cargo/vlz-integrity@0.18.0",
+        "pkg:cargo/vlz-java@0.18.0",
+        "pkg:cargo/vlz-javascript@0.18.0",
+        "pkg:cargo/vlz-lsp@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-php@0.18.0",
+        "pkg:cargo/vlz-plugin-macro@0.18.0",
+        "pkg:cargo/vlz-python@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0",
+        "pkg:cargo/vlz-reachability@0.18.0",
+        "pkg:cargo/vlz-remediate@0.18.0",
+        "pkg:cargo/vlz-report@0.18.0",
+        "pkg:cargo/vlz-ruby@0.18.0",
+        "pkg:cargo/vlz-rust@0.18.0",
+        "pkg:cargo/vlz-sbom@0.18.0",
         "pkg:cargo/wiremock@0.6.5"
       ],
-      "ref": "pkg:cargo/vlz@0.17.0"
+      "ref": "pkg:cargo/vlz@0.18.0"
     },
     {
       "dependsOn": [
@@ -7483,34 +7483,34 @@
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/url@2.5.9",
-        "pkg:cargo/vlz-cve-client@0.17.0",
-        "pkg:cargo/vlz-cve-provider-github@0.17.0",
-        "pkg:cargo/vlz-cve-provider-nvd@0.17.0",
-        "pkg:cargo/vlz-cve-provider-sonatype@0.17.0",
-        "pkg:cargo/vlz-dart@0.17.0",
-        "pkg:cargo/vlz-db-mem@0.17.0",
-        "pkg:cargo/vlz-db-redb@0.17.0",
-        "pkg:cargo/vlz-db@0.17.0",
-        "pkg:cargo/vlz-dotnet@0.17.0",
-        "pkg:cargo/vlz-exploitability@0.17.0",
-        "pkg:cargo/vlz-go@0.17.0",
-        "pkg:cargo/vlz-integrity@0.17.0",
-        "pkg:cargo/vlz-java@0.17.0",
-        "pkg:cargo/vlz-javascript@0.17.0",
-        "pkg:cargo/vlz-lsp@0.17.0",
-        "pkg:cargo/vlz-manifest-finder@0.17.0",
-        "pkg:cargo/vlz-manifest-parser@0.17.0",
-        "pkg:cargo/vlz-php@0.17.0",
-        "pkg:cargo/vlz-plugin-macro@0.17.0",
-        "pkg:cargo/vlz-python@0.17.0",
-        "pkg:cargo/vlz-reachability-trait@0.17.0",
-        "pkg:cargo/vlz-reachability@0.17.0",
-        "pkg:cargo/vlz-remediate@0.17.0",
-        "pkg:cargo/vlz-report@0.17.0",
-        "pkg:cargo/vlz-ruby@0.17.0",
-        "pkg:cargo/vlz-rust@0.17.0",
-        "pkg:cargo/vlz-sbom@0.17.0",
-        "pkg:cargo/vlz@0.17.0",
+        "pkg:cargo/vlz-cve-client@0.18.0",
+        "pkg:cargo/vlz-cve-provider-github@0.18.0",
+        "pkg:cargo/vlz-cve-provider-nvd@0.18.0",
+        "pkg:cargo/vlz-cve-provider-sonatype@0.18.0",
+        "pkg:cargo/vlz-dart@0.18.0",
+        "pkg:cargo/vlz-db-mem@0.18.0",
+        "pkg:cargo/vlz-db-redb@0.18.0",
+        "pkg:cargo/vlz-db@0.18.0",
+        "pkg:cargo/vlz-dotnet@0.18.0",
+        "pkg:cargo/vlz-exploitability@0.18.0",
+        "pkg:cargo/vlz-go@0.18.0",
+        "pkg:cargo/vlz-integrity@0.18.0",
+        "pkg:cargo/vlz-java@0.18.0",
+        "pkg:cargo/vlz-javascript@0.18.0",
+        "pkg:cargo/vlz-lsp@0.18.0",
+        "pkg:cargo/vlz-manifest-finder@0.18.0",
+        "pkg:cargo/vlz-manifest-parser@0.18.0",
+        "pkg:cargo/vlz-php@0.18.0",
+        "pkg:cargo/vlz-plugin-macro@0.18.0",
+        "pkg:cargo/vlz-python@0.18.0",
+        "pkg:cargo/vlz-reachability-trait@0.18.0",
+        "pkg:cargo/vlz-reachability@0.18.0",
+        "pkg:cargo/vlz-remediate@0.18.0",
+        "pkg:cargo/vlz-report@0.18.0",
+        "pkg:cargo/vlz-ruby@0.18.0",
+        "pkg:cargo/vlz-rust@0.18.0",
+        "pkg:cargo/vlz-sbom@0.18.0",
+        "pkg:cargo/vlz@0.18.0",
         "pkg:cargo/wiremock@0.6.5",
         "pkg:pypi/bandit@1.9.4",
         "pkg:pypi/black@26.12.0",

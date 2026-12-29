@@ -10,16 +10,15 @@ Human-readable release notes for each version.
 
 ## [Unreleased]
 
-### Changed
+## [0.18.0] - 2026-12-28
 
-- CI cargo tool versions and the AFL++ tag now live in
-  `.github/ci-tool-versions.env`. Workflows, `make setup`, and fuzz
-  bootstrap read that file.
+### Changed
 
 - Default CycloneDX output is specVersion 1.7. Opt in to 1.6 with
   `--cyclonedx-spec 1.6`, config `cyclonedx_spec`, or
   `VLZ_CYCLONEDX_SPEC`. CycloneDX `ratings.severity` values are
-  lowercase to match the official schema.
+  lowercase to match the official schema. The config example quotes
+  `cyclonedx_spec` so uncommenting the default loads a TOML string.
 
 ### Added
 
@@ -38,20 +37,6 @@ Human-readable release notes for each version.
   samples re-scan a released SBOM on a schedule with `--from-sbom` and
   `--from-vex`. The job scans an empty directory so the current checkout
   stays out of the released inventory.
-
-### Fixed
-
-- `verilyze.conf.example` quotes `cyclonedx_spec` so uncommenting the
-  default loads a TOML string.
-
-- CI installs the host-architecture gitleaks binary so the ARM
-  reproducible-build nightly can run.
-
-- ClusterFuzzLite `fuzz_setup_py` no longer aborts on nested `setup.py`
-  input. Parsing now applies a shared recursion budget before Ruff and
-  skips over-limit trees in Tier D (SEC-017). Lambda and postfix chains
-  count toward that budget, and rejected trees are dropped on a stack
-  sized for their depth.
 
 ## [0.17.0] - 2026-12-24
 
