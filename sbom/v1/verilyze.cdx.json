@@ -1302,7 +1302,7 @@
       "version": "0.27.11"
     },
     {
-      "bom-ref": "pkg:cargo/hyper-util@0.1.22",
+      "bom-ref": "pkg:cargo/hyper-util@0.1.23",
       "name": "hyper-util",
       "properties": [
         {
@@ -1310,9 +1310,9 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/hyper-util@0.1.22",
+      "purl": "pkg:cargo/hyper-util@0.1.23",
       "type": "library",
-      "version": "0.1.22"
+      "version": "0.1.23"
     },
     {
       "bom-ref": "pkg:cargo/hyper@1.13.1",
@@ -2342,7 +2342,7 @@
       "version": "1.13.2"
     },
     {
-      "bom-ref": "pkg:cargo/reqwest@0.13.5",
+      "bom-ref": "pkg:cargo/reqwest@0.13.6",
       "name": "reqwest",
       "properties": [
         {
@@ -2350,9 +2350,9 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/reqwest@0.13.5",
+      "purl": "pkg:cargo/reqwest@0.13.6",
       "type": "library",
-      "version": "0.13.5"
+      "version": "0.13.6"
     },
     {
       "bom-ref": "pkg:cargo/ring@0.17.14",
@@ -2719,7 +2719,7 @@
       "version": "1.0.230"
     },
     {
-      "bom-ref": "pkg:cargo/serde_json@1.0.157",
+      "bom-ref": "pkg:cargo/serde_json@1.0.158",
       "name": "serde_json",
       "properties": [
         {
@@ -2727,9 +2727,9 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/serde_json@1.0.157",
+      "purl": "pkg:cargo/serde_json@1.0.158",
       "type": "library",
-      "version": "1.0.157"
+      "version": "1.0.158"
     },
     {
       "bom-ref": "pkg:cargo/serde_norway@0.9.42",
@@ -3031,7 +3031,7 @@
       "version": "2.0.119"
     },
     {
-      "bom-ref": "pkg:cargo/syn@3.0.12",
+      "bom-ref": "pkg:cargo/syn@3.0.14",
       "name": "syn",
       "properties": [
         {
@@ -3039,9 +3039,9 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/syn@3.0.12",
+      "purl": "pkg:cargo/syn@3.0.14",
       "type": "library",
-      "version": "3.0.12"
+      "version": "3.0.14"
     },
     {
       "bom-ref": "pkg:cargo/sync_wrapper@1.0.3",
@@ -3148,7 +3148,7 @@
       "version": "0.2.21"
     },
     {
-      "bom-ref": "pkg:cargo/thiserror-impl@2.0.27",
+      "bom-ref": "pkg:cargo/thiserror-impl@2.0.28",
       "name": "thiserror-impl",
       "properties": [
         {
@@ -3156,12 +3156,12 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/thiserror-impl@2.0.27",
+      "purl": "pkg:cargo/thiserror-impl@2.0.28",
       "type": "library",
-      "version": "2.0.27"
+      "version": "2.0.28"
     },
     {
-      "bom-ref": "pkg:cargo/thiserror@2.0.27",
+      "bom-ref": "pkg:cargo/thiserror@2.0.28",
       "name": "thiserror",
       "properties": [
         {
@@ -3169,9 +3169,9 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/thiserror@2.0.27",
+      "purl": "pkg:cargo/thiserror@2.0.28",
       "type": "library",
-      "version": "2.0.27"
+      "version": "2.0.28"
     },
     {
       "bom-ref": "pkg:cargo/time-core@0.1.9",
@@ -3343,7 +3343,7 @@
       "version": "1.2.0+spec-1.1.0"
     },
     {
-      "bom-ref": "pkg:cargo/tower-http@0.6.11",
+      "bom-ref": "pkg:cargo/tower-http@0.7.1",
       "name": "tower-http",
       "properties": [
         {
@@ -3351,9 +3351,9 @@
           "value": "production"
         }
       ],
-      "purl": "pkg:cargo/tower-http@0.6.11",
+      "purl": "pkg:cargo/tower-http@0.7.1",
       "type": "library",
-      "version": "0.6.11"
+      "version": "0.7.1"
     },
     {
       "bom-ref": "pkg:cargo/tower-layer@0.3.3",
@@ -4871,7 +4871,7 @@
         "pkg:cargo/nom@7.1.3",
         "pkg:cargo/num-traits@0.2.19",
         "pkg:cargo/rusticata-macros@4.1.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/time@0.3.55"
       ],
       "ref": "pkg:cargo/asn1-rs@0.7.2"
@@ -4879,7 +4879,7 @@
     {
       "dependsOn": [
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157"
+        "pkg:cargo/serde_json@1.0.158"
       ],
       "ref": "pkg:cargo/assert-json-diff@2.0.2"
     },
@@ -4887,7 +4887,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/async-trait@0.1.95"
     },
@@ -5027,7 +5027,7 @@
         "pkg:cargo/heck@0.5.0",
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/clap_derive@4.6.9"
     },
@@ -5166,7 +5166,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/displaydoc@0.2.7"
     },
@@ -5272,7 +5272,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/futures-macro@0.3.34"
     },
@@ -5314,7 +5314,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/get-size-derive2@0.12.1"
     },
@@ -5423,7 +5423,7 @@
     {
       "dependsOn": [
         "pkg:cargo/http@1.6.0",
-        "pkg:cargo/hyper-util@0.1.22",
+        "pkg:cargo/hyper-util@0.1.23",
         "pkg:cargo/hyper@1.13.1",
         "pkg:cargo/rustls@0.23.49",
         "pkg:cargo/tokio-rustls@0.26.6",
@@ -5454,7 +5454,7 @@
         "pkg:cargo/tracing@0.1.45",
         "pkg:cargo/windows-registry@0.101.0"
       ],
-      "ref": "pkg:cargo/hyper-util@0.1.22"
+      "ref": "pkg:cargo/hyper-util@0.1.23"
     },
     {
       "dependsOn": [
@@ -5599,7 +5599,7 @@
         "pkg:cargo/jiff-core@1.1.1",
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/jiff-static@1.1.1"
     },
@@ -5620,7 +5620,7 @@
         "pkg:cargo/quote@1.0.47",
         "pkg:cargo/rustc_version@0.4.1",
         "pkg:cargo/simd_cesu8@1.2.1",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/jni-macros@0.22.5"
     },
@@ -5645,7 +5645,7 @@
         "pkg:cargo/jni-sys@0.4.1",
         "pkg:cargo/log@0.4.35",
         "pkg:cargo/simd_cesu8@1.2.1",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/windows-link@0.100.0"
       ],
       "ref": "pkg:cargo/jni@0.22.5"
@@ -5705,7 +5705,7 @@
         "pkg:cargo/log@0.4.35",
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/serde_derive@1.0.230",
-        "pkg:cargo/serde_json@1.0.157"
+        "pkg:cargo/serde_json@1.0.158"
       ],
       "ref": "pkg:cargo/lsp-server@0.10.0"
     },
@@ -5714,7 +5714,7 @@
         "pkg:cargo/bitflags@1.3.2",
         "pkg:cargo/fluent-uri@0.1.4",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/serde_repr@0.1.21"
       ],
       "ref": "pkg:cargo/lsp-types@0.97.0"
@@ -6003,7 +6003,7 @@
         "pkg:cargo/http-body@1.1.0",
         "pkg:cargo/http@1.6.0",
         "pkg:cargo/hyper-rustls@0.27.11",
-        "pkg:cargo/hyper-util@0.1.22",
+        "pkg:cargo/hyper-util@0.1.23",
         "pkg:cargo/hyper@1.13.1",
         "pkg:cargo/js-sys@0.3.108",
         "pkg:cargo/log@0.4.35",
@@ -6013,12 +6013,12 @@
         "pkg:cargo/rustls-platform-verifier@0.7.1",
         "pkg:cargo/rustls@0.23.49",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/serde_urlencoded@0.7.1",
         "pkg:cargo/sync_wrapper@1.0.3",
         "pkg:cargo/tokio-rustls@0.26.6",
         "pkg:cargo/tokio@1.55.1",
-        "pkg:cargo/tower-http@0.6.11",
+        "pkg:cargo/tower-http@0.7.1",
         "pkg:cargo/tower-service@0.3.3",
         "pkg:cargo/tower@0.5.3",
         "pkg:cargo/url@2.5.9",
@@ -6026,7 +6026,7 @@
         "pkg:cargo/wasm-bindgen@0.2.131",
         "pkg:cargo/web-sys@0.3.108"
       ],
-      "ref": "pkg:cargo/reqwest@0.13.5"
+      "ref": "pkg:cargo/reqwest@0.13.6"
     },
     {
       "dependsOn": [
@@ -6054,7 +6054,7 @@
         "pkg:cargo/ruff_text_size@0.0.25",
         "pkg:cargo/rustc-hash@2.1.5",
         "pkg:cargo/thin-vec@0.2.21",
-        "pkg:cargo/thiserror@2.0.27"
+        "pkg:cargo/thiserror@2.0.28"
       ],
       "ref": "pkg:cargo/ruff_python_ast@0.0.25"
     },
@@ -6256,7 +6256,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/serde_derive@1.0.230"
     },
@@ -6268,7 +6268,7 @@
         "pkg:cargo/serde_core@1.0.230",
         "pkg:cargo/zmij@1.0.23"
       ],
-      "ref": "pkg:cargo/serde_json@1.0.157"
+      "ref": "pkg:cargo/serde_json@1.0.158"
     },
     {
       "dependsOn": [
@@ -6284,7 +6284,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/serde_repr@0.1.21"
     },
@@ -6419,7 +6419,7 @@
         "pkg:cargo/quote@1.0.47",
         "pkg:cargo/unicode-ident@1.0.27"
       ],
-      "ref": "pkg:cargo/syn@3.0.12"
+      "ref": "pkg:cargo/syn@3.0.14"
     },
     {
       "dependsOn": [
@@ -6439,7 +6439,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/synstructure@0.14.0"
     },
@@ -6483,16 +6483,16 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12",
+        "pkg:cargo/syn@3.0.14",
         "pkg:cargo/unicode-ident@1.0.27"
       ],
-      "ref": "pkg:cargo/thiserror-impl@2.0.27"
+      "ref": "pkg:cargo/thiserror-impl@2.0.28"
     },
     {
       "dependsOn": [
-        "pkg:cargo/thiserror-impl@2.0.27"
+        "pkg:cargo/thiserror-impl@2.0.28"
       ],
-      "ref": "pkg:cargo/thiserror@2.0.27"
+      "ref": "pkg:cargo/thiserror@2.0.28"
     },
     {
       "dependsOn": [],
@@ -6531,7 +6531,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/tokio-macros@2.7.2"
     },
@@ -6601,13 +6601,14 @@
         "pkg:cargo/futures-util@0.3.34",
         "pkg:cargo/http-body@1.1.0",
         "pkg:cargo/http@1.6.0",
+        "pkg:cargo/percent-encoding@2.3.2",
         "pkg:cargo/pin-project-lite@0.2.19",
         "pkg:cargo/tower-layer@0.3.3",
         "pkg:cargo/tower-service@0.3.3",
         "pkg:cargo/tower@0.5.3",
         "pkg:cargo/url@2.5.9"
       ],
-      "ref": "pkg:cargo/tower-http@0.6.11"
+      "ref": "pkg:cargo/tower-http@0.7.1"
     },
     {
       "dependsOn": [],
@@ -6698,14 +6699,14 @@
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/cvssrust@1.1.0",
         "pkg:cargo/rcgen@0.14.12",
-        "pkg:cargo/reqwest@0.13.5",
+        "pkg:cargo/reqwest@0.13.6",
         "pkg:cargo/rustls-native-certs@0.8.5",
         "pkg:cargo/rustls@0.23.49",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio-rustls@0.26.6",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0",
@@ -6717,9 +6718,9 @@
     {
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
-        "pkg:cargo/reqwest@0.13.5",
+        "pkg:cargo/reqwest@0.13.6",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-cve-client@0.18.0",
@@ -6731,10 +6732,10 @@
     {
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
-        "pkg:cargo/reqwest@0.13.5",
+        "pkg:cargo/reqwest@0.13.6",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/serde_json@1.0.158",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-cve-client@0.18.0",
         "pkg:cargo/vlz-db@0.18.0",
@@ -6746,9 +6747,9 @@
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/base64@0.23.1",
-        "pkg:cargo/reqwest@0.13.5",
+        "pkg:cargo/reqwest@0.13.6",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-cve-client@0.18.0",
@@ -6776,7 +6777,7 @@
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-cve-client@0.18.0",
         "pkg:cargo/vlz-db@0.18.0"
@@ -6788,7 +6789,7 @@
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/redb@5.0.1",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-cve-client@0.18.0",
@@ -6801,10 +6802,10 @@
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/rustix@1.1.7",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/sha2@0.11.3",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1"
       ],
       "ref": "pkg:cargo/vlz-db@0.18.0"
@@ -6815,10 +6816,10 @@
         "pkg:cargo/quick-xml@0.43.0",
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0",
         "pkg:cargo/vlz-manifest-finder@0.18.0",
@@ -6830,9 +6831,9 @@
     {
       "dependsOn": [
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/vlz-db@0.18.0"
       ],
       "ref": "pkg:cargo/vlz-exploitability@0.18.0"
@@ -6861,7 +6862,7 @@
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0",
         "pkg:cargo/vlz-manifest-finder@0.18.0",
@@ -6875,9 +6876,9 @@
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/base64@0.23.1",
         "pkg:cargo/ml-dsa@0.1.3",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0"
       ],
@@ -6891,7 +6892,7 @@
         "pkg:cargo/serde@1.0.230",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-db@0.18.0",
@@ -6906,11 +6907,11 @@
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/serde_norway@0.9.42",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0",
         "pkg:cargo/vlz-manifest-finder@0.18.0",
@@ -6925,7 +6926,7 @@
         "pkg:cargo/lsp-server@0.10.0",
         "pkg:cargo/lsp-types@0.97.0",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/url@2.5.9"
       ],
       "ref": "pkg:cargo/vlz-lsp@0.18.0"
@@ -6933,7 +6934,7 @@
     {
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1"
       ],
       "ref": "pkg:cargo/vlz-manifest-finder@0.18.0"
@@ -6942,7 +6943,7 @@
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0"
       ],
@@ -6953,10 +6954,10 @@
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0",
         "pkg:cargo/vlz-manifest-finder@0.18.0",
@@ -6969,7 +6970,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/vlz-plugin-macro@0.18.0"
     },
@@ -6981,12 +6982,12 @@
         "pkg:cargo/ruff_python_ast@0.0.25",
         "pkg:cargo/ruff_python_parser@0.0.25",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/sha2@0.11.3",
         "pkg:cargo/stacker@0.1.25",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-db@0.18.0",
@@ -7006,7 +7007,7 @@
     {
       "dependsOn": [
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/vlz-cve-client@0.18.0",
@@ -7019,9 +7020,9 @@
       "dependsOn": [
         "pkg:cargo/semver@1.0.28",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-db@0.18.0"
       ],
@@ -7031,8 +7032,8 @@
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/serde_json@1.0.158",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0",
         "pkg:cargo/vlz-manifest-parser@0.18.0",
@@ -7046,7 +7047,7 @@
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0",
         "pkg:cargo/vlz-manifest-finder@0.18.0",
@@ -7061,11 +7062,11 @@
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
-        "pkg:cargo/syn@3.0.12",
+        "pkg:cargo/serde_json@1.0.158",
+        "pkg:cargo/syn@3.0.14",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-db@0.18.0",
@@ -7079,7 +7080,7 @@
       "dependsOn": [
         "pkg:cargo/async-trait@0.1.95",
         "pkg:cargo/regex@1.13.2",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/tempfile@3.27.0",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/vlz-db@0.18.0",
@@ -7097,12 +7098,12 @@
         "pkg:cargo/env_logger@0.11.13",
         "pkg:cargo/futures@0.3.34",
         "pkg:cargo/log@0.4.35",
-        "pkg:cargo/reqwest@0.13.5",
+        "pkg:cargo/reqwest@0.13.6",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
         "pkg:cargo/vlz-cve-client@0.18.0",
@@ -7158,7 +7159,7 @@
         "pkg:cargo/bumpalo@3.20.4",
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12",
+        "pkg:cargo/syn@3.0.14",
         "pkg:cargo/wasm-bindgen-shared@0.2.131"
       ],
       "ref": "pkg:cargo/wasm-bindgen-macro-support@0.2.131"
@@ -7305,13 +7306,13 @@
         "pkg:cargo/futures@0.3.34",
         "pkg:cargo/http-body-util@0.1.5",
         "pkg:cargo/http@1.6.0",
-        "pkg:cargo/hyper-util@0.1.22",
+        "pkg:cargo/hyper-util@0.1.23",
         "pkg:cargo/hyper@1.13.1",
         "pkg:cargo/log@0.4.35",
         "pkg:cargo/once_cell@1.21.4",
         "pkg:cargo/regex@1.13.2",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/url@2.5.9"
       ],
@@ -7331,7 +7332,7 @@
         "pkg:cargo/nom@7.1.3",
         "pkg:cargo/oid-registry@0.8.1",
         "pkg:cargo/rusticata-macros@4.1.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/time@0.3.55"
       ],
       "ref": "pkg:cargo/x509-parser@0.18.1"
@@ -7351,7 +7352,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12",
+        "pkg:cargo/syn@3.0.14",
         "pkg:cargo/synstructure@0.14.0"
       ],
       "ref": "pkg:cargo/yoke-derive@0.8.4"
@@ -7368,7 +7369,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12",
+        "pkg:cargo/syn@3.0.14",
         "pkg:cargo/synstructure@0.14.0"
       ],
       "ref": "pkg:cargo/zerofrom-derive@0.1.8"
@@ -7395,7 +7396,7 @@
       "dependsOn": [
         "pkg:cargo/proc-macro2@1.0.113",
         "pkg:cargo/quote@1.0.47",
-        "pkg:cargo/syn@3.0.12"
+        "pkg:cargo/syn@3.0.14"
       ],
       "ref": "pkg:cargo/zerovec-derive@0.11.7"
     },
@@ -7464,21 +7465,21 @@
         "pkg:cargo/rcgen@0.14.12",
         "pkg:cargo/redb@5.0.1",
         "pkg:cargo/regex@1.13.2",
-        "pkg:cargo/reqwest@0.13.5",
+        "pkg:cargo/reqwest@0.13.6",
         "pkg:cargo/ruff_python_ast@0.0.25",
         "pkg:cargo/ruff_python_parser@0.0.25",
         "pkg:cargo/rustls-native-certs@0.8.5",
         "pkg:cargo/rustls@0.23.49",
         "pkg:cargo/semver@1.0.28",
         "pkg:cargo/serde@1.0.230",
-        "pkg:cargo/serde_json@1.0.157",
+        "pkg:cargo/serde_json@1.0.158",
         "pkg:cargo/serde_norway@0.9.42",
         "pkg:cargo/sha2@0.11.3",
         "pkg:cargo/stacker@0.1.25",
-        "pkg:cargo/syn@3.0.12",
+        "pkg:cargo/syn@3.0.14",
         "pkg:cargo/temp-env@0.3.6",
         "pkg:cargo/tempfile@3.27.0",
-        "pkg:cargo/thiserror@2.0.27",
+        "pkg:cargo/thiserror@2.0.28",
         "pkg:cargo/tokio-rustls@0.26.6",
         "pkg:cargo/tokio@1.55.1",
         "pkg:cargo/toml@1.2.3+spec-1.1.0",
