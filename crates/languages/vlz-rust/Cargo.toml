@@ -27,7 +27,7 @@ vlz-manifest-finder.workspace = true
 vlz-manifest-parser.workspace = true
 vlz-reachability-trait.workspace = true
 tokio = { workspace = true, features = ["fs", "rt"] }
-syn = { version = "=3.0.12", optional = true, features = ["full", "visit"] }
+syn = { version = "=3.0.14", optional = true, features = ["full", "visit"] }
 proc-macro2 = { version = "1", optional = true, features = ["span-locations"] }
 
 [features]
